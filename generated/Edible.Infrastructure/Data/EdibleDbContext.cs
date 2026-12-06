@@ -349,5 +349,31 @@ public sealed class EdibleDbContext : DbContext
             .HasMany(e => e.RecetasSugeridas)
             .WithMany(e => e.UsuariosSugeridos);
 
+        modelBuilder.Entity<Usuario>()
+            .HasMany(e => e.RecetasGuardadas)
+            .WithMany(e => e.UsuariosQueGuardan)
+            .UsingEntity<Dictionary<string, object>>(
+                "RecetaGuardada",
+                right => right.HasOne<Receta>().WithMany().HasForeignKey("RecetaId").OnDelete(DeleteBehavior.Cascade),
+                left => left.HasOne<Usuario>().WithMany().HasForeignKey("UsuarioId").OnDelete(DeleteBehavior.Cascade),
+                join =>
+                {
+                    join.ToTable("RecetaGuardada");
+                    join.HasKey("UsuarioId", "RecetaId");
+                });
+
+        modelBuilder.Entity<Usuario>()
+            .HasMany(e => e.ComentariosConMeGusta)
+            .WithMany(e => e.UsuariosQueLesGusta)
+            .UsingEntity<Dictionary<string, object>>(
+                "ComentarioMeGusta",
+                right => right.HasOne<Comentario>().WithMany().HasForeignKey("ComentarioId").OnDelete(DeleteBehavior.Cascade),
+                left => left.HasOne<Usuario>().WithMany().HasForeignKey("UsuarioId").OnDelete(DeleteBehavior.Cascade),
+                join =>
+                {
+                    join.ToTable("ComentarioMeGusta");
+                    join.HasKey("UsuarioId", "ComentarioId");
+                });
+
     }
 }

@@ -16,6 +16,7 @@ public static class LineaRecetaAssembler
             RecetaLabel = entity.Receta is null ? null : Convert.ToString(entity.Receta.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
             IngredienteCatalogoId = entity.IngredienteCatalogo?.Id,
             IngredienteCatalogoLabel = entity.IngredienteCatalogo is null ? null : Convert.ToString(entity.IngredienteCatalogo.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
+            Alergenos = entity.IngredienteCatalogo?.Alergenos.Where(alergeno => alergeno != Edible.Domain.Enums.Alergenos.ninguno).ToList() ?? new(),
         };
     /*PROTECTED REGION END*/
 

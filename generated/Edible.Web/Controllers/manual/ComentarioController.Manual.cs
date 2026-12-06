@@ -22,6 +22,23 @@ namespace Edible.Web.Controllers;
 /*PROTECTED REGION END*/
 public partial class ComentarioController
 {
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleMeGusta(int id, int recetaId)
+    {
+        if (CurrentUserId is not int usuarioId) return Challenge();
+        await using var unitOfWork = _formUnitOfWorkFactory.Create();
+        var comentario = await unitOfWork.ComentarioRepository.ReadAsync(id);
+        if (comentario is null) return NotFound();
+        if (comentario.Receta.Id != recetaId) return BadRequest();
+        var leGusta = await unitOfWork.ComentarioRepository.ToggleMeGustaAsync(id, usuarioId);
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            return Json(new { liked = leGusta, count = comentario.UsuariosQueLesGusta.Count });
+
+        TempData["ComentarioSuccess"] = leGusta ? "Has indicado que te gusta el comentario." : "Has quitado tu «me gusta».";
+        return RedirectToAction("Details", "Receta", new { id = recetaId });
+    }
+
     // ------------------------------------------------------------------
     // Identidad y autoría (los roles los fija la configuración de seguridad)
     // ------------------------------------------------------------------

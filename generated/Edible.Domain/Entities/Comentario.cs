@@ -13,6 +13,7 @@ public partial class Comentario
     public int Valoracion { get; set; }
     public Usuario Comentador { get; set; } = null!;
     public Receta Receta { get; set; } = null!;
+    public IList<Usuario> UsuariosQueLesGusta { get; set; } = new List<Usuario>();
 
     private bool HasDefaultIdentity() => EqualityComparer<int>.Default.Equals(Id, default);
 

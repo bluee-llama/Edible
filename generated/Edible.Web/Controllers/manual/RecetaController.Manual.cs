@@ -22,6 +22,28 @@ public partial class RecetaController
 {
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleGuardada(int id)
+    {
+        if (RecetaWebSupport.CurrentUserId(User) is not int usuarioId) return Challenge();
+        await using var unitOfWork = _formUnitOfWorkFactory.Create();
+        var guardada = await unitOfWork.RecetaRepository.ToggleGuardadaAsync(id, usuarioId);
+        TempData["Success"] = guardada ? "Receta guardada en tus favoritos." : "Receta eliminada de tus favoritos.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Preparacion(int id, int paso = 1)
+    {
+        var receta = await _recetaService.ReadOIDAsync(id);
+        if (receta is null) return NotFound();
+        var model = RecetaAssembler.ToViewModel(receta);
+        if (paso < 1 || paso > model.Pasos.Count) return NotFound();
+        ViewData["PasoActual"] = paso;
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     /*PROTECTED REGION ID(RecetaController_Compartir_POST_attributes) START*/
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Compartir(int p_oid)
@@ -94,7 +116,7 @@ public partial class RecetaController
 
         var puedeCocinarse = await RecetaWebSupport.PuedeCocinarseConMiNeveraAsync(
             _formUnitOfWorkFactory, _recetaService, User, id);
-        TempData[puedeCocinarse is true ? "Exito" : "Error"] = puedeCocinarse is null
+        TempData[puedeCocinarse is true ? "Success" : "Error"] = puedeCocinarse is null
             ? "No tienes una nevera asociada a tu cuenta."
             : puedeCocinarse.Value
                 ? $"Tienes ingredientes suficientes para preparar «{receta.Nombre}»."

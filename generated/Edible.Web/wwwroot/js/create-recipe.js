@@ -24,6 +24,7 @@
     const maxFileSize = Number(page.dataset.maxFileSize) || 5242880;
     let activeCard = null;
     let activeFileInput = null;
+    let pendingRemoveStepImage = false;
     let objectUrls = new WeakMap();
 
     stepImagePreview.className = "create-recipe-step-preview";
@@ -41,9 +42,11 @@
 
     const renumberIngredients = () => {
         ingredientList.querySelectorAll("[data-ingredient-row]").forEach((row, index) => {
+            const rowId = row.querySelector("[data-line-id]");
             const hidden = row.querySelector("[data-ingredient-id]");
             const quantity = row.querySelector("[data-ingredient-quantity]");
             const unit = row.querySelector("[data-ingredient-unit]");
+            rowId.name = `Lineas[${index}].Id`;
             hidden.name = `Lineas[${index}].IngredienteCatalogoId`;
             quantity.name = `Lineas[${index}].CantidadNecesaria`;
             unit.name = `Lineas[${index}].UnidadMedida`;
@@ -69,6 +72,11 @@
         hidden.dataset.ingredientId = "";
         hidden.value = ingredient.id;
 
+        const rowId = document.createElement("input");
+        rowId.type = "hidden";
+        rowId.dataset.lineId = "";
+        rowId.value = "0";
+
         const name = document.createElement("span");
         name.className = "create-recipe-ingredient-name";
         name.textContent = ingredient.name;
@@ -93,7 +101,7 @@
             unit.append(option);
         });
 
-        row.append(remove, hidden, name, quantity, unit);
+        row.append(remove, rowId, hidden, name, quantity, unit);
         ingredientList.append(row);
         renumberIngredients();
         quantity.focus();
@@ -176,6 +184,23 @@
         const prompt = slot.querySelector(".create-recipe-photo-prompt");
         const remove = slot.querySelector("[data-delete-recipe-photo]");
         const validation = slot.querySelector("[data-photo-validation]");
+        const deleteExisting = slot.querySelector("[data-delete-existing-photo]");
+        const existingSrc = slot.dataset.existingSrc;
+
+        const restoreExistingPhoto = () => {
+            if (existingSrc && deleteExisting.value !== "true") {
+                preview.src = existingSrc;
+                preview.hidden = false;
+                prompt.hidden = true;
+                remove.hidden = false;
+                return;
+            }
+            revokePreview(preview);
+            prompt.hidden = false;
+            remove.hidden = true;
+        };
+
+        restoreExistingPhoto();
 
         input.addEventListener("change", () => {
             validation.textContent = "";
@@ -184,12 +209,11 @@
             if (error) {
                 input.value = "";
                 validation.textContent = error;
-                revokePreview(preview);
-                prompt.hidden = false;
-                remove.hidden = true;
+                restoreExistingPhoto();
                 return;
             }
             if (!file) return;
+            deleteExisting.value = "false";
             revokePreview(preview);
             const url = URL.createObjectURL(file);
             objectUrls.set(preview, url);
@@ -202,6 +226,7 @@
         remove.addEventListener("click", () => {
             input.value = "";
             validation.textContent = "";
+            deleteExisting.value = existingSrc ? "true" : "false";
             revokePreview(preview);
             prompt.hidden = false;
             remove.hidden = true;
@@ -212,9 +237,11 @@
     const updateStepNames = () => {
         [...stepsList.querySelectorAll("[data-step-card]")].forEach((card, index) => {
             card.querySelector("[data-step-number]").textContent = String(index + 1);
+            card.querySelector("[data-step-id]").name = `Pasos[${index}].Id`;
             card.querySelector("[data-step-name]").name = `Pasos[${index}].Nombre`;
             card.querySelector("[data-step-description-value]").name = `Pasos[${index}].Descripcion`;
             card.querySelector("[data-step-order]").name = `Pasos[${index}].Orden`;
+            card.querySelector("[data-step-delete-image]").name = `Pasos[${index}].EliminarImagen`;
             card.querySelector("[data-step-order]").value = String(index + 1);
             card.querySelector("[data-step-image]").name = `Pasos[${index}].ImagenUpload`;
         });
@@ -223,8 +250,16 @@
     const updateStepPreview = () => {
         if (!activeFileInput || !activeFileInput.files.length) {
             revokePreview(stepImagePreview);
-            stepImageHint.hidden = false;
-            clearStepImageButton.hidden = true;
+            const existingSrc = activeCard?.dataset.stepImageSrc;
+            if (existingSrc && !pendingRemoveStepImage) {
+                stepImagePreview.src = existingSrc;
+                stepImagePreview.hidden = false;
+                stepImageHint.hidden = true;
+                clearStepImageButton.hidden = false;
+            } else {
+                stepImageHint.hidden = false;
+                clearStepImageButton.hidden = true;
+            }
             return;
         }
         const file = activeFileInput.files[0];
@@ -233,10 +268,10 @@
         if (error) {
             activeFileInput.value = "";
             revokePreview(stepImagePreview);
-            stepImageHint.hidden = false;
-            clearStepImageButton.hidden = true;
+            updateStepPreview();
             return;
         }
+        pendingRemoveStepImage = false;
         revokePreview(stepImagePreview);
         const url = URL.createObjectURL(file);
         objectUrls.set(stepImagePreview, url);
@@ -248,6 +283,9 @@
 
     const openStepEditor = card => {
         activeCard = card;
+        pendingRemoveStepImage = card
+            ? card.querySelector("[data-step-delete-image]").value === "true"
+            : false;
         editorError.hidden = true;
         editorError.textContent = "";
         stepImageError.textContent = "";
@@ -288,6 +326,7 @@
         }
         activeFileInput = null;
         activeCard = null;
+        pendingRemoveStepImage = false;
         mainScreen.hidden = false;
         stepEditor.hidden = true;
         editorError.hidden = true;
@@ -308,9 +347,11 @@
             <button type="button" class="create-recipe-edit-step" data-edit-step aria-label="Editar paso"><i class="bi bi-pencil" aria-hidden="true"></i></button>
             <button type="button" class="create-recipe-remove-step" data-remove-step aria-label="Eliminar paso"><i class="bi bi-trash3" aria-hidden="true"></i></button>
             <div class="create-recipe-step-fields" hidden>
+                <input type="hidden" data-step-id value="0">
                 <input type="hidden" data-step-name>
                 <input type="hidden" data-step-description-value>
                 <input type="hidden" data-step-order>
+                <input type="hidden" data-step-delete-image value="false">
             </div>`;
         card.querySelector("[data-step-title]").textContent = title;
         card.querySelector("[data-step-description]").textContent = description;
@@ -327,6 +368,7 @@
     document.getElementById("step-editor-cancel").addEventListener("click", () => closeStepEditor());
     clearStepImageButton.addEventListener("click", () => {
         if (!activeFileInput) return;
+        pendingRemoveStepImage = Boolean(activeCard?.dataset.stepImageSrc);
         activeFileInput.value = "";
         stepImageError.textContent = "";
         updateStepPreview();
@@ -358,6 +400,8 @@
             activeCard.querySelector("[data-step-description]").textContent = description;
             activeCard.querySelector("[data-step-name]").value = title;
             activeCard.querySelector("[data-step-description-value]").value = description;
+            activeCard.querySelector("[data-step-delete-image]").value = String(pendingRemoveStepImage);
+            activeCard.dataset.removeExistingImage = String(pendingRemoveStepImage);
             activeCard.querySelector("[data-step-file-holder]").append(activeFileInput);
             updateStepNames();
         } else {

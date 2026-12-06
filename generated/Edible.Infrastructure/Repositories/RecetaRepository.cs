@@ -44,6 +44,7 @@ public sealed class RecetaRepository : RepositoryBase<Receta>, IRecetaRepository
                 if (entity is not null) await DbContext.Entry(entity).Collection(item => item.Lineas).LoadAsync();
                 if (entity is not null) foreach (var child in entity.Lineas) await DbContext.Entry(child).Reference(item => item.IngredienteCatalogo).LoadAsync();
                 if (entity is not null) await DbContext.Entry(entity).Collection(item => item.UsuariosSugeridos).LoadAsync();
+                if (entity is not null) await DbContext.Entry(entity).Collection(item => item.UsuariosQueGuardan).LoadAsync();
             return entity;
         }
         catch (Exception ex)
@@ -105,6 +106,33 @@ public sealed class RecetaRepository : RepositoryBase<Receta>, IRecetaRepository
 
     private static Task<bool> EntityExistsAsync(DbSet<Receta> set, Receta entity) =>
         set.AsNoTracking().AnyAsync(existing => existing.Id == entity.Id);
+
+    public async Task<bool> EstaGuardadaAsync(int recetaId, int usuarioId)
+    {
+        var receta = await DbContext.Set<Receta>()
+            .Include(item => item.UsuariosQueGuardan)
+            .FirstOrDefaultAsync(item => item.Id == recetaId)
+            ?? throw new KeyNotFoundException("No se encontró la receta.");
+        return receta.UsuariosQueGuardan.Any(usuario => usuario.Id == usuarioId);
+    }
+
+    public async Task<bool> ToggleGuardadaAsync(int recetaId, int usuarioId)
+    {
+        var receta = await DbContext.Set<Receta>()
+            .Include(item => item.UsuariosQueGuardan)
+            .FirstOrDefaultAsync(item => item.Id == recetaId)
+            ?? throw new KeyNotFoundException("No se encontró la receta.");
+        var usuario = await DbContext.Set<Usuario>().FindAsync(usuarioId)
+            ?? throw new KeyNotFoundException("No se encontró el usuario.");
+
+        var guardada = receta.UsuariosQueGuardan.Any(item => item.Id == usuarioId);
+        if (guardada)
+            receta.UsuariosQueGuardan.Remove(usuario);
+        else
+            receta.UsuariosQueGuardan.Add(usuario);
+        await SaveAsync(receta);
+        return !guardada;
+    }
 
     public async Task<IReadOnlyList<Receta>> BusquedaAvanzadaAsync(DietaEspecial p_dieta, float p_notaMinima, int p_tiempoMin, int p_tiempoMax, int p_dificultad, Alergenos p_alergenoExcluido, int p_ingrediente_oid)
     {

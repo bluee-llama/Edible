@@ -1,0 +1,59 @@
+@model Edible.Web.ViewModels.RecetaViewModel
+
+@{
+    var pasoActual = ViewData["PasoActual"] is int index ? index : 1;
+    var paso = Model.Pasos[pasoActual - 1];
+    var tieneSiguiente = pasoActual < Model.Pasos.Count;
+    ViewData["Title"] = $"{Model.Nombre} · Paso {pasoActual}";
+}
+
+<div class="edible-recipe-page recipe-step-page">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="recipe-step-back">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> @Model.Nombre
+    </a>
+    <header>
+        <span class="recipe-step-count">Paso @pasoActual de @Model.Pasos.Count</span>
+        <h1>@paso.Nombre</h1>
+    </header>
+    <hr class="recipe-divider" />
+    @if (!string.IsNullOrWhiteSpace(paso.Imagen))
+    {
+        <img class="recipe-step-hero-image"
+             src="@Url.Content("~/" + paso.Imagen.TrimStart('/'))"
+             alt="Imagen del paso @pasoActual: @paso.Nombre" />
+    }
+    else
+    {
+        <div class="recipe-step-image-placeholder" aria-label="Este paso no tiene imagen">
+            <i class="bi bi-camera" aria-hidden="true"></i>
+            <span>Sin imagen para este paso</span>
+        </div>
+    }
+    <p class="recipe-step-description">@paso.Descripcion</p>
+    <nav class="recipe-step-navigation" aria-label="Navegación de pasos">
+        @if (pasoActual > 1)
+        {
+            <a asp-action="Preparacion" asp-route-id="@Model.Id" asp-route-paso="@(pasoActual - 1)" class="btn recipe-step-nav-button">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Anterior
+            </a>
+        }
+        else
+        {
+            <button type="button" class="btn recipe-step-nav-button" disabled>
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Anterior
+            </button>
+        }
+        @if (tieneSiguiente)
+        {
+            <a asp-action="Preparacion" asp-route-id="@Model.Id" asp-route-paso="@(pasoActual + 1)" class="btn recipe-step-nav-button">
+                Siguiente <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        }
+        else
+        {
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn recipe-step-nav-button">
+                Terminar <i class="bi bi-check2" aria-hidden="true"></i>
+            </a>
+        }
+    </nav>
+</div>

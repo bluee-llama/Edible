@@ -51,9 +51,21 @@ public sealed class EdibleSchemaUpgradeTests
         Assert.Contains("orden", columns["Paso"]);
         Assert.Contains("imagen", columns["Paso"]);
         Assert.Contains("unidadMedida", columns["LineaReceta"]);
+        Assert.NotEmpty(await ReadColumnsAsync(connection, "RecetaGuardada"));
+        Assert.NotEmpty(await ReadColumnsAsync(connection, "ComentarioMeGusta"));
 
         await using var orderCommand = connection.CreateCommand();
         orderCommand.CommandText = "SELECT \"orden\" FROM \"Paso\" WHERE \"id\" = 7;";
         Assert.Equal(7L, (long)(await orderCommand.ExecuteScalarAsync())!);
+    }
+
+    private static async Task<HashSet<string>> ReadColumnsAsync(SqliteConnection connection, string table)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = $"PRAGMA table_info(\"{table}\");";
+        await using var reader = await command.ExecuteReaderAsync();
+        var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while (await reader.ReadAsync()) columns.Add(reader.GetString(1));
+        return columns;
     }
 }

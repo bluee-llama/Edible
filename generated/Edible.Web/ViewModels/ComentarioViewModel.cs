@@ -62,5 +62,8 @@ public sealed class ComentarioViewModel : IValidatableObject
         yield break;
     }
 
+    public int MeGustaCount { get; set; }
+    public bool LeGusta { get; set; }
+
     /*PROTECTED REGION END*/
 }

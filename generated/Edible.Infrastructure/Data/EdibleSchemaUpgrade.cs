@@ -37,6 +37,29 @@ public static class EdibleSchemaUpgrade
                 command.CommandText = "UPDATE \"Paso\" SET \"orden\" = \"id\" WHERE \"orden\" = 0;";
                 await command.ExecuteNonQueryAsync(cancellationToken);
             }
+
+            await CreateTableIfMissingAsync(connection,
+                """
+                CREATE TABLE "RecetaGuardada" (
+                    "UsuarioId" INTEGER NOT NULL,
+                    "RecetaId" INTEGER NOT NULL,
+                    PRIMARY KEY ("UsuarioId", "RecetaId"),
+                    FOREIGN KEY ("UsuarioId") REFERENCES "Usuario" ("id") ON DELETE CASCADE,
+                    FOREIGN KEY ("RecetaId") REFERENCES "Receta" ("id") ON DELETE CASCADE
+                );
+                """,
+                "RecetaGuardada", cancellationToken);
+            await CreateTableIfMissingAsync(connection,
+                """
+                CREATE TABLE "ComentarioMeGusta" (
+                    "UsuarioId" INTEGER NOT NULL,
+                    "ComentarioId" INTEGER NOT NULL,
+                    PRIMARY KEY ("UsuarioId", "ComentarioId"),
+                    FOREIGN KEY ("UsuarioId") REFERENCES "Usuario" ("id") ON DELETE CASCADE,
+                    FOREIGN KEY ("ComentarioId") REFERENCES "Comentario" ("id") ON DELETE CASCADE
+                );
+                """,
+                "ComentarioMeGusta", cancellationToken);
         }
         finally
         {
@@ -70,5 +93,19 @@ public static class EdibleSchemaUpgrade
         await command.ExecuteNonQueryAsync(cancellationToken);
         columns.Add(column);
         return true;
+    }
+
+    private static async Task CreateTableIfMissingAsync(
+        DbConnection connection,
+        string createTableSql,
+        string table,
+        CancellationToken cancellationToken)
+    {
+        var columns = await ReadColumnsAsync(connection, table, cancellationToken);
+        if (columns.Count > 0) return;
+
+        await using var command = connection.CreateCommand();
+        command.CommandText = createTableSql;
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 }

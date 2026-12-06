@@ -25,7 +25,11 @@ public sealed class ComentarioRepository : RepositoryBase<Comentario>, IComentar
     {
         try
         {
-            return await DbContext.Set<Comentario>().Include(entity => entity.Comentador).Include(entity => entity.Receta).ToListAsync();
+            return await DbContext.Set<Comentario>()
+                .Include(entity => entity.Comentador)
+                .Include(entity => entity.Receta)
+                .Include(entity => entity.UsuariosQueLesGusta)
+                .ToListAsync();
         }
         catch (Exception ex)
         {
@@ -41,6 +45,7 @@ public sealed class ComentarioRepository : RepositoryBase<Comentario>, IComentar
             var entity = await DbContext.Set<Comentario>().FindAsync([id]);
                 if (entity is not null) await DbContext.Entry(entity).Reference(item => item.Comentador).LoadAsync();
                 if (entity is not null) await DbContext.Entry(entity).Reference(item => item.Receta).LoadAsync();
+                if (entity is not null) await DbContext.Entry(entity).Collection(item => item.UsuariosQueLesGusta).LoadAsync();
             return entity;
         }
         catch (Exception ex)
@@ -102,5 +107,23 @@ public sealed class ComentarioRepository : RepositoryBase<Comentario>, IComentar
 
     private static Task<bool> EntityExistsAsync(DbSet<Comentario> set, Comentario entity) =>
         set.AsNoTracking().AnyAsync(existing => existing.Id == entity.Id);
+
+    public async Task<bool> ToggleMeGustaAsync(int comentarioId, int usuarioId)
+    {
+        var comentario = await DbContext.Set<Comentario>()
+            .Include(item => item.UsuariosQueLesGusta)
+            .FirstOrDefaultAsync(item => item.Id == comentarioId)
+            ?? throw new KeyNotFoundException("No se encontró el comentario.");
+        var usuario = await DbContext.Set<Usuario>().FindAsync(usuarioId)
+            ?? throw new KeyNotFoundException("No se encontró el usuario.");
+
+        var leGusta = comentario.UsuariosQueLesGusta.Any(item => item.Id == usuarioId);
+        if (leGusta)
+            comentario.UsuariosQueLesGusta.Remove(usuario);
+        else
+            comentario.UsuariosQueLesGusta.Add(usuario);
+        await SaveAsync(comentario);
+        return !leGusta;
+    }
 
 }

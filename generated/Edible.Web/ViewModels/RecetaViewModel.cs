@@ -42,6 +42,10 @@ public sealed class RecetaViewModel : IValidatableObject
     [System.Text.Json.Serialization.JsonIgnore]
     public Microsoft.AspNetCore.Http.IFormFile? Foto3Upload { get; set; }
 
+    public bool EliminarFoto1 { get; set; }
+    public bool EliminarFoto2 { get; set; }
+    public bool EliminarFoto3 { get; set; }
+
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public string? Foto1 { get; set; }
 

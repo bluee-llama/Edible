@@ -14,14 +14,9 @@
     }
 }
 
-<section class="edible-recipe-panel edible-comments-panel" aria-labelledby="comments-title">
-    <div class="edible-recipe-section-heading">
-        <div>
-            <span class="edible-recipe-eyebrow">La comunidad opina</span>
-            <h2 id="comments-title">Comentarios y valoraciones</h2>
-        </div>
-        <span class="edible-recipe-count">@Model.Count comentarios</span>
-    </div>
+<section class="recipe-section recipe-comments" aria-labelledby="comments-title">
+    <h2 id="comments-title" class="recipe-section-title"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Comentarios</h2>
+    <hr class="recipe-divider" />
 
     @if (TempData["ComentarioSuccess"] is string ok)
     {
@@ -31,93 +26,94 @@
     {
         <div class="alert alert-danger" role="alert">@error</div>
     }
-
-    @if (Model.Count == 0)
-    {
-        <p class="edible-recipe-empty">Todavía no hay opiniones. ¡Sé la primera persona en valorar esta receta!</p>
-    }
-    else
-    {
-        <div class="edible-comments-list">
-            @foreach (var comentario in Model)
-            {
-                <article class="edible-comment">
-                    <span class="edible-comment-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
-                    <div class="edible-comment-body">
-                        <div class="edible-comment-heading">
-                            <strong>@comentario.ComentadorLabel</strong>
-                            <span class="edible-comment-rating" aria-label="@comentario.Valoracion de 5 estrellas">
-                                @for (var estrella = 1; estrella <= 5; estrella++)
-                                {
-                                    <i class="bi @(comentario.Valoracion >= estrella ? "bi-star-fill" : "bi-star")" aria-hidden="true"></i>
-                                }
-                            </span>
-                        </div>
-                        <h3>@comentario.Titulo</h3>
-                        @if (!string.IsNullOrWhiteSpace(comentario.Contenido))
-                        {
-                            <p>@comentario.Contenido</p>
-                        }
-                        @if (!string.IsNullOrWhiteSpace(comentario.Imagen))
-                        {
-                            <img src="@Url.Content("~/" + comentario.Imagen.TrimStart('/'))"
-                                 alt="Imagen compartida en el comentario" class="edible-comment-image" loading="lazy" />
-                        }
-                    </div>
-                    @if (esAdmin || comentario.ComentadorId == usuarioActual)
-                    {
-                        <form asp-controller="Comentario" asp-action="Delete" asp-route-id="@comentario.Id"
-                              method="post" onsubmit="return confirm('¿Eliminar este comentario?');">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Eliminar comentario">Eliminar</button>
-                        </form>
-                    }
-                </article>
-            }
-        </div>
-    }
+    <div class="recipe-like-feedback visually-hidden" role="status" aria-live="polite"></div>
 
     <form asp-controller="Comentario" asp-action="PublicarComentario"
-          method="post" enctype="multipart/form-data" class="edible-comment-form">
+          method="post" enctype="multipart/form-data" class="recipe-comment-form">
         @Html.AntiForgeryToken()
         <input type="hidden" name="recetaId" value="@recetaId" />
-        <div>
-            <span class="edible-recipe-eyebrow">Tu opinión</span>
-            <h3>Valora esta receta</h3>
+        <input type="hidden" name="titulo" value="Comentario" />
+        <div class="recipe-comment-compose">
+            <label for="comentario-contenido" class="visually-hidden">Comentario</label>
+            <textarea id="comentario-contenido" name="contenido" class="form-control" rows="3"
+                      maxlength="2000" required placeholder="Comentario..."></textarea>
         </div>
-        <fieldset class="edible-star-rating">
-            <legend>Tu puntuación</legend>
-            @for (var estrella = 5; estrella >= 1; estrella--)
-            {
-                <input class="edible-star-input" type="radio" id="valoracion-@estrella"
-                       name="valoracion" value="@estrella" required checked="@(estrella == 5)" />
-                <label for="valoracion-@estrella" aria-label="@estrella estrellas">
-                    <i class="bi bi-star-fill" aria-hidden="true"></i>
+        <div class="recipe-comment-submit-row">
+            <fieldset class="edible-star-rating recipe-strawberry-rating">
+                <legend class="visually-hidden">Valoración de la receta</legend>
+                @for (var estrella = 5; estrella >= 1; estrella--)
+                {
+                    <input class="edible-star-input" type="radio" id="valoracion-@estrella"
+                           name="valoracion" value="@estrella" required checked="@(estrella == 5)" />
+                    <label for="valoracion-@estrella" aria-label="@estrella de 5 fresas">🍓</label>
+                }
+            </fieldset>
+            <div class="recipe-comment-actions">
+                <input id="comentario-imagen" name="imagenUpload" type="file"
+                       accept="image/png,image/jpeg" class="visually-hidden" />
+                <label for="comentario-imagen" class="recipe-attach-image"
+                       title="Adjuntar una foto" aria-label="Adjuntar una foto">
+                    <i class="bi bi-paperclip" aria-hidden="true"></i>
+                    <span class="visually-hidden">Adjuntar una foto</span>
                 </label>
-            }
-        </fieldset>
-        <div class="row g-3">
-            <div class="col-12">
-                <label for="comentario-titulo" class="form-label">Título</label>
-                <input id="comentario-titulo" name="titulo" class="form-control" maxlength="200" required />
-            </div>
-            <div class="col-12">
-                <label for="comentario-contenido" class="form-label">Comentario</label>
-                <textarea id="comentario-contenido" name="contenido" class="form-control" rows="4"
-                          maxlength="2000" required aria-describedby="comentario-contador"
-                          placeholder="¿Qué te ha parecido esta receta?"></textarea>
-                <div id="comentario-contador" class="edible-comment-counter" aria-live="polite">0 / 2000</div>
-            </div>
-            <div class="col-12">
-                <label for="comentario-imagen" class="form-label">Añadir una foto (opcional)</label>
-                <input id="comentario-imagen" name="imagenUpload" type="file" accept="image/png,image/jpeg" class="form-control" />
-            </div>
-            <div class="col-12">
-                <button id="comentario-publicar" type="submit" class="btn edible-recipe-primary-action" disabled>
-                    <i class="bi bi-send" aria-hidden="true"></i>
-                    Publicar comentario
+                <button type="submit" class="btn recipe-publish-button">
+                    <i class="bi bi-send" aria-hidden="true"></i> Publicar
                 </button>
             </div>
         </div>
     </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="recipe-empty">Todavía no hay comentarios. ¡Sé la primera persona en opinar!</p>
+    }
+    else
+    {
+        <div class="recipe-comment-list">
+            @foreach (var comentario in Model)
+            {
+                <article class="recipe-comment">
+                    <div class="recipe-comment-heading">
+                        <span class="recipe-comment-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+                        <strong>@comentario.ComentadorLabel</strong>
+                        <span class="recipe-comment-strawberries" aria-label="@comentario.Valoracion de 5">
+                            @for (var estrella = 1; estrella <= 5; estrella++)
+                            {
+                                <span class="@(estrella <= comentario.Valoracion ? "is-filled" : "is-empty")" aria-hidden="true">🍓</span>
+                            }
+                        </span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(comentario.Contenido))
+                    {
+                        <p class="recipe-comment-content">@comentario.Contenido</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(comentario.Imagen))
+                    {
+                        <img src="@Url.Content("~/" + comentario.Imagen.TrimStart('/'))"
+                             alt="Imagen compartida en el comentario" class="recipe-comment-photo" loading="lazy" />
+                    }
+                    <div class="recipe-comment-footer">
+                        <form asp-controller="Comentario" asp-action="ToggleMeGusta"
+                              asp-route-id="@comentario.Id" asp-route-recetaId="@recetaId" method="post"
+                              class="recipe-like-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="recipe-like-button @(comentario.LeGusta ? "is-liked" : "")"
+                                    aria-pressed="@comentario.LeGusta">
+                                <i class="bi @(comentario.LeGusta ? "bi-heart-fill" : "bi-heart")" aria-hidden="true"></i>
+                                Me gusta <span class="recipe-like-count">@comentario.MeGustaCount</span>
+                            </button>
+                        </form>
+                        @if (esAdmin || comentario.ComentadorId == usuarioActual)
+                        {
+                            <form asp-controller="Comentario" asp-action="Delete" asp-route-id="@comentario.Id"
+                                  method="post" onsubmit="return confirm('¿Eliminar este comentario?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
 </section>

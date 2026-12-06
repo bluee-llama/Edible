@@ -152,6 +152,7 @@ public sealed class ModelGeneratedTests
         await using (var schemaDb = new EdibleDbContext(options))
         {
             await schemaDb.Database.EnsureCreatedAsync();
+            await EdibleSchemaUpgrade.UpgradeRecipeFieldsAsync(schemaDb);
         }
 
             await using var db = new EdibleDbContext(options);

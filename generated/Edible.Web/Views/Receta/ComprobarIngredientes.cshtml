@@ -18,6 +18,7 @@
                 @if (Model.Any())
                 {
                     <form id="comprobarForm" method="post" asp-action="ComprobarIngredientesDisponibles">
+                        @Html.AntiForgeryToken()
                         <input type="hidden" name="p_nombre" id="p_nombre" />
                         <input type="hidden" name="p_descripcion" id="p_descripcion" />
                         <input type="hidden" name="p_dietaEspecial" id="p_dietaEspecial" />

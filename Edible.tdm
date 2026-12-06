@@ -377,5 +377,17 @@ ConceptualModel Edible
         => navigable recetasSugeridas (0, *);
         <= navigable usuariosSugeridos (0, *);
     };
+
+    Association RecetasGuardadas (Usuario - Receta)
+    {
+        => navigable recetasGuardadas (0, *);
+        <= navigable usuariosQueGuardan (0, *);
+    };
+
+    Association MeGustaComentario (Usuario - Comentario)
+    {
+        => navigable comentariosConMeGusta (0, *);
+        <= navigable usuariosQueLesGusta (0, *);
+    };
     
 }

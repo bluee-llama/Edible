@@ -58,10 +58,19 @@ public partial class RecetaController : Controller
         ViewData["PuedeGestionar"] = RecetaWebSupport.CanManageReceta(User, entity.Chef?.Id);
 
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
+        if (RecetaWebSupport.CurrentUserId(User) is not int usuarioId) return Challenge();
+        ViewData["Guardada"] = await unitOfWork.RecetaRepository.EstaGuardadaAsync(id, usuarioId);
         var comentarios = await unitOfWork.ComentarioRepository.ReadAllAsync();
         ViewData["Comentarios"] = comentarios
             .Where(comentario => comentario.Receta is not null && comentario.Receta.Id == id)
-            .Select(ComentarioAssembler.ToViewModel)
+            .OrderByDescending(comentario => comentario.Id)
+            .Select(comentario =>
+            {
+                var viewModel = ComentarioAssembler.ToViewModel(comentario);
+                viewModel.MeGustaCount = comentario.UsuariosQueLesGusta.Count;
+                viewModel.LeGusta = comentario.UsuariosQueLesGusta.Any(usuario => usuario.Id == usuarioId);
+                return viewModel;
+            })
             .ToList();
         return View(RecetaAssembler.ToViewModel(entity));
     /*PROTECTED REGION END*/
@@ -230,6 +239,8 @@ public partial class RecetaController : Controller
         var entity = await service.ReadOIDRecetaDefaultAsync(id);
         if (entity is null) return NotFound();
         if (!RecetaWebSupport.CanManageReceta(User, entity.Chef?.Id)) return Forbid();
+        model.Id = id;
+        model.ValoracionMedia = entity.ValoracionMedia;
         if (!RecetaWebSupport.IsAdmin(User))
         {
             model.ChefId = entity.Chef?.Id;
@@ -274,10 +285,17 @@ public partial class RecetaController : Controller
         if (row.IngredienteCatalogoId is null) ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Debes seleccionar una opción.");
         }
 
-
+        await ValidateRecipeUploadsAsync(model);
+        model.Foto1 = entity.Foto1;
+        model.Foto2 = entity.Foto2;
+        model.Foto3 = entity.Foto3;
+        foreach (var row in model.Pasos)
+            row.Imagen = entity.Pasos.FirstOrDefault(child => child.Id == row.Id)?.Imagen;
         if (!ModelState.IsValid) return View(model);
 
-
+        var oldImagePaths = new List<string?> { entity.Foto1, entity.Foto2, entity.Foto3 };
+        oldImagePaths.AddRange(entity.Pasos.Select(paso => paso.Imagen));
+        var savedUploads = new List<string>();
         try
         {
             await unitOfWork.BeginTransactionAsync("MVC.Receta.Edit");
@@ -291,6 +309,22 @@ public partial class RecetaController : Controller
             entity.Raciones = model.Raciones;
             await service.ApplyRecetaRelationsAsync(entity, p_chef_id: model.ChefId, p_pasos: submittedPasos, p_lineas: submittedLineas);
 
+            entity.Foto1 = await SaveRecipeImageAsync(model.Foto1Upload, id, "Foto1", savedUploads)
+                ?? (model.EliminarFoto1 ? null : entity.Foto1);
+            entity.Foto2 = await SaveRecipeImageAsync(model.Foto2Upload, id, "Foto2", savedUploads)
+                ?? (model.EliminarFoto2 ? null : entity.Foto2);
+            entity.Foto3 = await SaveRecipeImageAsync(model.Foto3Upload, id, "Foto3", savedUploads)
+                ?? (model.EliminarFoto3 ? null : entity.Foto3);
+
+            for (var index = 0; index < submittedPasos.Count; index++)
+            {
+                var image = await SaveStepImageAsync(model.Pasos[index].ImagenUpload, id, index + 1, savedUploads);
+                if (image is not null)
+                    submittedPasos[index].Imagen = image;
+                else if (model.Pasos[index].EliminarImagen)
+                    submittedPasos[index].Imagen = null;
+            }
+
             await service.ModifierRecetaDefaultAsync(entity);
 
 
@@ -299,12 +333,28 @@ public partial class RecetaController : Controller
         catch (Exception error)
         {
             await unitOfWork.RollbackAsync();
+            foreach (var upload in savedUploads)
+                await _files.DeleteNewAsync(upload);
             if (error is OperationCanceledException) throw;
             _logger.LogError(error, "Could not save the record and its lines.");
             ModelState.AddModelError(string.Empty, "No se han podido guardar el registro y sus líneas.");
             return View(model);
         }
 
+        var retainedImagePaths = new HashSet<string>(
+            new[] { entity.Foto1, entity.Foto2, entity.Foto3 }
+                .Concat(entity.Pasos.Select(paso => paso.Imagen))
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .Select(path => path!),
+            StringComparer.Ordinal);
+        foreach (var oldPath in oldImagePaths
+                     .Where(path => !string.IsNullOrWhiteSpace(path))
+                     .Select(path => path!)
+                     .Distinct(StringComparer.Ordinal)
+                     .Where(path => !retainedImagePaths.Contains(path)))
+        {
+            await _files.DeleteReplacedAsync(oldPath);
+        }
 
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/

@@ -26,6 +26,8 @@ public sealed class PasoViewModel : IValidatableObject
     [System.Text.Json.Serialization.JsonIgnore]
     public Microsoft.AspNetCore.Http.IFormFile? ImagenUpload { get; set; }
 
+    public bool EliminarImagen { get; set; }
+
     [UIHint("HariaAssociation")]
     [Display(Name = "Receta")]
     public int? RecetaId { get; set; }

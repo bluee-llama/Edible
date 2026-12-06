@@ -44,6 +44,30 @@ public class ComentarioTests
     }
 
     [Fact]
+    public async Task FavoritosYMeGusta_SeGuardanYSePuedenQuitar()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var datos = await PrepararAsync(scenario.UnitOfWork);
+        var comentario = await new ComentarioUseCase(scenario.UnitOfWork)
+            .RecalcularValoracionMediaAsync(1, "Comentario", 4, datos.UsuarioId, datos.RecetaId);
+
+        Assert.True(await scenario.UnitOfWork.RecetaRepository.ToggleGuardadaAsync(datos.RecetaId, datos.UsuarioId));
+        Assert.True(await scenario.UnitOfWork.ComentarioRepository.ToggleMeGustaAsync(comentario.Id, datos.UsuarioId));
+
+        await using (var fresh = scenario.CreateFreshUnitOfWork())
+        {
+            var receta = await fresh.RecetaRepository.ReadAsync(datos.RecetaId);
+            Assert.Contains(receta!.UsuariosQueGuardan, usuario => usuario.Id == datos.UsuarioId);
+
+            var comentarios = await fresh.ComentarioRepository.ReadAllAsync();
+            Assert.Contains(comentarios.Single().UsuariosQueLesGusta, usuario => usuario.Id == datos.UsuarioId);
+        }
+
+        Assert.False(await scenario.UnitOfWork.RecetaRepository.ToggleGuardadaAsync(datos.RecetaId, datos.UsuarioId));
+        Assert.False(await scenario.UnitOfWork.ComentarioRepository.ToggleMeGustaAsync(comentario.Id, datos.UsuarioId));
+    }
+
+    [Fact]
     public async Task RecalcularValoracionMedia_VariosComentarios_PersisteMediaYIgnoraOtrasRecetas()
     {
         await using var scenario = await TestFixture.CreateScenarioAsync();
@@ -260,6 +284,8 @@ public class ComentarioTests
         public Task<Comentario?> ReadAsync(object id) => _inner.ReadAsync(id);
         public Task SaveAsync(Comentario entity) => _inner.SaveAsync(entity);
         public Task DeleteAsync(Comentario entity) => _inner.DeleteAsync(entity);
+        public Task<bool> ToggleMeGustaAsync(int comentarioId, int usuarioId) =>
+            _inner.ToggleMeGustaAsync(comentarioId, usuarioId);
     }
 
     private sealed class UnitOfWorkConComentarioQueFalla : IUnitOfWork

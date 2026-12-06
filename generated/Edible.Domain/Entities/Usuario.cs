@@ -15,6 +15,8 @@ public partial class Usuario
     public Nevera Nevera { get; set; } = null!;
     public ListaCompra ListaCompra { get; set; } = null!;
     public IList<Receta> RecetasSugeridas { get; set; } = new List<Receta>();
+    public IList<Receta> RecetasGuardadas { get; set; } = new List<Receta>();
+    public IList<Comentario> ComentariosConMeGusta { get; set; } = new List<Comentario>();
 
     private bool HasDefaultIdentity() => EqualityComparer<int>.Default.Equals(Id, default);
 

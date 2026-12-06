@@ -45,5 +45,7 @@ public sealed class LineaRecetaViewModel : IValidatableObject
         yield break;
     }
 
+    public List<Edible.Domain.Enums.Alergenos> Alergenos { get; set; } = new();
+
     /*PROTECTED REGION END*/
 }

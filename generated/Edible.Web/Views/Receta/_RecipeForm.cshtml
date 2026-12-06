@@ -1,0 +1,331 @@
+@model Edible.Web.ViewModels.RecetaViewModel
+@using System.Text.Json
+
+@{
+    var isEditing = ViewData["IsEditing"] is true;
+    var ingredientsJson = JsonSerializer.Serialize(Model.IngredienteOptions.Select(option => new
+    {
+        id = option.Value,
+        name = option.Text
+    }));
+}
+
+<div class="create-recipe-page" id="create-recipe-page"
+     data-ingredients="@ingredientsJson"
+     data-max-file-size="5242880">
+    <form asp-action="@(isEditing ? "Edit" : "Create")"
+          asp-route-id="@(isEditing ? Model.Id : (int?)null)"
+          method="post" enctype="multipart/form-data" id="create-recipe-form">
+        @Html.AntiForgeryToken()
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        }
+        <input type="hidden" name="ValoracionMedia" value="@(isEditing ? Model.ValoracionMedia : 0)" />
+        @if (isEditing)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div id="recipe-main-screen">
+            <header class="create-recipe-heading">
+                <a asp-action="@(isEditing ? "Details" : "Index")"
+                   asp-route-id="@(isEditing ? Model.Id : (int?)null)"
+                   class="create-recipe-back"
+                   aria-label="@(isEditing ? "Volver a la receta" : "Volver a recetas")">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                </a>
+                <div>
+                    <span class="create-recipe-eyebrow">@(isEditing ? "Actualiza tus sabores" : "Comparte algo delicioso")</span>
+                    <h1>@(isEditing ? "Edita tu receta" : "Crea una receta")</h1>
+                    <p>@(isEditing ? "Modifica los detalles y guarda los cambios." : "Completa los detalles y comparte tu receta con la comunidad.")</p>
+                </div>
+            </header>
+
+            <section class="create-recipe-section" aria-labelledby="recipe-details-title">
+                <div class="create-recipe-section-title">
+                    <span class="create-recipe-section-icon"><i class="bi bi-card-text" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="recipe-details-title">Información de la receta</h2>
+                        <p>Empieza por lo esencial.</p>
+                    </div>
+                </div>
+
+                <div class="create-recipe-field">
+                    <label asp-for="Nombre">Nombre</label>
+                    <input asp-for="Nombre" class="form-control" placeholder="Ej. Pasta cremosa con setas" maxlength="120" autocomplete="off" />
+                    <span asp-validation-for="Nombre" class="field-validation"></span>
+                </div>
+                <div class="create-recipe-field">
+                    <label asp-for="Descripcion">Descripción</label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="4" placeholder="Cuéntanos qué hace especial a esta receta..." maxlength="2000"></textarea>
+                    <span asp-validation-for="Descripcion" class="field-validation"></span>
+                </div>
+                <div class="create-recipe-inline-fields">
+                    <div class="create-recipe-field">
+                        <label asp-for="DietaEspecial">Tipo de alimentación</label>
+                        <select asp-for="DietaEspecial" asp-items="Html.GetEnumSelectList<Edible.Domain.Enums.DietaEspecial>()" class="form-select"></select>
+                        <span asp-validation-for="DietaEspecial" class="field-validation"></span>
+                    </div>
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <div class="create-recipe-field">
+                            <label asp-for="ChefId">Chef</label>
+                            <select asp-for="ChefId" asp-items="Model.ChefOptions" class="form-select">
+                                <option value="">Selecciona un chef</option>
+                            </select>
+                            <span asp-validation-for="ChefId" class="field-validation"></span>
+                        </div>
+                    }
+                    else
+                    {
+                        <input type="hidden" asp-for="ChefId" />
+                        <div class="create-recipe-field">
+                            <label>Chef</label>
+                            <div class="create-recipe-readonly">
+                                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                @Model.ChefOptions.FirstOrDefault(option => option.Value == Model.ChefId?.ToString())?.Text
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="create-recipe-section" aria-labelledby="ingredients-title">
+                <div class="create-recipe-section-title">
+                    <span class="create-recipe-section-icon"><i class="bi bi-basket2" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="ingredients-title">Ingredientes</h2>
+                        <p>Añádelos uno a uno y ajusta sus cantidades.</p>
+                    </div>
+                </div>
+                <div class="create-recipe-ingredient-search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input id="ingredient-search" type="search" class="form-control" placeholder="Busca un ingrediente..." autocomplete="off" aria-label="Buscar ingredientes" aria-controls="ingredient-suggestions" />
+                    <div id="ingredient-suggestions" class="create-recipe-suggestions" role="listbox" hidden></div>
+                </div>
+                <p id="ingredient-search-message" class="create-recipe-help" aria-live="polite">Escribe para buscar en el catálogo de ingredientes.</p>
+                <div id="ingredient-list" class="create-recipe-ingredient-list" aria-live="polite">
+                    @for (var index = 0; index < Model.Lineas.Count; index++)
+                    {
+                        var line = Model.Lineas[index];
+                        if (line.IngredienteCatalogoId is null) { continue; }
+                        var ingredient = Model.IngredienteOptions.FirstOrDefault(option => option.Value == line.IngredienteCatalogoId.Value.ToString());
+                        <div class="create-recipe-ingredient-row" data-ingredient-row>
+                            <button type="button" class="create-recipe-remove-ingredient" data-remove-ingredient aria-label="Eliminar ingrediente">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                            <input type="hidden" name="Lineas[@index].Id" value="@line.Id" data-line-id />
+                            <input type="hidden" name="Lineas[@index].IngredienteCatalogoId" value="@line.IngredienteCatalogoId" data-ingredient-id />
+                            <span class="create-recipe-ingredient-name">@(ingredient?.Text ?? line.IngredienteCatalogoLabel)</span>
+                            <label class="visually-hidden" for="ingredient-quantity-@index">Cantidad</label>
+                            <input id="ingredient-quantity-@index" type="number" name="Lineas[@index].CantidadNecesaria" value="@line.CantidadNecesaria" min="1" max="100000" class="create-recipe-quantity" aria-label="Cantidad de @(ingredient?.Text ?? "ingrediente")" data-ingredient-quantity />
+                            <label class="visually-hidden" for="ingredient-unit-@index">Unidad de medida</label>
+                            <select id="ingredient-unit-@index" name="Lineas[@index].UnidadMedida" class="create-recipe-unit" aria-label="Unidad de @(ingredient?.Text ?? "ingrediente")" data-ingredient-unit>
+                                <option value="g" selected="@(line.UnidadMedida == "g")">g</option>
+                                <option value="ml" selected="@(line.UnidadMedida == "ml")">ml</option>
+                                <option value="ud" selected="@(line.UnidadMedida == "ud")">ud</option>
+                            </select>
+                        </div>
+                    }
+                </div>
+                <span asp-validation-for="Lineas" class="field-validation"></span>
+                <p class="create-recipe-help">Para revisar la nevera, registra la cantidad usando la misma unidad que aquí.</p>
+            </section>
+
+            <section class="create-recipe-section" aria-labelledby="photos-title">
+                <div class="create-recipe-section-title">
+                    <span class="create-recipe-section-icon"><i class="bi bi-images" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="photos-title">Fotos</h2>
+                        <p>Añade hasta 3 fotos para enseñar el resultado.</p>
+                    </div>
+                </div>
+                <div class="create-recipe-photo-grid">
+                    @for (var index = 1; index <= 3; index++)
+                    {
+                        var propertyName = $"Foto{index}Upload";
+                        var existingPhoto = index switch
+                        {
+                            1 => Model.Foto1,
+                            2 => Model.Foto2,
+                            _ => Model.Foto3
+                        };
+                        var deleteExistingPhoto = index switch
+                        {
+                            1 => Model.EliminarFoto1,
+                            2 => Model.EliminarFoto2,
+                            _ => Model.EliminarFoto3
+                        };
+                        var existingPhotoUrl = string.IsNullOrWhiteSpace(existingPhoto)
+                            ? string.Empty
+                            : Url.Content("~/" + existingPhoto.TrimStart('/'));
+                        <div class="create-recipe-photo-slot" data-recipe-photo-slot data-existing-src="@existingPhotoUrl">
+                            <input type="file" name="@propertyName" id="recipe-photo-@index" accept="image/png,image/jpeg" class="create-recipe-file-input" data-recipe-photo-input />
+                            <label for="recipe-photo-@index" class="create-recipe-photo-prompt">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                <span>Añadir foto</span>
+                            </label>
+                            <img class="create-recipe-photo-preview" alt="Vista previa de la foto @index" hidden />
+                            <input type="hidden" name="EliminarFoto@index" value="@deleteExistingPhoto.ToString().ToLowerInvariant()" data-delete-existing-photo />
+                            <button type="button" class="create-recipe-delete-photo" data-delete-recipe-photo aria-label="Eliminar foto @index" hidden>
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                            <span class="field-validation" data-photo-validation></span>
+                        </div>
+                    }
+                </div>
+                <p class="create-recipe-help">Formatos JPG o PNG. Máximo 5 MB por imagen.</p>
+            </section>
+
+            <section class="create-recipe-section" aria-labelledby="steps-title">
+                <div class="create-recipe-section-title">
+                    <span class="create-recipe-section-icon"><i class="bi bi-list-ol" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="steps-title">Pasos</h2>
+                        <p>Ordena la preparación como quieres que se siga.</p>
+                    </div>
+                </div>
+                <div id="recipe-steps" class="create-recipe-step-list">
+                    @for (var index = 0; index < Model.Pasos.Count; index++)
+                    {
+                        var step = Model.Pasos[index];
+                        <article class="create-recipe-step" data-step-card
+                                 data-step-image-src="@(!string.IsNullOrWhiteSpace(step.Imagen) ? Url.Content("~/" + step.Imagen.TrimStart('/')) : string.Empty)">
+                            <button type="button" class="create-recipe-drag-handle" data-step-drag aria-label="Mover paso" title="Arrastra para cambiar el orden">
+                                <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                            </button>
+                            <span class="create-recipe-step-number" data-step-number>@(index + 1)</span>
+                            <div class="create-recipe-step-summary">
+                                <strong data-step-title>@step.Nombre</strong>
+                                <span data-step-description>@step.Descripcion</span>
+                            </div>
+                            <div class="create-recipe-step-file-holder" data-step-file-holder>
+                                <input type="file" accept="image/png,image/jpeg" class="create-recipe-file-input" data-step-image />
+                            </div>
+                            <button type="button" class="create-recipe-edit-step" data-edit-step aria-label="Editar paso">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="create-recipe-remove-step" data-remove-step aria-label="Eliminar paso">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                            <div class="create-recipe-step-fields" hidden>
+                                <input type="hidden" name="Pasos[@index].Id" value="@step.Id" data-step-id />
+                                <input type="hidden" name="Pasos[@index].Nombre" value="@step.Nombre" data-step-name />
+                                <input type="hidden" name="Pasos[@index].Descripcion" value="@step.Descripcion" data-step-description-value />
+                                <input type="hidden" name="Pasos[@index].Orden" value="@(index + 1)" data-step-order />
+                                <input type="hidden" name="Pasos[@index].EliminarImagen" value="@step.EliminarImagen.ToString().ToLowerInvariant()" data-step-delete-image />
+                            </div>
+                        </article>
+                    }
+                </div>
+                <span asp-validation-for="Pasos" class="field-validation"></span>
+                <button type="button" class="create-recipe-add-step" id="add-step">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    Añadir paso
+                </button>
+            </section>
+
+            <section class="create-recipe-section" aria-labelledby="recipe-settings-title">
+                <div class="create-recipe-section-title">
+                    <span class="create-recipe-section-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="recipe-settings-title">Detalles finales</h2>
+                        <p>Indica la dificultad, las raciones y el tiempo.</p>
+                    </div>
+                </div>
+                <div class="create-recipe-final-grid">
+                    <div class="create-recipe-field">
+                        <label>Dificultad</label>
+                        <input asp-for="Dificultad" type="hidden" id="recipe-difficulty" />
+                        <div class="create-recipe-difficulty" role="radiogroup" aria-label="Dificultad de la receta">
+                            @for (var level = 1; level <= 3; level++)
+                            {
+                                <button type="button" class="create-recipe-chilli @(level <= Model.Dificultad ? "is-selected" : string.Empty)" data-difficulty="@level" role="radio" aria-checked="@(Model.Dificultad == level ? "true" : "false")" aria-label="@level de 3 guindillas">
+                                    <svg class="create-recipe-chilli-icon" viewBox="0 0 40 40" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="pepper-gradient-@level" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0" stop-color="#ff796b" />
+                                                <stop offset="1" stop-color="#b51337" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path class="create-recipe-chilli-body" fill="url(#pepper-gradient-@level)" d="M25.8 7.6c6.9 1.5 9.8 8.1 6.5 15.2-2.7 5.9-9.2 10.5-16.5 11.3C10.4 34.7 6.1 31.7 4.7 27.1c5.9 2.9 11.7.1 14-4.2 2.3-4.4.6-9.8-1.9-12.1 2.2-2.5 5.5-3.8 9-3.2Z" />
+                                        <path class="create-recipe-chilli-stem" d="M24 8c-1-3.1 1.7-5.3 5.8-4.8-1.8 1.2-1.8 3-0.6 5.2-1.8-.2-3.5-.3-5.2-.4Z" />
+                                        <path class="create-recipe-chilli-shine" d="M25 12c3.5 1.8 4.3 5.2 2.4 8.4" />
+                                    </svg>
+                                </button>
+                            }
+                            <span id="difficulty-label" class="create-recipe-difficulty-label">@(Model.Dificultad switch { 1 => "Fácil", 2 => "Medio", 3 => "Difícil", _ => "Fácil" })</span>
+                        </div>
+                        <span asp-validation-for="Dificultad" class="field-validation"></span>
+                    </div>
+                    <div class="create-recipe-field">
+                        <label asp-for="Raciones">Raciones</label>
+                        <div class="create-recipe-number-field">
+                            <i class="bi bi-people" aria-hidden="true"></i>
+                            <input asp-for="Raciones" type="number" min="1" max="100" class="form-control" />
+                            <span>personas</span>
+                        </div>
+                        <span asp-validation-for="Raciones" class="field-validation"></span>
+                    </div>
+                    <div class="create-recipe-field">
+                        <label asp-for="TiempoRealizacion">Tiempo</label>
+                        <div class="create-recipe-number-field">
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            <input asp-for="TiempoRealizacion" type="number" min="1" max="1440" class="form-control" placeholder="30" />
+                            <span>minutos</span>
+                        </div>
+                        <span asp-validation-for="TiempoRealizacion" class="field-validation"></span>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="create-recipe-actions">
+                <a asp-action="@(isEditing ? "Details" : "Index")"
+                   asp-route-id="@(isEditing ? Model.Id : (int?)null)" class="create-recipe-cancel">Cancelar</a>
+                <button type="submit" class="create-recipe-publish">
+                    @(isEditing ? "GUARDAR CAMBIOS" : "PUBLICAR")
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+            </footer>
+        </div>
+
+        <section id="step-editor" class="create-recipe-step-editor" aria-labelledby="step-editor-title" hidden>
+            <header class="create-recipe-heading">
+                <button type="button" class="create-recipe-back" id="step-editor-back" aria-label="Volver a la receta">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                </button>
+                <div>
+                    <span class="create-recipe-eyebrow">Preparación</span>
+                    <h1 id="step-editor-title">                    AÑADIR PASO</h1>
+                    <p>Describe una acción clara y sencilla.</p>
+                </div>
+            </header>
+            <div class="create-recipe-section">
+                <div class="create-recipe-field">
+                    <label for="step-name">Título del paso</label>
+                    <input id="step-name" class="form-control" maxlength="100" placeholder="Ej. Prepara los ingredientes" />
+                </div>
+                <div class="create-recipe-field">
+                    <label for="step-description">Descripción</label>
+                    <textarea id="step-description" class="form-control" rows="6" maxlength="2000" placeholder="Explica con detalle qué hay que hacer..."></textarea>
+                </div>
+                <div class="create-recipe-field">
+                    <label>Foto del paso <span class="create-recipe-optional">(opcional)</span></label>
+                    <div class="create-recipe-step-photo" id="step-image-drop">
+                        <div id="step-image-mount"></div>
+                        <span class="create-recipe-step-photo-hint">Añade una foto JPG o PNG, máximo 5 MB.</span>
+                        <button type="button" class="create-recipe-step-image-clear" id="step-image-clear" hidden>Quitar foto</button>
+                    </div>
+                    <p id="step-image-error" class="field-validation" role="alert"></p>
+                </div>
+                <p id="step-editor-error" class="field-validation" role="alert" hidden></p>
+                <div class="create-recipe-step-editor-actions">
+                    <button type="button" class="create-recipe-cancel" id="step-editor-cancel">CANCELAR</button>
+                    <button type="button" class="create-recipe-delete-current" id="step-delete" hidden>Eliminar paso</button>
+                    <button type="button" class="create-recipe-publish" id="step-save">AÑADIR</button>
+                </div>
+            </div>
+        </section>
+    </form>
+</div>

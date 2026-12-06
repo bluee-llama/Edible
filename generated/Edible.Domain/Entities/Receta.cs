@@ -23,6 +23,7 @@ public partial class Receta
     public IList<Comentario> Comentarios { get; set; } = new List<Comentario>();
     public IList<IngredienteNevera> IngredientesDisponibles { get; set; } = new List<IngredienteNevera>();
     public IList<Usuario> UsuariosSugeridos { get; set; } = new List<Usuario>();
+    public IList<Usuario> UsuariosQueGuardan { get; set; } = new List<Usuario>();
 
     private bool HasDefaultIdentity() => EqualityComparer<int>.Default.Equals(Id, default);
 
