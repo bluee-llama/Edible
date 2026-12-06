@@ -8,7 +8,12 @@ public sealed class LineaRecetaViewModel : IValidatableObject
     [Key]
     public int Id { get; set; }
 
+    [Range(1, 100000, ErrorMessage = "La cantidad debe ser mayor que cero.")]
     public int CantidadNecesaria { get; set; }
+
+    [Required]
+    [RegularExpression("^(g|ml|ud)$", ErrorMessage = "Selecciona una unidad válida.")]
+    public string UnidadMedida { get; set; } = "g";
 
     [UIHint("HariaAssociation")]
     [Display(Name = "Receta")]

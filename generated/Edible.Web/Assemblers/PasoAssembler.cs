@@ -12,6 +12,8 @@ public static class PasoAssembler
             Id = entity.Id,
             Nombre = entity.Nombre,
             Descripcion = entity.Descripcion,
+            Orden = entity.Orden,
+            Imagen = entity.Imagen,
             RecetaId = entity.Receta?.Id,
             RecetaLabel = entity.Receta is null ? null : Convert.ToString(entity.Receta.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
         };
@@ -26,6 +28,7 @@ public static class PasoAssembler
         ArgumentNullException.ThrowIfNull(entity);
         entity.Nombre = model.Nombre;
         entity.Descripcion = model.Descripcion;
+        entity.Orden = model.Orden;
     }
     /*PROTECTED REGION END*/
     /*PROTECTED REGION ID(PasoAssembler_method_Create) START*/

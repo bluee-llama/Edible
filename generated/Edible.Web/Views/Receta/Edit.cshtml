@@ -13,7 +13,7 @@
                 <h1 class="h3 mb-1">Receta</h1>
                 <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios.</p>
             </div>
-            <form asp-action="Edit" method="post">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
                 <div class="card-body p-4">
                     <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
@@ -42,6 +42,11 @@
             <label asp-for="TiempoRealizacion" class="form-label"></label>
             <input asp-for="TiempoRealizacion" class="form-control" />
             <span asp-validation-for="TiempoRealizacion" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Raciones" class="form-label"></label>
+            <input asp-for="Raciones" type="number" min="1" max="100" class="form-control" />
+            <span asp-validation-for="Raciones" class="text-danger"></span>
         </div>
         <div class="mb-3">
             <label asp-for="Dificultad" class="form-label"></label>

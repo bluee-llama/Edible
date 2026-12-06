@@ -71,6 +71,79 @@ public class RecetaTests
     }
 
     [Fact]
+    public async Task ComprobarIngredientesDisponibles_ComparaUnidadesDirectamenteConLaNevera()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefUnidades");
+        var ingrediente = new Ingrediente { Nombre = "Huevos" };
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(new IngredienteNevera
+        {
+            Cantidad = 3,
+            FechaCaducidad = DateTime.UtcNow.AddDays(5),
+            IngredienteCatalogo = ingrediente,
+            Nevera = chef.Nevera
+        });
+
+        var receta = new Receta { Nombre = "Tortilla unidades", Descripcion = "Test", Chef = chef };
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 3,
+            UnidadMedida = "ud",
+            IngredienteCatalogo = ingrediente,
+            Receta = receta
+        });
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+
+        var useCase = new RecetaUseCase(scenario.UnitOfWork);
+        var result = await useCase.ComprobarIngredientesDisponiblesAsync(
+            receta.Nombre, receta.Descripcion, DietaEspecial.ninguna, 0, chef.Id);
+
+        Assert.Equal(receta.Id, result.Id);
+    }
+
+    [Fact]
+    public async Task RecetasPorNevera_ComparaUnidadesDirectamente()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefNeveraUnidades");
+        var ingrediente = new Ingrediente { Nombre = "Huevos" };
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(new IngredienteNevera
+        {
+            Cantidad = 3,
+            FechaCaducidad = DateTime.UtcNow.AddDays(5),
+            IngredienteCatalogo = ingrediente,
+            Nevera = chef.Nevera
+        });
+
+        var recetaDisponible = new Receta { Nombre = "Tortilla disponible", Chef = chef };
+        recetaDisponible.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 3,
+            UnidadMedida = "ud",
+            IngredienteCatalogo = ingrediente,
+            Receta = recetaDisponible
+        });
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(recetaDisponible);
+
+        var recetaSinStock = new Receta { Nombre = "Tortilla sin stock", Chef = chef };
+        recetaSinStock.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 4,
+            UnidadMedida = "ud",
+            IngredienteCatalogo = ingrediente,
+            Receta = recetaSinStock
+        });
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(recetaSinStock);
+
+        var results = await scenario.UnitOfWork.RecetaRepository.RecetasPorNeveraAsync(chef.Nevera.Id);
+
+        Assert.Contains(results, receta => receta.Id == recetaDisponible.Id);
+        Assert.DoesNotContain(results, receta => receta.Id == recetaSinStock.Id);
+    }
+
+    [Fact]
     public async Task BuscarNombre_ReadFilter_DevuelveSoloRecetasCoincidentes()
     {
         // Arrange

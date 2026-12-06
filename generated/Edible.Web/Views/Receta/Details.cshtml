@@ -2,121 +2,275 @@
 @model Edible.Web.ViewModels.RecetaViewModel
 
 @{
-    ViewData["Title"] = "Detalles";
+    ViewData["Title"] = Model.Nombre;
     var nutricion = ViewData["Nutricion"] as Edible.Web.Controllers.RecetaNutricion;
     var usuarios = ViewData["UsuarioOptions"] as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
         ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
     var puedeGestionar = ViewData["PuedeGestionar"] is true;
+    var comentarios = (IReadOnlyList<Edible.Web.ViewModels.ComentarioViewModel>)ViewData["Comentarios"]!;
+    var cantidadValoraciones = comentarios.Count;
+    var repartoValoraciones = Enumerable.Range(1, 5)
+        .Select(estrellas => new
+        {
+            Estrellas = estrellas,
+            Cantidad = comentarios.Count(comentario => comentario.Valoracion == estrellas)
+        })
+        .ToList();
 }
 
-<div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Detalles</span>
-                <h1 class="h3 mb-1">Receta</h1>
-                <p class="text-body-secondary mb-0">Review the complete record information.</p>
-            </div>
-            <div class="card-body p-4">
-                <partial name="_Mensajes" />
-                <dl class="row mb-0 gy-2">
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Id)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Id)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Nombre)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Nombre)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Descripcion)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Descripcion)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.DietaEspecial)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.DietaEspecial)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.ValoracionMedia)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.ValoracionMedia)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.TiempoRealizacion)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.TiempoRealizacion)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Dificultad)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Dificultad)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.ChefLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.ChefLabel)</dd>
-                </dl>
-                @if (nutricion is not null)
+<div class="edible-recipe-page">
+    <nav aria-label="Ruta de navegación" class="edible-recipe-breadcrumb">
+        <a asp-controller="Receta" asp-action="Index">Recetas</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@Model.Nombre</span>
+    </nav>
+
+    <section class="edible-recipe-hero" aria-labelledby="recipe-title">
+        <div class="edible-recipe-hero-copy">
+            <span class="edible-recipe-eyebrow">@Model.DietaEspecial.ToString().Replace('_', ' ')</span>
+            <h1 id="recipe-title">@Model.Nombre</h1>
+            <p class="edible-recipe-description">@Model.Descripcion</p>
+            <p class="edible-recipe-chef">
+                <span class="edible-recipe-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+                <span>Receta de <strong>@Model.ChefLabel</strong></span>
+            </p>
+            <a class="btn edible-recipe-primary-action" href="#preparacion">
+                <i class="bi bi-play-fill" aria-hidden="true"></i>
+                Comenzar receta
+            </a>
+        </div>
+        <div class="edible-recipe-hero-art">
+            @if (!string.IsNullOrWhiteSpace(Model.Foto1))
+            {
+                <img src="/@Model.Foto1" alt="Foto principal de @Model.Nombre" />
+            }
+            else
+            {
+                <i class="bi bi-egg-fried" aria-hidden="true"></i>
+            }
+        </div>
+    </section>
+    @if (!string.IsNullOrWhiteSpace(Model.Foto2) || !string.IsNullOrWhiteSpace(Model.Foto3))
+    {
+        <div class="edible-recipe-gallery" aria-label="Fotos de @Model.Nombre">
+            @foreach (var photo in new[] { Model.Foto2, Model.Foto3 }.Where(path => !string.IsNullOrWhiteSpace(path)))
+            {
+                <img src="/@photo" alt="Foto de @Model.Nombre" loading="lazy" />
+            }
+        </div>
+    }
+
+    <section class="edible-recipe-facts" aria-label="Resumen de la receta">
+        <article class="edible-recipe-fact">
+            <span class="edible-recipe-fact-icon"><i class="bi bi-bar-chart"></i></span>
+            <span class="edible-recipe-fact-copy"><span>Dificultad</span><strong>Nivel @Model.Dificultad</strong></span>
+        </article>
+        <article class="edible-recipe-fact">
+            <span class="edible-recipe-fact-icon"><i class="bi bi-people"></i></span>
+            <span class="edible-recipe-fact-copy"><span>Raciones</span><strong>@Model.Raciones</strong></span>
+        </article>
+        <article class="edible-recipe-fact">
+            <span class="edible-recipe-fact-icon"><i class="bi bi-clock"></i></span>
+            <span class="edible-recipe-fact-copy"><span>Tiempo</span><strong>@Model.TiempoRealizacion min</strong></span>
+        </article>
+        <article class="edible-recipe-fact">
+            <span class="edible-recipe-fact-icon"><i class="bi bi-basket2"></i></span>
+            <span class="edible-recipe-fact-copy"><span>Ingredientes</span><strong>@Model.Lineas.Count</strong></span>
+        </article>
+    </section>
+
+    <div class="edible-recipe-columns">
+        <div class="edible-recipe-main-column">
+            <section class="edible-recipe-panel" aria-labelledby="ingredients-title">
+                <div class="edible-recipe-section-heading">
+                    <div>
+                        <span class="edible-recipe-eyebrow">Lo que necesitas</span>
+                        <h2 id="ingredients-title">Ingredientes</h2>
+                    </div>
+                    <span class="edible-recipe-count">@Model.Lineas.Count items</span>
+                </div>
+                @if (Model.Lineas.Count == 0)
                 {
-                    <section class="mt-4" aria-labelledby="nutricion-heading">
-                        <h2 id="nutricion-heading" class="h5">Información nutricional total</h2>
-                        <p class="text-body-secondary small">Cálculo aproximado según las cantidades de cada ingrediente; los valores del catálogo se consideran por cada 100 g.</p>
-                        <div class="row g-2">
-                            <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><strong>@nutricion.Calorias kcal</strong><div class="small text-body-secondary">Calorías</div></div></div>
-                            <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><strong>@nutricion.Proteinas.ToString("0.0") g</strong><div class="small text-body-secondary">Proteínas</div></div></div>
-                            <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><strong>@nutricion.Carbohidratos.ToString("0.0") g</strong><div class="small text-body-secondary">Carbohidratos</div></div></div>
-                            <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><strong>@nutricion.Grasas.ToString("0.0") g</strong><div class="small text-body-secondary">Grasas</div></div></div>
-                        </div>
-                        @if (nutricion.IngredientesSinDatos > 0)
+                    <p class="edible-recipe-empty">Esta receta todavía no tiene ingredientes.</p>
+                }
+                else
+                {
+                    <ul class="edible-ingredient-list">
+                        @foreach (var ingrediente in Model.Lineas)
                         {
-                            <p class="small text-body-secondary mt-2 mb-0">@nutricion.IngredientesSinDatos ingrediente(s) no tienen información nutricional completa.</p>
+                            <li>
+                                <span class="edible-ingredient-check" aria-hidden="true"><i class="bi bi-check2"></i></span>
+                                <span class="edible-ingredient-name">@ingrediente.IngredienteCatalogoLabel</span>
+                                <span class="edible-ingredient-amount">@ingrediente.CantidadNecesaria @ingrediente.UnidadMedida</span>
+                            </li>
                         }
-                    </section>
-                    <section class="mt-4" aria-labelledby="alergenos-heading">
-                        <h2 id="alergenos-heading" class="h5">Alérgenos</h2>
+                    </ul>
+                }
+            </section>
+
+            @if (nutricion is not null)
+            {
+                <section class="edible-recipe-panel" aria-labelledby="nutrition-title">
+                    <div class="edible-recipe-section-heading">
+                        <div>
+                            <span class="edible-recipe-eyebrow">Información por receta</span>
+                            <h2 id="nutrition-title">Información nutricional</h2>
+                        </div>
+                        <i class="bi bi-heart-pulse edible-recipe-heading-icon" aria-hidden="true"></i>
+                    </div>
+                    <div class="edible-nutrition-grid">
+                        <div><strong>@nutricion.Calorias</strong><span>kcal</span><small>Calorías</small></div>
+                        <div><strong>@nutricion.Proteinas.ToString("0.0")</strong><span>g</span><small>Proteínas</small></div>
+                        <div><strong>@nutricion.Carbohidratos.ToString("0.0")</strong><span>g</span><small>Carbohidratos</small></div>
+                        <div><strong>@nutricion.Grasas.ToString("0.0")</strong><span>g</span><small>Grasas</small></div>
+                    </div>
+                    @if (nutricion.IngredientesSinDatos > 0)
+                    {
+                        <p class="edible-recipe-note">@nutricion.IngredientesSinDatos ingrediente(s) no tienen información nutricional completa.</p>
+                    }
+                    <div class="edible-allergens">
+                        <strong>Alérgenos</strong>
                         @if (nutricion.Alergenos.Count == 0)
                         {
-                            <p class="text-body-secondary mb-0">Sin alérgenos declarados.</p>
+                            <span class="edible-allergen-tag">Sin alérgenos declarados</span>
                         }
                         else
                         {
-                            <div class="d-flex flex-wrap gap-2">
-                                @foreach (var alergeno in nutricion.Alergenos)
-                                {
-                                    <span class="badge text-bg-warning">@alergeno.ToString().Replace('_', ' ')</span>
-                                }
-                            </div>
+                            @foreach (var alergeno in nutricion.Alergenos)
+                            {
+                                <span class="edible-allergen-tag">@alergeno.ToString().Replace('_', ' ')</span>
+                            }
                         }
-                    </section>
+                    </div>
+                </section>
+            }
+
+            <section class="edible-recipe-panel" id="preparacion" aria-labelledby="preparation-title">
+                <div class="edible-recipe-section-heading">
+                    <div>
+                        <span class="edible-recipe-eyebrow">Paso a paso</span>
+                        <h2 id="preparation-title">Preparación</h2>
+                    </div>
+                    <span class="edible-recipe-count">@Model.Pasos.Count pasos</span>
+                </div>
+                @if (Model.Pasos.Count == 0)
+                {
+                    <p class="edible-recipe-empty">Esta receta todavía no tiene pasos de preparación.</p>
                 }
-                <partial name="_PasosDetails" model="Model.Pasos" />
-                <partial name="_LineasDetails" model="Model.Lineas" />
-
-                <section class="mt-4" aria-labelledby="disponibilidad-heading">
-                    <h2 id="disponibilidad-heading" class="h5">Disponibilidad en mi nevera</h2>
-                    <form asp-action="ComprobarMiNevera" asp-route-id="@Model.Id" method="post">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-success">Comprobar si puedo cocinarla</button>
-                    </form>
-                </section>
-
-                <section class="mt-4" aria-labelledby="compartir-heading">
-                    <h2 id="compartir-heading" class="h5">Compartir receta</h2>
-                    @if (usuarios.Count > 0)
-                    {
-                        <form asp-action="Compartir" asp-route-p_oid="@Model.Id" method="post" class="row g-2 align-items-end">
-                            @Html.AntiForgeryToken()
-                            <div class="col-sm-8 col-md-6">
-                                <label for="p_usuario_oid" class="form-label">Usuario destinatario</label>
-                                <select id="p_usuario_oid" name="p_usuario_oid" class="form-select" required>
-                                    <option value="">Selecciona un usuario...</option>
-                                    @foreach (var usuario in usuarios)
+                else
+                {
+                    <ol class="edible-recipe-steps">
+                        @foreach (var (paso, index) in Model.Pasos.Select((paso, index) => (paso, index)))
+                        {
+                            <li>
+                                <span class="edible-step-number">@(index + 1)</span>
+                                <div>
+                                    <h3>@paso.Nombre</h3>
+                                    <p>@paso.Descripcion</p>
+                                    @if (!string.IsNullOrWhiteSpace(paso.Imagen))
                                     {
-                                        <option value="@usuario.Value">@usuario.Text</option>
+                                        <img class="edible-recipe-step-image" src="/@paso.Imagen" alt="Foto del paso @(index + 1)" loading="lazy" />
                                     }
-                                </select>
-                            </div>
-                            <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Compartir</button></div>
-                        </form>
-                    }
-                    else
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        </div>
+
+        <aside class="edible-recipe-side-column">
+            <section class="edible-recipe-panel edible-rating-panel" aria-labelledby="rating-title">
+                <span class="edible-recipe-eyebrow">Opiniones de la comunidad</span>
+                <h2 id="rating-title">Valoraciones</h2>
+                <div class="edible-rating-overview">
+                    <strong>@Model.ValoracionMedia.ToString("0.0")</strong>
+                    <span>
+                        <span class="edible-rating-stars" aria-label="@Model.ValoracionMedia.ToString("0.0") de 5 estrellas">
+                            @for (var estrella = 1; estrella <= 5; estrella++)
+                            {
+                                <i class="bi @(Model.ValoracionMedia >= estrella ? "bi-star-fill" : Model.ValoracionMedia >= estrella - 0.5f ? "bi-star-half" : "bi-star")" aria-hidden="true"></i>
+                            }
+                        </span>
+                        <small>@cantidadValoraciones valoraciones</small>
+                    </span>
+                </div>
+                <div class="edible-rating-breakdown" aria-label="Distribución de valoraciones">
+                    @foreach (var valoracion in repartoValoraciones.OrderByDescending(item => item.Estrellas))
                     {
-                        <p class="text-body-secondary mb-0">No hay otros usuarios disponibles para compartir esta receta.</p>
+                        var porcentaje = cantidadValoraciones == 0 ? 0 : (int)Math.Round(valoracion.Cantidad * 100.0 / cantidadValoraciones);
+                        <div class="edible-rating-row">
+                            <span>@valoracion.Estrellas <i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                            <div class="progress" role="progressbar" aria-label="@valoracion.Estrellas estrellas" aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: @porcentaje%"></div>
+                            </div>
+                            <small>@valoracion.Cantidad</small>
+                        </div>
                     }
-                </section>
-            </div>
-            <div class="card-footer bg-body p-4">
-                <div class="d-flex flex-column flex-sm-row gap-2">
+                </div>
+                <a class="edible-recipe-rate-link" href="#comentarios">Valorar esta receta <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
+            </section>
+
+            <section class="edible-recipe-panel edible-recipe-actions" aria-labelledby="recipe-actions-title">
+                <h2 id="recipe-actions-title">Acciones</h2>
+                <form asp-action="ComprobarMiNevera" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn edible-recipe-secondary-action">
+                        <i class="bi bi-refrigerator" aria-hidden="true"></i>
+                        Comprobar mi nevera
+                    </button>
+                </form>
+                @if (usuarios.Count > 0)
+                {
+                    <form asp-action="Compartir" asp-route-p_oid="@Model.Id" method="post" class="edible-share-form">
+                        @Html.AntiForgeryToken()
+                        <label for="p_usuario_oid" class="form-label">Compartir con</label>
+                        <select id="p_usuario_oid" name="p_usuario_oid" class="form-select" required>
+                            <option value="">Selecciona un usuario...</option>
+                            @foreach (var usuario in usuarios)
+                            {
+                                <option value="@usuario.Value">@usuario.Text</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn edible-recipe-secondary-action">
+                            <i class="bi bi-share" aria-hidden="true"></i>
+                            Compartir receta
+                        </button>
+                    </form>
+                }
                 @if (puedeGestionar)
                 {
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+                    <div class="edible-recipe-manage-actions">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+                    </div>
                 }
-                <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
-            </div>
-            </div>
-        </div>
-        <partial name="_ComentariosReceta" model='(IReadOnlyList<Edible.Web.ViewModels.ComentarioViewModel>)ViewData["Comentarios"]!' />
+            </section>
+        </aside>
+    </div>
+
+    <div id="comentarios">
+        <partial name="_ComentariosReceta" model="comentarios" />
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const title = document.getElementById("comentario-titulo");
+            const content = document.getElementById("comentario-contenido");
+            const counter = document.getElementById("comentario-contador");
+            const publish = document.getElementById("comentario-publicar");
+            if (!title || !content || !counter || !publish) return;
+
+            const updateCommentForm = () => {
+                counter.textContent = `${content.value.length} / ${content.maxLength}`;
+                publish.disabled = !title.value.trim() || !content.value.trim();
+            };
+
+            title.addEventListener("input", updateCommentForm);
+            content.addEventListener("input", updateCommentForm);
+            updateCommentForm();
+        })();
+    </script>
+}

@@ -8,6 +8,15 @@
             <span asp-validation-for="CantidadNecesaria" class="text-danger"></span>
         </div>
         <div class="mb-3">
+            <label asp-for="UnidadMedida" class="form-label">Unidad</label>
+            <select asp-for="UnidadMedida" class="form-select">
+                <option value="g">g</option>
+                <option value="ml">ml</option>
+                <option value="ud">ud</option>
+            </select>
+            <span asp-validation-for="UnidadMedida" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
             <label asp-for="IngredienteCatalogoId" class="form-label"></label>
             <select asp-for="IngredienteCatalogoId" asp-items="Model.IngredienteCatalogoOptions" class="form-select"><option value="">Selecciona...</option></select>
             <span asp-validation-for="IngredienteCatalogoId" class="text-danger"></span>

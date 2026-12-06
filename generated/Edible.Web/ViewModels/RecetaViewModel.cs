@@ -9,9 +9,11 @@ public sealed class RecetaViewModel : IValidatableObject
     public int Id { get; set; }
 
     [Required(ErrorMessage = "Debes indicar {0}.")]
+    [StringLength(120, ErrorMessage = "El nombre no puede superar los {1} caracteres.")]
     public string Nombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Debes indicar {0}.")]
+    [StringLength(2000, ErrorMessage = "La descripción no puede superar los {1} caracteres.")]
     public string Descripcion { get; set; } = string.Empty;
 
     [EnumDataType(typeof(Edible.Domain.Enums.DietaEspecial), ErrorMessage = "El valor de {0} no es válido.")]
@@ -19,9 +21,35 @@ public sealed class RecetaViewModel : IValidatableObject
 
     public float ValoracionMedia { get; set; }
 
+    [Range(1, 1440, ErrorMessage = "El tiempo debe estar entre 1 y 1440 minutos.")]
     public int TiempoRealizacion { get; set; }
 
-    public int Dificultad { get; set; }
+    [Range(1, 3, ErrorMessage = "Selecciona un nivel de dificultad.")]
+    public int Dificultad { get; set; } = 1;
+
+    [Range(1, 100, ErrorMessage = "Las raciones deben estar entre 1 y 100.")]
+    public int Raciones { get; set; } = 4;
+
+    [DataType(DataType.Upload)]
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Microsoft.AspNetCore.Http.IFormFile? Foto1Upload { get; set; }
+
+    [DataType(DataType.Upload)]
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Microsoft.AspNetCore.Http.IFormFile? Foto2Upload { get; set; }
+
+    [DataType(DataType.Upload)]
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Microsoft.AspNetCore.Http.IFormFile? Foto3Upload { get; set; }
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string? Foto1 { get; set; }
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string? Foto2 { get; set; }
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string? Foto3 { get; set; }
 
     [Required(ErrorMessage = "Debes indicar {0}.")]
     [UIHint("HariaAssociation")]
@@ -29,12 +57,14 @@ public sealed class RecetaViewModel : IValidatableObject
     public int? ChefId { get; set; }
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
     public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ChefOptions { get; set; } = new();
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> IngredienteOptions { get; set; } = new();
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, UIHint("HariaAssociationLabel"), Display(Name = "Chef")]
     public string? ChefLabel { get; set; }
 
     // HARIA-WEB COMPOSITION {"property":"Pasos","fullName":"Edible.Web.ViewModels.PasoViewModel","fields":[{"name":"Id","type":"int","key":true},{"name":"Nombre","type":"string","key":false},{"name":"Descripcion","type":"string","key":false}]}
     [UIHint("HariaComposition")]
-    [MinLength(0)]
+    [MinLength(1, ErrorMessage = "Añade al menos un paso.")]
     public List<PasoViewModel> Pasos { get; set; } = new();
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
     public PasoViewModel PasosTemplate { get; set; } = new();

@@ -11,6 +11,7 @@ public static class LineaRecetaAssembler
         {
             Id = entity.Id,
             CantidadNecesaria = entity.CantidadNecesaria,
+            UnidadMedida = entity.UnidadMedida,
             RecetaId = entity.Receta?.Id,
             RecetaLabel = entity.Receta is null ? null : Convert.ToString(entity.Receta.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
             IngredienteCatalogoId = entity.IngredienteCatalogo?.Id,
@@ -26,6 +27,7 @@ public static class LineaRecetaAssembler
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(entity);
         entity.CantidadNecesaria = model.CantidadNecesaria;
+        entity.UnidadMedida = model.UnidadMedida;
     }
     /*PROTECTED REGION END*/
     /*PROTECTED REGION ID(LineaRecetaAssembler_method_Create) START*/

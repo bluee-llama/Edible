@@ -16,9 +16,13 @@ public static class RecetaAssembler
             ValoracionMedia = entity.ValoracionMedia,
             TiempoRealizacion = entity.TiempoRealizacion,
             Dificultad = entity.Dificultad,
+            Raciones = entity.Raciones,
+            Foto1 = entity.Foto1,
+            Foto2 = entity.Foto2,
+            Foto3 = entity.Foto3,
             ChefId = entity.Chef?.Id,
             ChefLabel = entity.Chef is null ? null : Convert.ToString(entity.Chef.Name, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
-            Pasos = entity.Pasos.Select(PasoAssembler.ToViewModel).ToList(),
+            Pasos = entity.Pasos.OrderBy(paso => paso.Orden).ThenBy(paso => paso.Id).Select(PasoAssembler.ToViewModel).ToList(),
             Lineas = entity.Lineas.Select(LineaRecetaAssembler.ToViewModel).ToList(),
         };
     /*PROTECTED REGION END*/
@@ -36,6 +40,7 @@ public static class RecetaAssembler
         entity.ValoracionMedia = model.ValoracionMedia;
         entity.TiempoRealizacion = model.TiempoRealizacion;
         entity.Dificultad = model.Dificultad;
+        entity.Raciones = model.Raciones;
     }
     /*PROTECTED REGION END*/
 

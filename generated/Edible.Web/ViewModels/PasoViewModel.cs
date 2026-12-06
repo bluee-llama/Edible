@@ -9,10 +9,22 @@ public sealed class PasoViewModel : IValidatableObject
     public int Id { get; set; }
 
     [Required(ErrorMessage = "Debes indicar {0}.")]
+    [StringLength(100, ErrorMessage = "El nombre del paso no puede superar los {1} caracteres.")]
     public string Nombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Debes indicar {0}.")]
+    [StringLength(2000, ErrorMessage = "La descripción no puede superar los {1} caracteres.")]
     public string Descripcion { get; set; } = string.Empty;
+
+    [Range(1, 500)]
+    public int Orden { get; set; }
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string? Imagen { get; set; }
+
+    [DataType(DataType.Upload)]
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Microsoft.AspNetCore.Http.IFormFile? ImagenUpload { get; set; }
 
     [UIHint("HariaAssociation")]
     [Display(Name = "Receta")]

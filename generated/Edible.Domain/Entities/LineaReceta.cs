@@ -7,6 +7,7 @@ public partial class LineaReceta
 {
     public int Id { get; set; }
     public int CantidadNecesaria { get; set; }
+    public string UnidadMedida { get; set; } = "g";
     public Receta Receta { get; set; } = null!;
     public Ingrediente IngredienteCatalogo { get; set; } = null!;
 

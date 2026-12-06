@@ -13,6 +13,10 @@ public partial class Receta
     public float ValoracionMedia { get; set; }
     public int TiempoRealizacion { get; set; }
     public int Dificultad { get; set; }
+    public int Raciones { get; set; } = 4;
+    public string? Foto1 { get; set; }
+    public string? Foto2 { get; set; }
+    public string? Foto3 { get; set; }
     public Chef Chef { get; set; } = null!;
     public IList<Paso> Pasos { get; set; } = new List<Paso>();
     public IList<LineaReceta> Lineas { get; set; } = new List<LineaReceta>();

@@ -153,7 +153,19 @@ public static class RecetaWebSupport
                 continue;
             }
 
-            var factor = linea.CantidadNecesaria / 100.0;
+            var cantidadEnGramos = linea.UnidadMedida switch
+            {
+                "g" or "ml" => (float?)linea.CantidadNecesaria,
+                "ud" when ingrediente.G_racion is float gramosPorUnidad => linea.CantidadNecesaria * gramosPorUnidad,
+                _ => null
+            };
+            if (cantidadEnGramos is null)
+            {
+                sinDatos++;
+                continue;
+            }
+
+            var factor = cantidadEnGramos.Value / 100.0;
             calorias += (ingrediente.Calorias ?? 0) * factor;
             proteinas += (ingrediente.G_proteinas ?? 0) * factor;
             carbohidratos += (ingrediente.G_carbohidratos ?? 0) * factor;

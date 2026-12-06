@@ -62,7 +62,7 @@ public sealed partial class RecetaService : ServiceEntity<Receta>
         }
     }
 
-    public async Task<List<Paso>> PrepareRecetaPasosAsync(Receta? parent, IReadOnlyList<(int Id, Paso Values)> rows)
+    public Task<List<Paso>> PrepareRecetaPasosAsync(Receta? parent, IReadOnlyList<(int Id, Paso Values)> rows)
     {
         if (rows.Count < 0 || rows.Count > 500) throw new ModelException("Invalid number of Pasos rows.");
         var seen = new HashSet<int>();
@@ -75,9 +75,10 @@ public sealed partial class RecetaService : ServiceEntity<Receta>
             var child = existing ? parent!.Pasos.Single(item => item.Id.Equals(row.Id)) : new Paso();
             child.Nombre = row.Values.Nombre;
             child.Descripcion = row.Values.Descripcion;
+            child.Orden = row.Values.Orden;
             result.Add(child);
         }
-        return result;
+        return Task.FromResult(result);
     }
 
     public async Task<List<LineaReceta>> PrepareRecetaLineasAsync(Receta? parent, IReadOnlyList<(int Id, LineaReceta Values, int? IngredienteCatalogoId)> rows)
@@ -92,6 +93,7 @@ public sealed partial class RecetaService : ServiceEntity<Receta>
                 throw new ModelException("The row does not belong to this record or is duplicated.");
             var child = existing ? parent!.Lineas.Single(item => item.Id.Equals(row.Id)) : new LineaReceta();
             child.CantidadNecesaria = row.Values.CantidadNecesaria;
+            child.UnidadMedida = row.Values.UnidadMedida;
             if (row.IngredienteCatalogoId is null) throw new ModelException("LineaReceta.IngredienteCatalogo is required.");
             child.IngredienteCatalogo = row.IngredienteCatalogoId is int selectedIngredienteCatalogo
                 ? await _unitOfWork.IngredienteRepository.ReadAsync(selectedIngredienteCatalogo) ?? throw new ModelException("Ingrediente not found for LineaReceta.IngredienteCatalogo.") : null!;

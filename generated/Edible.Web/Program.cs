@@ -29,6 +29,11 @@ builder.Services.AddAuthorization();
 // HARIA-WEB: SECURITY END
 
 var app = builder.Build();
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<Edible.Infrastructure.Data.EdibleDbContext>();
+    await Edible.Infrastructure.Data.EdibleSchemaUpgrade.UpgradeRecipeFieldsAsync(dbContext);
+}
 // HARIA-WEB: LOCALIZATION MIDDLEWARE
 app.UseRequestLocalization();
 

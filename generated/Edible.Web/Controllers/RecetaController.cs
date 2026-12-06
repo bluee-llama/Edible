@@ -7,6 +7,7 @@ using Edible.Application.Services;
 using Edible.Web.Assemblers;
 
 using Edible.Domain.Enums;
+using Edible.Web.Utils.Files;
 /*PROTECTED REGION END*/
 
 namespace Edible.Web.Controllers;
@@ -21,12 +22,14 @@ public partial class RecetaController : Controller
     private readonly RecetaService _recetaService;
     private readonly ILogger<RecetaController> _logger;
     private readonly Edible.Application.Abstractions.IUnitOfWorkFactory _formUnitOfWorkFactory;
-    public RecetaController(RecetaService recetaService, Edible.Application.Abstractions.IUnitOfWorkFactory formUnitOfWorkFactory, Edible.Application.Abstractions.IUnitOfWorkFactory useCaseUnitOfWorkFactory, ILogger<RecetaController>? logger = null)
+    private readonly IWebFileStorage _files;
+    public RecetaController(RecetaService recetaService, Edible.Application.Abstractions.IUnitOfWorkFactory formUnitOfWorkFactory, Edible.Application.Abstractions.IUnitOfWorkFactory useCaseUnitOfWorkFactory, IWebFileStorage files, ILogger<RecetaController>? logger = null)
     {
         _recetaService = recetaService;
 
         _formUnitOfWorkFactory = formUnitOfWorkFactory;
         _useCaseUnitOfWorkFactory = useCaseUnitOfWorkFactory;
+        _files = files;
         _logger = logger ?? global::Microsoft.Extensions.Logging.Abstractions.NullLogger<RecetaController>.Instance;
     }
     /*PROTECTED REGION END*/
@@ -79,6 +82,7 @@ public partial class RecetaController : Controller
             model.ChefId = RecetaWebSupport.CurrentUserId(User);
             if (model.ChefId is null) return Forbid();
         }
+        model.ValoracionMedia = 0;
         await LoadFormOptionsAsync(model);
         return View(model);
     /*PROTECTED REGION END*/
@@ -107,6 +111,7 @@ public partial class RecetaController : Controller
         model.Lineas ??= new();
         if (model.Pasos.Count > 500) return BadRequest("Número de líneas no válido (máximo 500).");
         if (model.Lineas.Count > 500) return BadRequest("Número de líneas no válido (máximo 500).");
+        if (model.Pasos.Count == 0) ModelState.AddModelError(nameof(model.Pasos), "Añade al menos un paso.");
         await LoadFormOptionsAsync(model, unitOfWork);
         if (model.ChefId is int selectedChef &&
             !model.ChefOptions.Any(option => option.Value == Convert.ToString(selectedChef, System.Globalization.CultureInfo.InvariantCulture)))
@@ -122,7 +127,6 @@ public partial class RecetaController : Controller
             var row = model.Pasos[index];
             if (!EqualityComparer<int>.Default.Equals(row.Id, default!))
                 ModelState.AddModelError($"Pasos[{index}].Id", "La línea no pertenece a este registro o está repetida.");
-
         }
         if (model.Lineas is null) { model.Lineas = new(); ModelState.AddModelError(nameof(model.Lineas), "Debes indicar las líneas."); }
         if (model.Lineas.Count < 1 || model.Lineas.Count > 500)
@@ -133,16 +137,18 @@ public partial class RecetaController : Controller
             var row = model.Lineas[index];
             if (!EqualityComparer<int>.Default.Equals(row.Id, default!))
                 ModelState.AddModelError($"Lineas[{index}].Id", "La línea no pertenece a este registro o está repetida.");
-        if (row.IngredienteCatalogoId is int selectedRowLineasIngredienteCatalogo &&
-            !row.IngredienteCatalogoOptions.Any(option => option.Value == Convert.ToString(selectedRowLineasIngredienteCatalogo, System.Globalization.CultureInfo.InvariantCulture)))
-            ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Selecciona un registro existente de Ingrediente.");
-        if (row.IngredienteCatalogoId is null) ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Debes seleccionar una opción.");
+            if (row.IngredienteCatalogoId is int selectedRowLineasIngredienteCatalogo &&
+                !row.IngredienteCatalogoOptions.Any(option => option.Value == Convert.ToString(selectedRowLineasIngredienteCatalogo, System.Globalization.CultureInfo.InvariantCulture)))
+                ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Selecciona un registro existente de Ingrediente.");
+            if (row.IngredienteCatalogoId is null) ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Debes seleccionar una opción.");
         }
 
+        await ValidateRecipeUploadsAsync(model);
 
         if (!ModelState.IsValid) return View(model);
 
 
+        var savedUploads = new List<string>();
         try
         {
             await unitOfWork.BeginTransactionAsync("MVC.Receta.Create");
@@ -150,10 +156,25 @@ public partial class RecetaController : Controller
                 model.Pasos.Select(row => (row.Id, PasoAssembler.Create(row))).ToList());
             var submittedLineas = await service.PrepareRecetaLineasAsync(null,
                 model.Lineas.Select(row => (row.Id, LineaRecetaAssembler.Create(row), row.IngredienteCatalogoId)).ToList());
+            for (var index = 0; index < submittedPasos.Count; index++)
+                submittedPasos[index].Orden = index + 1;
+            for (var index = 0; index < submittedLineas.Count; index++)
+                submittedLineas[index].UnidadMedida = model.Lineas[index].UnidadMedida;
 
             var entity = await service.NewAsync(model.Nombre, model.Descripcion, model.DietaEspecial, model.ValoracionMedia, model.TiempoRealizacion, model.Dificultad, model.ChefId.GetValueOrDefault(), submittedLineas);
+            entity.Raciones = model.Raciones;
 
             await service.ApplyRecetaRelationsAsync(entity, p_chef_id: model.ChefId, p_pasos: submittedPasos, p_lineas: submittedLineas);
+
+            entity.Foto1 = await SaveRecipeImageAsync(model.Foto1Upload, entity.Id, "Foto1", savedUploads);
+            entity.Foto2 = await SaveRecipeImageAsync(model.Foto2Upload, entity.Id, "Foto2", savedUploads);
+            entity.Foto3 = await SaveRecipeImageAsync(model.Foto3Upload, entity.Id, "Foto3", savedUploads);
+
+            for (var index = 0; index < submittedPasos.Count; index++)
+            {
+                var image = await SaveStepImageAsync(model.Pasos[index].ImagenUpload, entity.Id, index + 1, savedUploads);
+                submittedPasos[index].Imagen = image;
+            }
 
             await service.ModifierRecetaDefaultAsync(entity);
 
@@ -163,6 +184,8 @@ public partial class RecetaController : Controller
         catch (Exception error)
         {
             await unitOfWork.RollbackAsync();
+            foreach (var upload in savedUploads)
+                await _files.DeleteNewAsync(upload);
             if (error is OperationCanceledException) throw;
             _logger.LogError(error, "Could not save the record and its lines.");
             ModelState.AddModelError(string.Empty, "No se han podido guardar el registro y sus líneas.");
@@ -216,6 +239,7 @@ public partial class RecetaController : Controller
         model.Lineas ??= new();
         if (model.Pasos.Count > 500) return BadRequest("Número de líneas no válido (máximo 500).");
         if (model.Lineas.Count > 500) return BadRequest("Número de líneas no válido (máximo 500).");
+        if (model.Pasos.Count == 0) ModelState.AddModelError(nameof(model.Pasos), "Añade al menos un paso.");
         await LoadFormOptionsAsync(model, unitOfWork);
         if (model.ChefId is int selectedChef &&
             !model.ChefOptions.Any(option => option.Value == Convert.ToString(selectedChef, System.Globalization.CultureInfo.InvariantCulture)))
@@ -264,6 +288,7 @@ public partial class RecetaController : Controller
 
             await service.ModifyAsync(id, model.Nombre, model.Descripcion, model.DietaEspecial, model.ValoracionMedia, model.TiempoRealizacion, model.Dificultad, model.ChefId.GetValueOrDefault());
             entity = await service.ReadOIDRecetaDefaultAsync(id) ?? throw new InvalidOperationException("Entity disappeared during update.");
+            entity.Raciones = model.Raciones;
             await service.ApplyRecetaRelationsAsync(entity, p_chef_id: model.ChefId, p_pasos: submittedPasos, p_lineas: submittedLineas);
 
             await service.ModifierRecetaDefaultAsync(entity);
@@ -393,6 +418,11 @@ public partial class RecetaController : Controller
         var options0 = (await unitOfWork.ChefRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Name, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         var options1 = (await unitOfWork.IngredienteRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         model.ChefOptions = options0.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+        {
+            Value = item.Value,
+            Text = item.Text
+        }).ToList();
+        model.IngredienteOptions = options1.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
         {
             Value = item.Value,
             Text = item.Text

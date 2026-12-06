@@ -16,3 +16,1019 @@ body { min-width: 320px; }
 .form-control:focus, .form-select:focus { box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .15); }
 
 code { color: var(--bs-code-color); }
+
+.edible-recipe-page {
+  --recipe-wine: #4f000b;
+  --recipe-primary: #720026;
+  --recipe-accent: #ce4257;
+  --recipe-coral: #ff7f51;
+  --recipe-sand: #ff9b54;
+  --recipe-cream: #faf6f0;
+  --recipe-muted: #705d5f;
+  --recipe-border: rgba(79, 0, 11, .13);
+  max-width: 1180px;
+  margin: 0 auto;
+  color: var(--recipe-wine);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.edible-recipe-page h1,
+.edible-recipe-page h2,
+.edible-recipe-page h3,
+.edible-recipe-page p {
+  margin-top: 0;
+}
+
+.edible-recipe-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  color: var(--recipe-muted);
+  font-size: .875rem;
+}
+
+.edible-recipe-breadcrumb a,
+.edible-recipe-rate-link {
+  color: var(--recipe-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.edible-recipe-breadcrumb a:hover,
+.edible-recipe-rate-link:hover {
+  color: var(--recipe-wine);
+  text-decoration: underline;
+}
+
+.edible-recipe-hero {
+  position: relative;
+  display: flex;
+  min-height: 300px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 56px);
+  border: 1px solid var(--recipe-border);
+  border-radius: 16px;
+  background: linear-gradient(115deg, #fff 0%, var(--recipe-cream) 65%, #ffe1d2 100%);
+}
+
+.edible-recipe-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+}
+
+.edible-recipe-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--recipe-primary);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.edible-recipe-hero h1 {
+  margin-bottom: 12px;
+  color: var(--recipe-wine);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.edible-recipe-description {
+  max-width: 620px;
+  margin-bottom: 20px;
+  color: var(--recipe-muted);
+  line-height: 1.65;
+}
+
+.edible-recipe-chef {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  color: var(--recipe-muted);
+  font-size: .9rem;
+}
+
+.edible-recipe-chef strong {
+  color: var(--recipe-wine);
+}
+
+.edible-recipe-avatar,
+.edible-comment-avatar {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f5e4e3;
+  color: var(--recipe-primary);
+  font-size: 1.25rem;
+}
+
+.edible-recipe-hero-art {
+  position: absolute;
+  right: 6%;
+  display: grid;
+  width: clamp(130px, 23vw, 250px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(114, 0, 38, .08);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .54);
+  color: rgba(114, 0, 38, .17);
+  font-size: clamp(5rem, 14vw, 10rem);
+}
+
+.edible-recipe-hero-art img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.edible-recipe-gallery {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 20px;
+}
+
+.edible-recipe-gallery img {
+  width: 120px;
+  height: 88px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.edible-recipe-primary-action,
+.edible-recipe-secondary-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.edible-recipe-primary-action {
+  border: 1px solid var(--recipe-primary);
+  background: var(--recipe-primary);
+  color: #fff;
+}
+
+.edible-recipe-primary-action:hover,
+.edible-recipe-primary-action:focus {
+  border-color: var(--recipe-wine);
+  background: var(--recipe-wine);
+  color: #fff;
+}
+
+.edible-recipe-primary-action:disabled {
+  border-color: #b7a5a7;
+  background: #b7a5a7;
+  color: #fff;
+  cursor: not-allowed;
+}
+
+.edible-recipe-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+
+.edible-recipe-fact {
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--recipe-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.edible-recipe-fact-icon {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: #f8ecea;
+  color: var(--recipe-primary);
+  font-size: 1.2rem;
+}
+
+.edible-recipe-fact-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.edible-recipe-fact-copy span {
+  color: var(--recipe-muted);
+  font-size: .8rem;
+}
+
+.edible-recipe-fact-copy strong {
+  color: var(--recipe-wine);
+  font-size: .95rem;
+}
+
+.edible-recipe-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(270px, .85fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.edible-recipe-main-column,
+.edible-recipe-side-column {
+  display: grid;
+  gap: 20px;
+}
+
+.edible-recipe-panel {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--recipe-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(79, 0, 11, .035);
+}
+
+.edible-recipe-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.edible-recipe-section-heading h2,
+.edible-recipe-panel > h2 {
+  margin-bottom: 0;
+  color: var(--recipe-wine);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.edible-recipe-count {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f8ecea;
+  color: var(--recipe-primary);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.edible-ingredient-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edible-ingredient-list li {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--recipe-border);
+}
+
+.edible-ingredient-list li:last-child {
+  border-bottom: 0;
+}
+
+.edible-ingredient-check {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(114, 0, 38, .28);
+  border-radius: 50%;
+  color: var(--recipe-primary);
+}
+
+.edible-ingredient-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.edible-ingredient-amount {
+  flex: 0 0 auto;
+  color: var(--recipe-muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.edible-recipe-heading-icon {
+  color: var(--recipe-accent);
+  font-size: 1.5rem;
+}
+
+.edible-nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.edible-nutrition-grid > div {
+  display: grid;
+  min-height: 94px;
+  grid-template-columns: auto auto;
+  align-content: center;
+  justify-content: center;
+  column-gap: 4px;
+  padding: 12px 6px;
+  border-radius: 10px;
+  background: var(--recipe-cream);
+  text-align: center;
+}
+
+.edible-nutrition-grid strong {
+  color: var(--recipe-primary);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.edible-nutrition-grid span {
+  align-self: center;
+  color: var(--recipe-muted);
+  font-size: .75rem;
+}
+
+.edible-nutrition-grid small {
+  grid-column: 1 / -1;
+  margin-top: 3px;
+  color: var(--recipe-muted);
+  font-size: .72rem;
+}
+
+.edible-recipe-note,
+.edible-recipe-empty {
+  margin: 16px 0 0;
+  color: var(--recipe-muted);
+  font-size: .875rem;
+}
+
+.edible-allergens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.edible-allergens strong {
+  margin-right: 4px;
+  font-size: .875rem;
+}
+
+.edible-allergen-tag {
+  padding: 6px 10px;
+  border: 1px solid var(--recipe-border);
+  border-radius: 999px;
+  background: #fff9f3;
+  color: var(--recipe-wine);
+  font-size: .75rem;
+}
+
+.edible-recipe-steps {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edible-recipe-steps li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.edible-step-number {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--recipe-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.edible-recipe-steps h3 {
+  margin: 4px 0 6px;
+  color: var(--recipe-wine);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.edible-recipe-steps p {
+  margin-bottom: 0;
+  color: var(--recipe-muted);
+  line-height: 1.55;
+}
+
+.edible-recipe-step-image {
+  display: block;
+  width: min(100%, 520px);
+  max-height: 340px;
+  margin-top: 12px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.edible-rating-panel > h2,
+.edible-recipe-actions > h2 {
+  margin-bottom: 18px;
+}
+
+.edible-rating-overview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--recipe-border);
+}
+
+.edible-rating-overview > strong {
+  color: var(--recipe-wine);
+  font-size: 2.8rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.edible-rating-overview > span {
+  display: grid;
+  gap: 4px;
+}
+
+.edible-rating-stars,
+.edible-comment-rating {
+  color: #e99435;
+  white-space: nowrap;
+}
+
+.edible-rating-overview small {
+  color: var(--recipe-muted);
+  font-size: .75rem;
+}
+
+.edible-rating-breakdown {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.edible-rating-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 8px;
+  color: var(--recipe-muted);
+  font-size: .78rem;
+}
+
+.edible-rating-row > span {
+  white-space: nowrap;
+}
+
+.edible-rating-row > span i {
+  color: #e99435;
+  font-size: .68rem;
+}
+
+.edible-rating-row .progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f2e9e7;
+}
+
+.edible-rating-row .progress-bar {
+  border-radius: inherit;
+  background: var(--recipe-coral);
+}
+
+.edible-rating-row small {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.edible-recipe-rate-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .875rem;
+}
+
+.edible-recipe-actions form + form,
+.edible-recipe-actions > form + .edible-recipe-manage-actions {
+  margin-top: 12px;
+}
+
+.edible-recipe-secondary-action {
+  width: 100%;
+  border: 1px solid var(--recipe-primary);
+  background: #fff;
+  color: var(--recipe-primary);
+}
+
+.edible-recipe-secondary-action:hover {
+  background: #f8ecea;
+  color: var(--recipe-wine);
+}
+
+.edible-share-form .form-label {
+  margin-bottom: 6px;
+  color: var(--recipe-muted);
+  font-size: .8rem;
+}
+
+.edible-share-form .form-select {
+  margin-bottom: 10px;
+}
+
+.edible-recipe-manage-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.edible-recipe-manage-actions .btn {
+  flex: 1;
+}
+
+.edible-comments-panel {
+  margin-top: 20px;
+}
+
+.edible-comments-list {
+  display: grid;
+  gap: 0;
+}
+
+.edible-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--recipe-border);
+}
+
+.edible-comment-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.edible-comment-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+  font-size: .875rem;
+}
+
+.edible-comment-body h3 {
+  margin-bottom: 6px;
+  color: var(--recipe-wine);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.edible-comment-body p {
+  margin-bottom: 0;
+  color: var(--recipe-muted);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.edible-comment-image {
+  display: block;
+  max-width: min(100%, 360px);
+  max-height: 260px;
+  margin-top: 12px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.edible-comment-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--recipe-border);
+}
+
+.edible-comment-form h3 {
+  margin-bottom: 0;
+  color: var(--recipe-wine);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.edible-star-rating {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.edible-star-rating legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 6px;
+  color: var(--recipe-muted);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.edible-star-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.edible-star-rating label {
+  padding: 2px 4px;
+  color: #c9b9b5;
+  cursor: pointer;
+  font-size: 1.65rem;
+  line-height: 1.2;
+}
+
+.edible-star-rating input:checked ~ label,
+.edible-star-rating label:hover,
+.edible-star-rating label:hover ~ label {
+  color: #e99435;
+}
+
+.edible-star-rating input:focus-visible + label {
+  outline: 2px solid var(--recipe-coral);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.edible-comment-counter {
+  margin-top: 4px;
+  color: var(--recipe-muted);
+  font-size: .75rem;
+  text-align: right;
+}
+
+.edible-recipe-page .form-control:focus,
+.edible-recipe-page .form-select:focus {
+  border-color: var(--recipe-accent);
+  box-shadow: 0 0 0 .2rem rgba(206, 66, 87, .15);
+}
+
+@media (max-width: 767.98px) {
+  .edible-recipe-hero {
+    min-height: 280px;
+  }
+
+  .edible-recipe-hero-art {
+    right: -40px;
+    top: 20px;
+    opacity: .7;
+  }
+
+  .edible-recipe-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .edible-recipe-fact {
+    min-height: 72px;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .edible-recipe-fact-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .edible-recipe-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .edible-recipe-gallery img {
+    width: calc((100% - 12px) / 2);
+    height: 100px;
+  }
+
+  .edible-recipe-side-column {
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .edible-nutrition-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .edible-comment {
+    gap: 8px;
+  }
+
+  .edible-comment-avatar {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+:root,
+[data-bs-theme="light"] {
+  --edible-dark: #4f000b;
+  --edible-primary: #720026;
+  --edible-accent: #ce4257;
+  --edible-coral: #ff7f51;
+  --edible-sandy: #ff9b54;
+  --edible-surface: #fff;
+  --edible-text: #1e0a0d;
+  --edible-text-muted: #5c474a;
+  --edible-border: rgba(79, 0, 11, .14);
+  --edible-nav-active-bg: rgba(114, 0, 38, .12);
+  --edible-nav-active-color: #720026;
+  --edible-create-ring: rgba(114, 0, 38, .25);
+}
+
+[data-bs-theme="dark"] {
+  --edible-dark: #1a080a;
+  --edible-primary: #ff7f51;
+  --edible-accent: #ce4257;
+  --edible-surface: #260e11;
+  --edible-text: #faf6f0;
+  --edible-text-muted: #b0b0b0;
+  --edible-border: rgba(250, 246, 240, .14);
+  --edible-nav-active-bg: rgba(255, 127, 81, .16);
+  --edible-nav-active-color: #ff9b54;
+  --edible-create-ring: rgba(255, 127, 81, .32);
+}
+
+.edible-site-header {
+  z-index: 1020;
+}
+
+.edible-topbar {
+  min-height: 64px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edible-border);
+  background: var(--edible-surface);
+  color: var(--edible-text);
+}
+
+.edible-brand-link {
+  flex: 0 0 auto;
+  gap: 9px;
+  border-radius: 8px;
+  color: var(--edible-primary);
+  text-decoration: none;
+  transition: color .15s ease, transform .15s ease;
+}
+
+.edible-brand-link:hover {
+  color: var(--edible-dark);
+  transform: scale(1.02);
+}
+
+.edible-brand-logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.edible-brand-word {
+  color: var(--edible-dark);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+.edible-desktop-nav {
+  margin: 0 auto;
+}
+
+.edible-nav-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 8px 14px !important;
+  border-radius: 8px;
+  color: var(--edible-text);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.edible-nav-link:hover,
+.edible-nav-link.active {
+  background: var(--edible-nav-active-bg);
+  color: var(--edible-nav-active-color) !important;
+}
+
+.edible-nav-create {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid var(--edible-primary);
+  border-radius: 50% !important;
+  background: var(--edible-primary);
+  box-shadow: 0 2px 8px rgba(79, 0, 11, .22);
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.edible-nav-create:hover {
+  transform: translateY(-1px);
+  border-color: var(--edible-dark);
+  background: var(--edible-dark);
+  color: #fff;
+}
+
+.edible-nav-create-desktop {
+  width: auto;
+  min-width: 142px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 8px !important;
+  font-size: .875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.edible-user-btn {
+  height: 40px;
+  padding: 0 4px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--edible-text);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.edible-user-btn:hover,
+.edible-user-btn[aria-expanded="true"] {
+  background: var(--edible-nav-active-bg);
+  color: var(--edible-nav-active-color);
+}
+
+.edible-user-handle {
+  color: var(--edible-text-muted);
+  font-size: .875rem;
+}
+
+.edible-avatar {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--edible-nav-active-color);
+  border-radius: 50%;
+  background: var(--edible-nav-active-bg);
+  color: var(--edible-nav-active-color);
+  font-size: 1.1rem;
+}
+
+.edible-dropdown {
+  min-width: 224px;
+  max-height: 70vh;
+  overflow-y: auto;
+  border-color: var(--edible-border);
+  border-radius: 8px;
+  background: var(--edible-surface);
+  color: var(--edible-text);
+}
+
+.edible-dropdown .dropdown-item {
+  padding: 8px 16px;
+  color: var(--edible-text);
+  font-size: .875rem;
+}
+
+.edible-dropdown .dropdown-item:hover,
+.edible-dropdown .dropdown-item:focus {
+  background: var(--edible-nav-active-bg);
+  color: var(--edible-nav-active-color);
+}
+
+.edible-dropdown-danger {
+  color: #b3261e !important;
+}
+
+[data-bs-theme="dark"] .edible-dropdown-danger {
+  color: #ff8a80 !important;
+}
+
+.edible-switch:checked {
+  border-color: var(--edible-primary);
+  background-color: var(--edible-primary);
+}
+
+.edible-bottom-nav {
+  min-height: 64px;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-color: var(--edible-border) !important;
+  background: var(--edible-surface);
+  box-shadow: 0 -2px 12px rgba(79, 0, 11, .08);
+}
+
+.edible-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  height: 64px;
+}
+
+.edible-bottom-grid.without-create {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.edible-bottom-item {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0 4px;
+  border-radius: 8px;
+  color: var(--edible-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.edible-bottom-item:hover,
+.edible-bottom-item.active {
+  background: var(--edible-nav-active-bg);
+  color: var(--edible-nav-active-color);
+}
+
+.edible-bottom-label {
+  font-size: .6875rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.edible-nav-create-mobile {
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--edible-coral, #ff7f51);
+  outline-offset: 2px;
+}
+
+@media (max-width: 991.98px) {
+  body {
+    padding-bottom: 80px;
+  }
+
+  .edible-topbar .container {
+    min-height: 48px;
+  }
+
+  .edible-user-btn {
+    min-height: 44px;
+  }
+}

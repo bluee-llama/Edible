@@ -100,6 +100,19 @@ public sealed class EdibleDbContext : DbContext
             entity.Property(e => e.Dificultad)
                 .HasColumnName("dificultad")
                 .IsRequired();
+            entity.Property(e => e.Raciones)
+                .HasColumnName("raciones")
+                .HasDefaultValue(4)
+                .IsRequired();
+            entity.Property(e => e.Foto1)
+                .HasColumnName("foto1")
+                .IsRequired(false);
+            entity.Property(e => e.Foto2)
+                .HasColumnName("foto2")
+                .IsRequired(false);
+            entity.Property(e => e.Foto3)
+                .HasColumnName("foto3")
+                .IsRequired(false);
         });
 
         modelBuilder.Entity<LineaReceta>(entity =>
@@ -111,6 +124,10 @@ public sealed class EdibleDbContext : DbContext
                 .ValueGeneratedOnAdd();
             entity.Property(e => e.CantidadNecesaria)
                 .HasColumnName("cantidadNecesaria")
+                .IsRequired();
+            entity.Property(e => e.UnidadMedida)
+                .HasColumnName("unidadMedida")
+                .HasDefaultValue("g")
                 .IsRequired();
         });
 
@@ -235,6 +252,13 @@ public sealed class EdibleDbContext : DbContext
             entity.Property(e => e.Descripcion)
                 .HasColumnName("descripcion")
                 .IsRequired();
+            entity.Property(e => e.Orden)
+                .HasColumnName("orden")
+                .HasDefaultValue(0)
+                .IsRequired();
+            entity.Property(e => e.Imagen)
+                .HasColumnName("imagen")
+                .IsRequired(false);
         });
 
         modelBuilder.Entity<Chef>()

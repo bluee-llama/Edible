@@ -53,7 +53,7 @@ public sealed partial class RecetaUseCase
                 {
                     var nombreIngrediente = linea.IngredienteCatalogo?.Nombre ?? $"ID {linea.IngredienteCatalogo?.Id}";
                     var disponible = ingredienteDisponible?.Cantidad ?? 0;
-                    throw new ModelException($"Falta stock del ingrediente «{nombreIngrediente}»: se necesitan {linea.CantidadNecesaria} y hay {disponible}.");
+                    throw new ModelException($"Falta stock del ingrediente «{nombreIngrediente}»: se necesitan {linea.CantidadNecesaria} {linea.UnidadMedida} y hay {disponible} en la nevera.");
                 }
             }
             await _unitOfWork.CommitAsync();
@@ -67,4 +67,5 @@ public sealed partial class RecetaUseCase
         return result;
         /*PROTECTED REGION END*/
     }
+
 }
