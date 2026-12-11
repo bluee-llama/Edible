@@ -104,9 +104,18 @@ public partial class ChefController : Controller
 
         try
         {
+            var existingEmail = await unitOfWork.UsuarioRepository.ReadByEmailAsync(model.Email);
+            if (existingEmail is not null)
+            {
+                ModelState.AddModelError(nameof(model.Email), "Ya existe una cuenta con ese email.");
+                return View(model);
+            }
+
             await unitOfWork.BeginTransactionAsync("MVC.Chef.Create");
 
-            await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
+            var entity = await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
+            entity.Email = model.Email.Trim();
+            await unitOfWork.UsuarioRepository.SaveAsync(entity);
 
             await unitOfWork.CommitAsync();
         }
@@ -175,10 +184,16 @@ public partial class ChefController : Controller
 
         if (!ModelState.IsValid) return View(model);
 
+        var existingEmail = await unitOfWork.UsuarioRepository.ReadByEmailAsync(model.Email);
+        if (existingEmail is not null && existingEmail.Id != id)
+            ModelState.AddModelError(nameof(model.Email), "Ya existe una cuenta con ese email.");
+        if (!ModelState.IsValid) return View(model);
+
         try
         {
             await unitOfWork.BeginTransactionAsync("MVC.Chef.Edit");
 
+            entity.Email = model.Email.Trim();
             await service.ModifyAsync(id, model.Name, (string.IsNullOrEmpty(model.Password) ? entity.Password : model.Password), model.Publico, model.Dieta);
 
             await unitOfWork.CommitAsync();

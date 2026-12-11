@@ -5,37 +5,51 @@
     ViewData["Title"] = "Iniciar sesión";
 }
 
-<div class="row justify-content-center">
-    <div class="col-sm-10 col-md-7 col-lg-5">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Acceso seguro</span>
-                    <h1 class="h3 mb-2">Bienvenido</h1>
-                    <p class="text-body-secondary mb-0">Accede con tus credenciales del dominio HARIA.</p>
-                </div>
-                <form asp-action="Login" method="post">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
-                    <input asp-for="ReturnUrl" type="hidden" />
-                    <div class="mb-3">
-                        <label asp-for="Id" class="form-label fw-semibold"></label>
-                        <input asp-for="Id" class="form-control form-control-lg" autocomplete="username" />
-                        <span asp-validation-for="Id" class="text-danger small"></span>
-                    </div>
-                    
-                    <div class="mb-4">
-                        <label asp-for="Password" class="form-label fw-semibold"></label>
-                        <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" />
-                        <span asp-validation-for="Password" class="text-danger small"></span>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-lg w-100">Iniciar sesión</button>
-                </form>
-                <p class="mt-3 mb-0"><a asp-controller="Usuario" asp-action="Register">Crear cuenta</a></p>
-            </div>
+<section class="edible-login-page">
+    <div class="edible-login-card">
+        <div class="text-center mb-4">
+            <h1>¡Bienvenido de nuevo!</h1>
+            <p class="edible-login-intro mb-0">Inicia sesión para continuar.</p>
         </div>
+
+        <form asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label edible-login-label"></label>
+                <input asp-for="Email" type="text" inputmode="email" autocomplete="username"
+                       placeholder="nombre@ejemplo.com" class="form-control edible-login-input" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+                <div class="form-text edible-login-hint">Si todavía no has añadido un email a tu cuenta, puedes usar tu identificador numérico.</div>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label edible-login-label">Contraseña</label>
+                <input asp-for="Password" type="password" autocomplete="current-password"
+                       placeholder="Tu contraseña" class="form-control edible-login-input" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn edible-login-submit w-100">Iniciar sesión</button>
+        </form>
+
+        <div class="edible-login-divider" aria-hidden="true"><span>o</span></div>
+
+        <div class="edible-login-social" aria-label="Otras opciones de inicio de sesión">
+            <button type="button" class="edible-login-social-button" disabled
+                    aria-label="Iniciar sesión con Google, próximamente" title="Próximamente">
+                <i class="bi bi-google edible-login-google" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="edible-login-social-button" disabled
+                    aria-label="Iniciar sesión con Facebook, próximamente" title="Próximamente">
+                <i class="bi bi-facebook edible-login-facebook" aria-hidden="true"></i>
+            </button>
+        </div>
+        <p class="edible-login-social-note">El acceso con Google y Facebook estará disponible próximamente.</p>
+        <p class="edible-login-register mb-0">
+            ¿No tienes cuenta? <a asp-controller="Usuario" asp-action="Register">Regístrate aquí</a>
+        </p>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

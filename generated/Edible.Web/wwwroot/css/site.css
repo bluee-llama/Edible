@@ -1799,3 +1799,147 @@ input:focus-visible {
     min-height: 44px;
   }
 }
+
+.edible-login-page {
+  width: min(100%, 460px);
+  margin: clamp(1.25rem, 5vh, 3.5rem) auto;
+  color: var(--edible-text);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.edible-login-card {
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 1px solid var(--edible-border);
+  border-radius: 1.25rem;
+  background: var(--edible-surface);
+  box-shadow: 0 16px 44px rgba(79, 0, 11, .08);
+}
+
+.edible-login-card h1 {
+  margin-bottom: .6rem;
+  color: var(--edible-text);
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+}
+
+.edible-login-intro,
+.edible-login-hint,
+.edible-login-social-note {
+  color: var(--edible-text-muted);
+}
+
+.edible-login-label {
+  color: var(--edible-text);
+  font-weight: 600;
+}
+
+.edible-login-input {
+  min-height: 52px;
+  border-color: var(--edible-border);
+  background-color: var(--bs-body-bg);
+  color: var(--edible-text);
+}
+
+.edible-login-input:focus {
+  border-color: var(--edible-primary);
+  box-shadow: 0 0 0 .22rem var(--edible-create-ring);
+}
+
+.edible-login-input::placeholder {
+  color: var(--edible-text-muted);
+  opacity: .75;
+}
+
+.edible-login-submit {
+  min-height: 52px;
+  border: 0;
+  border-radius: .7rem;
+  background: var(--edible-primary);
+  color: var(--edible-surface);
+  font-weight: 700;
+  transition: filter .15s ease, transform .15s ease;
+}
+
+.edible-login-submit:hover,
+.edible-login-submit:focus {
+  background: var(--edible-primary);
+  color: var(--edible-surface);
+  filter: brightness(.92);
+  transform: translateY(-1px);
+}
+
+.edible-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  color: var(--edible-text-muted);
+  font-size: .9rem;
+}
+
+.edible-login-divider::before,
+.edible-login-divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--edible-border);
+  content: "";
+}
+
+.edible-login-social {
+  display: flex;
+  justify-content: center;
+  gap: .9rem;
+}
+
+.edible-login-social-button {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 1px solid var(--edible-border);
+  border-radius: .8rem;
+  background: var(--edible-surface);
+  font-size: 1.45rem;
+}
+
+.edible-login-social-button:disabled {
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+.edible-login-google {
+  color: #4285f4;
+}
+
+.edible-login-facebook {
+  color: #1877f2;
+}
+
+.edible-login-social-note {
+  margin: .75rem 0 1.5rem;
+  text-align: center;
+  font-size: .78rem;
+}
+
+.edible-login-register {
+  color: var(--edible-text-muted);
+  text-align: center;
+}
+
+.edible-login-register a {
+  color: var(--edible-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.edible-login-register a:hover {
+  color: var(--edible-text);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edible-login-submit {
+    transition: none;
+  }
+}

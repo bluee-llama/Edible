@@ -2,6 +2,7 @@ using Edible.Infrastructure.Data;
 using System.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Edible.Infrastructure.Repositories;
 
 namespace Edible.Tests.Manual;
 
@@ -19,6 +20,8 @@ public sealed class EdibleSchemaUpgradeTests
                 CREATE TABLE "Paso" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL, "descripcion" TEXT NOT NULL);
                 INSERT INTO "Paso" ("id", "nombre", "descripcion") VALUES (7, 'Paso existente', 'Descripción');
                 CREATE TABLE "LineaReceta" ("id" INTEGER PRIMARY KEY, "cantidadNecesaria" INTEGER NOT NULL);
+                CREATE TABLE "Usuario" ("id" INTEGER PRIMARY KEY);
+                INSERT INTO "Usuario" ("id") VALUES (1);
                 """;
             await command.ExecuteNonQueryAsync();
         }
@@ -34,7 +37,7 @@ public sealed class EdibleSchemaUpgradeTests
             await connection.OpenAsync();
 
         var columns = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var table in new[] { "Receta", "Paso", "LineaReceta" })
+        foreach (var table in new[] { "Receta", "Paso", "LineaReceta", "Usuario" })
         {
             await using var command = connection.CreateCommand();
             command.CommandText = $"PRAGMA table_info(\"{table}\");";
@@ -51,12 +54,50 @@ public sealed class EdibleSchemaUpgradeTests
         Assert.Contains("orden", columns["Paso"]);
         Assert.Contains("imagen", columns["Paso"]);
         Assert.Contains("unidadMedida", columns["LineaReceta"]);
+        Assert.Contains("email", columns["Usuario"]);
         Assert.NotEmpty(await ReadColumnsAsync(connection, "RecetaGuardada"));
         Assert.NotEmpty(await ReadColumnsAsync(connection, "ComentarioMeGusta"));
 
         await using var orderCommand = connection.CreateCommand();
         orderCommand.CommandText = "SELECT \"orden\" FROM \"Paso\" WHERE \"id\" = 7;";
         Assert.Equal(7L, (long)(await orderCommand.ExecuteScalarAsync())!);
+
+        await using var emailCommand = connection.CreateCommand();
+        emailCommand.CommandText = "INSERT INTO \"Usuario\" (\"id\", \"email\") VALUES (2, 'test@example.com');";
+        await emailCommand.ExecuteNonQueryAsync();
+        emailCommand.CommandText = "INSERT INTO \"Usuario\" (\"id\", \"email\") VALUES (3, 'TEST@example.com');";
+        await Assert.ThrowsAsync<SqliteException>(() => emailCommand.ExecuteNonQueryAsync());
+    }
+
+    [Fact]
+    public async Task ReadByEmailAsync_TrimsAndMatchesWithoutCaseSensitivity()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<EdibleDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        await using var context = new EdibleDbContext(options);
+        await context.Database.EnsureCreatedAsync();
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                INSERT INTO "Nevera" ("id") VALUES (1);
+                INSERT INTO "ListaCompra" ("id") VALUES (1);
+                INSERT INTO "Usuario" ("id", "name", "email", "password", "publico", "dieta", "NeveraId", "ListaCompraId")
+                VALUES (1, 'Hugo', 'hugo@example.com', 'hashed-password', 1, 0, 1, 1);
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var repository = new UsuarioRepository(context);
+
+        var user = await repository.ReadByEmailAsync("  HUGO@example.com  ");
+
+        Assert.NotNull(user);
+        Assert.Equal(1, user.Id);
+        Assert.NotNull(user.Nevera);
+        Assert.NotNull(user.ListaCompra);
     }
 
     private static async Task<HashSet<string>> ReadColumnsAsync(SqliteConnection connection, string table)

@@ -11,6 +11,7 @@ public static class ChefAssembler
         {
             Id = entity.Id,
             Name = entity.Name,
+            Email = entity.Email ?? string.Empty,
             Publico = entity.Publico,
             Dieta = entity.Dieta,
             NeveraId = entity.Nevera?.Id,
@@ -28,6 +29,7 @@ public static class ChefAssembler
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(entity);
         entity.Name = model.Name;
+        entity.Email = model.Email.Trim();
         entity.Publico = model.Publico;
         entity.Dieta = model.Dieta;
     }

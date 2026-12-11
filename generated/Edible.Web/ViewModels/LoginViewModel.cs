@@ -7,8 +7,11 @@ public sealed class LoginViewModel
 {
     public string UserClass { get; set; } = "Usuario";
     public string? Identifier { get; set; }
-    [Display(Name = "id")]
-    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Debes indicar {0}.")]
+    [StringLength(254)]
+    [Display(Name = "Email")]
+    public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Debes indicar {0}.")]
     [DataType(DataType.Password)]

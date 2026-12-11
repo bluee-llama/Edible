@@ -37,16 +37,16 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
-        var token = await _userService.LoginAsync(model.Id, model.Password);
-        if (string.IsNullOrWhiteSpace(token))
+        await using var unitOfWork = _userRepository.Create();
+        var entity = await unitOfWork.UsuarioRepository.ReadByEmailAsync(model.Email);
+        if (entity is null &&
+            int.TryParse(model.Email, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out var legacyId))
         {
-            ModelState.AddModelError(string.Empty, "Credenciales incorrectas.");
-            return View(model);
+            entity = await unitOfWork.UsuarioRepository.ReadAsync(legacyId);
         }
 
-        await using var unitOfWork = _userRepository.Create();
-        var entity = await unitOfWork.UsuarioRepository.ReadAsync(model.Id);
-        if (entity is null)
+        if (entity is null || string.IsNullOrWhiteSpace(await _userService.LoginAsync(entity.Id, model.Password)))
         {
             ModelState.AddModelError(string.Empty, "Credenciales incorrectas.");
             return View(model);

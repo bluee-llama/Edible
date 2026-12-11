@@ -50,6 +50,23 @@ public sealed class UsuarioRepository : RepositoryBase<Usuario>, IUsuarioReposit
         }
     }
 
+    public async Task<Usuario?> ReadByEmailAsync(string email)
+    {
+        try
+        {
+            var normalizedEmail = email.Trim();
+            return await DbContext.Set<Usuario>()
+                .Include(entity => entity.Nevera)
+                .Include(entity => entity.ListaCompra)
+                .FirstOrDefaultAsync(entity => entity.Email != null && entity.Email == normalizedEmail);
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "Error reading {Entity} entity by email.", EntityName);
+            throw new DataException($"Error reading {EntityName} entity by email.", ex);
+        }
+    }
+
     public async Task SaveAsync(Usuario entity)
     {
         await ExecuteRepositoryOperationInTransactionAsync(

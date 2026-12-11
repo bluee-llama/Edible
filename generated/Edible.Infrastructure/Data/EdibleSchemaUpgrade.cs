@@ -23,6 +23,10 @@ public static class EdibleSchemaUpgrade
             if (lineColumns.Count == 0)
                 throw new InvalidOperationException("The LineaReceta table is missing; initialize the Edible database before starting the web app.");
 
+            var userColumns = await ReadColumnsAsync(connection, "Usuario", cancellationToken);
+            if (userColumns.Count == 0)
+                throw new InvalidOperationException("The Usuario table is missing; initialize the Edible database before starting the web app.");
+
             await AddColumnIfMissingAsync(connection, "Receta", recipeColumns, "raciones", "INTEGER NOT NULL DEFAULT 4", cancellationToken);
             await AddColumnIfMissingAsync(connection, "Receta", recipeColumns, "foto1", "TEXT NULL", cancellationToken);
             await AddColumnIfMissingAsync(connection, "Receta", recipeColumns, "foto2", "TEXT NULL", cancellationToken);
@@ -30,6 +34,8 @@ public static class EdibleSchemaUpgrade
             var addedOrder = await AddColumnIfMissingAsync(connection, "Paso", stepColumns, "orden", "INTEGER NOT NULL DEFAULT 0", cancellationToken);
             await AddColumnIfMissingAsync(connection, "Paso", stepColumns, "imagen", "TEXT NULL", cancellationToken);
             await AddColumnIfMissingAsync(connection, "LineaReceta", lineColumns, "unidadMedida", "TEXT NOT NULL DEFAULT 'g'", cancellationToken);
+            await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "email", "TEXT NULL", cancellationToken);
+            await CreateEmailIndexIfMissingAsync(connection, cancellationToken);
 
             if (addedOrder)
             {
@@ -65,6 +71,13 @@ public static class EdibleSchemaUpgrade
         {
             await context.Database.CloseConnectionAsync();
         }
+    }
+
+    private static async Task CreateEmailIndexIfMissingAsync(DbConnection connection, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_Usuario_email\" ON \"Usuario\" (\"email\" COLLATE NOCASE);";
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     private static async Task<HashSet<string>> ReadColumnsAsync(DbConnection connection, string table, CancellationToken cancellationToken)

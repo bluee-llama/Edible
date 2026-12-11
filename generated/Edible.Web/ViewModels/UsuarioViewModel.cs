@@ -11,6 +11,12 @@ public sealed class UsuarioViewModel : IValidatableObject
     [Required(ErrorMessage = "Debes indicar {0}.")]
     public string Name { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Debes indicar {0}.")]
+    [EmailAddress(ErrorMessage = "Debes indicar un email válido.")]
+    [StringLength(254)]
+    [Display(Name = "Email")]
+    public string Email { get; set; } = string.Empty;
+
     [DataType(DataType.Password)]
     [Display(Name = "Contraseña")]
     [UIHint("HariaPassword")]

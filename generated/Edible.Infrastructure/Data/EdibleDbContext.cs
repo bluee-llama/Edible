@@ -38,6 +38,13 @@ public sealed class EdibleDbContext : DbContext
             entity.Property(e => e.Name)
                 .HasColumnName("name")
                 .IsRequired();
+            entity.Property(e => e.Email)
+                .HasColumnName("email")
+                .UseCollation("NOCASE")
+                .IsRequired(false);
+            entity.HasIndex(e => e.Email)
+                .IsUnique()
+                .HasDatabaseName("IX_Usuario_email");
             entity.Property(e => e.Password)
                 .HasColumnName("password")
                 .IsRequired();
