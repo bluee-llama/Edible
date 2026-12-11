@@ -111,14 +111,12 @@ public partial class UsuarioController : Controller
 
             await unitOfWork.BeginTransactionAsync("MVC.Usuario.Create");
 
-            var entity = await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
+            Usuario entity = model.EsChef
+                ? await new global::Edible.Application.Services.ChefService(unitOfWork)
+                    .NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra())
+                : await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
             entity.Email = model.Email.Trim();
             await unitOfWork.UsuarioRepository.SaveAsync(entity);
-            if (model.EsChef)
-                await new global::Edible.Application.Services.ChefService(unitOfWork)
-                    .NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
-            else
-                await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
 
             await unitOfWork.CommitAsync();
         }
@@ -187,14 +185,13 @@ public partial class UsuarioController : Controller
 
             await unitOfWork.BeginTransactionAsync("MVC.Usuario.Create");
 
-            var entity = await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
-            entity.Email = model.Email.Trim();
-            await unitOfWork.UsuarioRepository.SaveAsync(entity);
-
             Usuario entity = model.EsChef
                 ? await new global::Edible.Application.Services.ChefService(unitOfWork)
                     .NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra())
                 : await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
+            entity.Email = model.Email.Trim();
+            await unitOfWork.UsuarioRepository.SaveAsync(entity);
+
             createdUser = entity;
 
             await unitOfWork.CommitAsync();
