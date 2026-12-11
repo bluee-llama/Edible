@@ -10,4 +10,5 @@ public interface IRecetaRepository : IRepository<Receta>
     Task<IReadOnlyList<Receta>> RecetasPorNeveraAsync(int p_nevera_oid);
     Task<bool> EstaGuardadaAsync(int recetaId, int usuarioId);
     Task<bool> ToggleGuardadaAsync(int recetaId, int usuarioId);
+    Task<IReadOnlyList<Receta>> ReadGuardadasAsync(int usuarioId);
 }

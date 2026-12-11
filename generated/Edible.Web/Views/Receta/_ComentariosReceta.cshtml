@@ -2,9 +2,7 @@
 
 @{
     var esAdmin = User.IsInRole("Administrador");
-    var usuarioActual = int.TryParse(User.Identity?.Name,
-        System.Globalization.NumberStyles.Integer,
-        System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
+    var usuarioActual = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
     var recetaIdTexto = Convert.ToString(ViewContext.RouteData.Values["id"],
         System.Globalization.CultureInfo.InvariantCulture);
     if (!int.TryParse(recetaIdTexto, System.Globalization.NumberStyles.Integer,

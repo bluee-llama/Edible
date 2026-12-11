@@ -3,7 +3,7 @@
 
 @{
     var esAdmin = User.IsInRole("Administrador");
-    var currentUserId = int.TryParse(User?.Identity?.Name, out var uid) ? uid : 0;
+    var currentUserId = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User) ?? 0;
     ViewData["Title"] = esAdmin ? "Ingredientes de Compra (Administración)" : "Mi Lista de la Compra";
     var lista = Model.ToList();
     var totalComprados = lista.Count(i => i.Comprado);

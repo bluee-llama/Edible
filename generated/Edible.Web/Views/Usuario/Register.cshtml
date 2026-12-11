@@ -22,6 +22,11 @@
             <input asp-for="Name" class="form-control" />
             <span asp-validation-for="Name" class="text-danger"></span>
         </div>
+        <div class="form-check mb-1">
+            <input asp-for="EsChef" class="form-check-input" />
+            <label asp-for="EsChef" class="form-check-label"></label>
+        </div>
+        <p class="form-text mb-3">Puedes cambiar esta opción más adelante desde la edición de tu perfil.</p>
         <div class="mb-3">
             <label asp-for="Email" class="form-label"></label>
             <input asp-for="Email" type="email" autocomplete="email" class="form-control" />

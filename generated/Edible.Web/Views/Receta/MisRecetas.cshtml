@@ -1,0 +1,29 @@
+@model IReadOnlyList<Edible.Web.ViewModels.RecetaResumenViewModel>
+
+@{
+    var title = ViewData["Title"] as string ?? "Recetas";
+    var emptyMessage = ViewData["EmptyMessage"] as string ?? "No hay recetas para mostrar.";
+}
+
+<section class="card border-0 shadow-sm">
+    <header class="card-header bg-body d-flex align-items-center justify-content-between gap-3 p-4">
+        <div>
+            <h1 class="h3 mb-1">@title</h1>
+            <p class="text-body-secondary mb-0">@Model.Count receta(s)</p>
+        </div>
+        @if (User.IsInRole("Chef") || User.IsInRole("Administrador"))
+        {
+            <a asp-controller="Receta" asp-action="Create" class="btn btn-primary">Crear receta</a>
+        }
+    </header>
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <p class="text-body-secondary m-0 p-4">@emptyMessage</p>
+        }
+        else
+        {
+            <partial name="_RecetaMiniList" model="Model.ToList()" />
+        }
+    </div>
+</section>

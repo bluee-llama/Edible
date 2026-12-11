@@ -114,6 +114,11 @@ public partial class UsuarioController : Controller
             var entity = await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
             entity.Email = model.Email.Trim();
             await unitOfWork.UsuarioRepository.SaveAsync(entity);
+            if (model.EsChef)
+                await new global::Edible.Application.Services.ChefService(unitOfWork)
+                    .NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
+            else
+                await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
 
             await unitOfWork.CommitAsync();
         }
@@ -185,6 +190,11 @@ public partial class UsuarioController : Controller
             var entity = await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
             entity.Email = model.Email.Trim();
             await unitOfWork.UsuarioRepository.SaveAsync(entity);
+
+            Usuario entity = model.EsChef
+                ? await new global::Edible.Application.Services.ChefService(unitOfWork)
+                    .NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra())
+                : await service.NewAsync(model.Name, model.Password!, model.Publico, model.Dieta, new Nevera(), new ListaCompra());
             createdUser = entity;
 
             await unitOfWork.CommitAsync();
@@ -277,8 +287,15 @@ public partial class UsuarioController : Controller
 
             entity.Email = model.Email.Trim();
             await service.ModifyAsync(id, model.Name, (string.IsNullOrEmpty(model.Password) ? entity.Password : model.Password), model.Publico, model.Dieta, entity.Nevera, entity.ListaCompra);
+            await unitOfWork.ChefRepository.SetUsuarioChefStatusAsync(id, model.EsChef);
 
             await unitOfWork.CommitAsync();
+        }
+        catch (InvalidOperationException error)
+        {
+            await unitOfWork.RollbackAsync();
+            ModelState.AddModelError(nameof(model.EsChef), error.Message);
+            return View(model);
         }
         catch (Exception error)
         {
@@ -290,6 +307,14 @@ public partial class UsuarioController : Controller
         }
 
         TempData["Success"] = "Cambios guardados correctamente.";
+        if (User.GetUsuarioId() == id)
+        {
+            await using var refreshUnitOfWork = _formUnitOfWorkFactory.Create();
+            var updatedUser = await refreshUnitOfWork.UsuarioRepository.ReadAsync(id)
+                ?? throw new InvalidOperationException("El usuario desapareció después de guardar el perfil.");
+            await HariaWebAuthentication.SignInAsync(HttpContext, "Usuario", updatedUser.Id, updatedUser);
+            HttpContext.Session.SetUser(UsuarioAssembler.ToViewModel(updatedUser));
+        }
         return User.IsAdministrador()
             ? RedirectToAction(nameof(Index))
             : RedirectToAction(nameof(Details), new { id });

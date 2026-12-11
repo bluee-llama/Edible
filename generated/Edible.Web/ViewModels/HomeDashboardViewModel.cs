@@ -53,7 +53,7 @@ public sealed class HomeDashboardViewModel
     public List<ChefDestacadoViewModel> ChefsDestacados { get; set; } = new();
 }
 
-/// <summary>Datos extra de un perfil (CU-03, REQ-02): recetas publicadas, guardadas y comentarios.</summary>
+/// <summary>Datos extra de un perfil: recetas publicadas, guardadas y comentarios.</summary>
 public sealed class PerfilExtrasViewModel
 {
     public int UsuarioId { get; set; }
@@ -62,10 +62,10 @@ public sealed class PerfilExtrasViewModel
     public bool EsChef { get; set; }
     public DietaEspecial Dieta { get; set; }
 
-    /// <summary>true si se han cargado los datos privados (sugeridas y comentarios).</summary>
+    /// <summary>true si se han cargado los datos privados (guardadas y comentarios).</summary>
     public bool IncluyePrivado { get; set; }
 
     public List<RecetaResumenViewModel> Publicadas { get; set; } = new();
-    public List<RecetaResumenViewModel> Sugeridas { get; set; } = new();
+    public List<RecetaResumenViewModel> Guardadas { get; set; } = new();
     public List<ComentarioResumenViewModel> Comentarios { get; set; } = new();
 }

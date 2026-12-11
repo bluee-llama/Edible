@@ -1591,10 +1591,23 @@ code { color: var(--bs-code-color); }
 }
 
 .edible-brand-word {
-  color: var(--edible-dark);
+  color: var(--edible-text);
   font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: .06em;
+}
+
+.edible-fridge-icon {
+  display: inline-block;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  vertical-align: -.2em;
 }
 
 .edible-desktop-nav {

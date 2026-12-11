@@ -46,7 +46,7 @@
                     <a class="nav-link edible-nav-link @(neveraActiva ? "active" : "")"
                        asp-controller="IngredienteNevera" asp-action="Index"
                        aria-current="@(neveraActiva ? "page" : null)">
-                        <i class="bi bi-refrigerator me-2" aria-hidden="true"></i><span>Nevera</span>
+                        <svg class="edible-fridge-icon me-2" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"></rect><path d="M5 11h14M8 6.5v2M8 14v3"></path></svg><span>Nevera</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -72,7 +72,7 @@
                             type="button" id="edibleUserMenu" data-bs-toggle="dropdown"
                             data-bs-auto-close="outside" aria-expanded="false" aria-label="Menú de usuario">
                         <span class="edible-user-handle d-none d-sm-inline">
-                            @(autenticado ? "#" + User.Identity!.Name : "Mi cuenta")
+                            @(autenticado ? User.Identity!.Name : "Mi cuenta")
                         </span>
                         <span class="edible-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
                     </button>
@@ -81,16 +81,14 @@
                         {
                             <li class="px-3 py-2 border-bottom">
                                 <div class="fw-semibold small">Mi cuenta</div>
-                                <div class="text-body-secondary small">#@User.Identity!.Name · @etiquetaRol</div>
+                                <div class="text-body-secondary small">@User.Identity!.Name · @etiquetaRol</div>
                             </li>
                             <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Perfil"><i class="bi bi-person me-2" aria-hidden="true"></i>Mi perfil</a></li>
-                            <li><a class="dropdown-item" asp-controller="Receta" asp-action="Index"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Recetas</a></li>
                             @if (esChef)
                             {
-                                <li><a class="dropdown-item" asp-controller="Ingrediente" asp-action="Index"><i class="bi bi-card-list me-2" aria-hidden="true"></i>Catálogo de ingredientes</a></li>
-                                <li><a class="dropdown-item" asp-controller="LineaReceta" asp-action="Index">Líneas de receta</a></li>
-                                <li><a class="dropdown-item" asp-controller="Paso" asp-action="Index">Pasos</a></li>
+                                <li><a class="dropdown-item" asp-controller="Receta" asp-action="MisRecetas"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Mis recetas</a></li>
                             }
+                            <li><a class="dropdown-item" asp-controller="Receta" asp-action="Guardadas"><i class="bi bi-bookmark-heart me-2" aria-hidden="true"></i>Recetas guardadas</a></li>
                             @if (esAdmin)
                             {
                                 <li><hr class="dropdown-divider" /></li>
@@ -105,6 +103,7 @@
                                 <li><a class="dropdown-item" asp-controller="LineaReceta" asp-action="Index">Líneas de receta</a></li>
                                 <li><a class="dropdown-item" asp-controller="Paso" asp-action="Index">Pasos</a></li>
                                 <li><a class="dropdown-item" asp-controller="Comentario" asp-action="Index">Comentarios</a></li>
+                                <li><a class="dropdown-item" asp-controller="Receta" asp-action="Index">Todas las recetas</a></li>
                             }
                             <li><hr class="dropdown-divider" /></li>
                             <li class="px-3 py-1">
@@ -163,7 +162,7 @@
             <a asp-controller="IngredienteNevera" asp-action="Index"
                class="edible-bottom-item @(neveraActiva ? "active" : "")"
                aria-label="Nevera virtual" aria-current="@(neveraActiva ? "page" : null)">
-                <i class="bi bi-refrigerator" aria-hidden="true"></i><span class="edible-bottom-label">Nevera</span>
+                <svg class="edible-fridge-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"></rect><path d="M5 11h14M8 6.5v2M8 14v3"></path></svg><span class="edible-bottom-label">Nevera</span>
             </a>
             <a asp-controller="IngredienteCompra" asp-action="Index"
                class="edible-bottom-item @(listaActiva ? "active" : "")"

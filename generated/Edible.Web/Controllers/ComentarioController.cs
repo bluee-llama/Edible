@@ -44,8 +44,7 @@ public partial class ComentarioController : Controller
         var entities = await _comentarioService.ReadAllAsync();
         if (!User.IsInRole("Administrador"))
         {
-            var currentUserId = int.TryParse(User.Identity?.Name, System.Globalization.NumberStyles.Integer,
-                System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
+            var currentUserId = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
             entities = entities
                 .Where(entity => entity.Comentador is not null && entity.Comentador.Id == currentUserId)
                 .ToList();

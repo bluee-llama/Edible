@@ -97,6 +97,32 @@ public sealed class ChefRepository : RepositoryBase<Chef>, IChefRepository
             $"Error deleting {EntityName} entity.");
     }
 
+    public async Task SetUsuarioChefStatusAsync(int usuarioId, bool esChef)
+    {
+        if (usuarioId <= 0) throw new ArgumentOutOfRangeException(nameof(usuarioId));
+
+        var usuarioExiste = await DbContext.Set<Usuario>().AnyAsync(usuario => usuario.Id == usuarioId);
+        if (!usuarioExiste) throw new InvalidOperationException("No se encontró el usuario.");
+
+        var yaEsChef = await DbContext.Set<Chef>().AnyAsync(chef => chef.Id == usuarioId);
+        if (yaEsChef == esChef) return;
+
+        if (esChef)
+        {
+            await DbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO \"Chef\" (\"id\") VALUES ({usuarioId})");
+            return;
+        }
+
+        var tieneRecetas = await DbContext.Set<Receta>()
+            .AnyAsync(receta => receta.Chef.Id == usuarioId);
+        if (tieneRecetas)
+            throw new InvalidOperationException("No puedes dejar de ser chef mientras tengas recetas publicadas. Retíralas primero.");
+
+        await DbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"DELETE FROM \"Chef\" WHERE \"id\" = {usuarioId}");
+    }
+
     private static bool HasDefaultKey(Chef entity) => false;
 
     private static Task<bool> EntityExistsAsync(DbSet<Chef> set, Chef entity) =>

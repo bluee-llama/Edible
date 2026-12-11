@@ -26,8 +26,7 @@ public partial class NeveraController
     private bool IsAdministrador => User.IsInRole(RolAdministrador);
 
     private int? CurrentUserId =>
-        int.TryParse(User?.Identity?.Name, System.Globalization.NumberStyles.Integer,
-            System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : null;
+        Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
 
     // ------------------------------------------------------------------
     // RecorrerListaCompra (CustomTransaction)

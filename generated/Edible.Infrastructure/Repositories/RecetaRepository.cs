@@ -34,6 +34,26 @@ public sealed class RecetaRepository : RepositoryBase<Receta>, IRecetaRepository
         }
     }
 
+    public async Task<IReadOnlyList<Receta>> ReadGuardadasAsync(int usuarioId)
+    {
+        try
+        {
+            return await DbContext.Set<Receta>()
+                .Where(receta => receta.UsuariosQueGuardan.Any(usuario => usuario.Id == usuarioId))
+                .Include(receta => receta.Chef)
+                .Include(receta => receta.Pasos)
+                .Include(receta => receta.Lineas)
+                .Include("Lineas.IngredienteCatalogo")
+                .OrderBy(receta => receta.Nombre)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "Error reading saved recipes for user {UserId}.", usuarioId);
+            throw new DataException("Error reading saved recipes.", ex);
+        }
+    }
+
     public async Task<Receta?> ReadAsync(object id)
     {
         try

@@ -44,7 +44,7 @@
             </div>
             <div class="card-footer bg-body p-4">
                 <div class="d-flex flex-column flex-sm-row gap-2">
-                @if (User.IsInRole("Administrador") || Model.ComentadorId?.ToString() == User.Identity?.Name)
+                @if (User.IsInRole("Administrador") || Model.ComentadorId == Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User))
                 {
                     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
                 }

@@ -26,8 +26,7 @@ public partial class IngredienteNeveraController
     private bool IsAdministrador => User.IsInRole(RolAdministrador);
 
     private int? CurrentUserId =>
-        int.TryParse(User?.Identity?.Name, System.Globalization.NumberStyles.Integer,
-            System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : null;
+        Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
 
     private async Task<int?> GetCurrentUserNeveraIdAsync(Edible.Application.Abstractions.IUnitOfWork? existingUow = null)
     {

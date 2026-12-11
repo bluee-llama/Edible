@@ -5,6 +5,7 @@ using Edible.Domain.Entities;
 using Edible.Domain.Enums;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace Edible.Tests.Manual;
 
@@ -141,6 +142,62 @@ public class RecetaTests
 
         Assert.Contains(results, receta => receta.Id == recetaDisponible.Id);
         Assert.DoesNotContain(results, receta => receta.Id == recetaSinStock.Id);
+    }
+
+    [Fact]
+    public async Task ReadGuardadasAsync_SoloDevuelveRecetasGuardadasPorEseUsuario()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioGuardadas");
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefGuardadas");
+        var guardada = new Receta { Nombre = "Guardada", Chef = chef };
+        var noGuardada = new Receta { Nombre = "No guardada", Chef = chef };
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(guardada);
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(noGuardada);
+        await scenario.UnitOfWork.RecetaRepository.ToggleGuardadaAsync(guardada.Id, usuario.Id);
+
+        var results = await scenario.UnitOfWork.RecetaRepository.ReadGuardadasAsync(usuario.Id);
+
+        var result = Assert.Single(results);
+        Assert.Equal(guardada.Id, result.Id);
+    }
+
+    [Fact]
+    public async Task SetUsuarioChefStatusAsync_PromueveYPermiteVolverASerUsuarioSinRecetas()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioPromocion");
+
+        await scenario.UnitOfWork.BeginTransactionAsync();
+        await scenario.UnitOfWork.ChefRepository.SetUsuarioChefStatusAsync(usuario.Id, true);
+        await scenario.UnitOfWork.CommitAsync();
+
+        await using (var verification = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options))
+            Assert.True(await verification.Set<Chef>().AnyAsync(chef => chef.Id == usuario.Id));
+
+        await scenario.UnitOfWork.BeginTransactionAsync();
+        await scenario.UnitOfWork.ChefRepository.SetUsuarioChefStatusAsync(usuario.Id, false);
+        await scenario.UnitOfWork.CommitAsync();
+
+        await using var finalVerification = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options);
+        Assert.False(await finalVerification.Set<Chef>().AnyAsync(chef => chef.Id == usuario.Id));
+    }
+
+    [Fact]
+    public async Task SetUsuarioChefStatusAsync_NoPermiteDejarDeSerChefConRecetasPublicadas()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefConRecetas");
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(new Receta { Nombre = "Receta propia", Chef = chef });
+
+        await scenario.UnitOfWork.BeginTransactionAsync();
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => scenario.UnitOfWork.ChefRepository.SetUsuarioChefStatusAsync(chef.Id, false));
+        await scenario.UnitOfWork.RollbackAsync();
+
+        Assert.Contains("recetas publicadas", error.Message);
+        await using var verification = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options);
+        Assert.True(await verification.Set<Chef>().AnyAsync(item => item.Id == chef.Id));
     }
 
     [Fact]

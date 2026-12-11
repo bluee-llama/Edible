@@ -13,6 +13,7 @@ public static class UsuarioAssembler
             Name = entity.Name,
             Email = entity.Email ?? string.Empty,
             Publico = entity.Publico,
+            EsChef = entity is Chef,
             Dieta = entity.Dieta,
             NeveraId = entity.Nevera?.Id,
             NeveraLabel = entity.Nevera is null ? null : Convert.ToString(entity.Nevera.Id, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,

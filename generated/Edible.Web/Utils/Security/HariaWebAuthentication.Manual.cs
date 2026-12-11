@@ -46,10 +46,23 @@ public static partial class HariaWebAuthentication
 /// <summary>Utilidades para consultar la identidad de la petición (la fuente de verdad es la cookie).</summary>
 public static class HariaWebUserExtensions
 {
-    /// <summary>Id del Usuario autenticado (ClaimTypes.Name = id), o null si no hay sesión.</summary>
-    public static int? GetUsuarioId(this ClaimsPrincipal user) =>
-        int.TryParse(user.Identity?.Name, System.Globalization.NumberStyles.Integer,
-            System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : null;
+    /// <summary>Id del Usuario autenticado, o null si no hay sesión.</summary>
+    public static int? GetUsuarioId(this ClaimsPrincipal user)
+    {
+        var idClaim = user.FindFirst("HariaUserId")?.Value;
+        if (int.TryParse(idClaim, System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out var id))
+            return id;
+
+        var identifier = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var separator = identifier?.LastIndexOf(':') ?? -1;
+        if (separator >= 0 && int.TryParse(identifier![(separator + 1)..], System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out id))
+            return id;
+
+        return int.TryParse(user.Identity?.Name, System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out id) ? id : null;
+    }
 
     public static bool IsAdministrador(this ClaimsPrincipal user) =>
         user.IsInRole(HariaWebAuthentication.RoleAdministrador);

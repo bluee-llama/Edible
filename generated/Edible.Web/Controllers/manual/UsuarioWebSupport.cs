@@ -38,7 +38,6 @@ public static class UsuarioWebSupport
     {
         var factory = services.GetRequiredService<IUnitOfWorkFactory>();
         var compartidas = services.GetRequiredService<IRecetasCompartidasQuery>();
-
         await using var unitOfWork = factory.Create();
         var usuario = await unitOfWork.UsuarioRepository.ReadAsync(usuarioId);
         if (usuario is null) return null;
@@ -139,13 +138,12 @@ public static class UsuarioWebSupport
     }
 
     /// <summary>
-    /// Datos de un perfil. Con <paramref name="incluirPrivado"/> se añaden las recetas sugeridas y los
+    /// Datos de un perfil. Con <paramref name="incluirPrivado"/> se añaden las recetas guardadas y los
     /// comentarios del usuario (solo para el propio usuario o un Administrador). Null si no existe.
     /// </summary>
     public static async Task<PerfilExtrasViewModel?> BuildPerfilAsync(IServiceProvider services, int usuarioId, bool incluirPrivado)
     {
         var factory = services.GetRequiredService<IUnitOfWorkFactory>();
-        var compartidas = services.GetRequiredService<IRecetasCompartidasQuery>();
 
         await using var unitOfWork = factory.Create();
         var usuario = await unitOfWork.UsuarioRepository.ReadAsync(usuarioId);
@@ -173,8 +171,7 @@ public static class UsuarioWebSupport
 
         if (incluirPrivado)
         {
-            model.Sugeridas = (await compartidas.ReadRecetasSugeridasAsync(usuarioId))
-                .OrderByDescending(receta => receta.Id)
+            model.Guardadas = (await unitOfWork.RecetaRepository.ReadGuardadasAsync(usuarioId))
                 .Select(ToResumen)
                 .ToList();
 

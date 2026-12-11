@@ -54,7 +54,7 @@ public partial class ListaCompraController : Controller
 
         var entity = await _listaCompraService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
-        var currentUserId = int.TryParse(User?.Identity?.Name, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var uid) ? uid : (int?)null;
+        var currentUserId = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
         if (User?.IsInRole("Administrador") != true && entity.Usuario?.Id != currentUserId) return Forbid();
         return View(ListaCompraAssembler.ToViewModel(entity));
     /*PROTECTED REGION END*/

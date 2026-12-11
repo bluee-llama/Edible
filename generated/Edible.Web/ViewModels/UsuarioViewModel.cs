@@ -25,6 +25,9 @@ public sealed class UsuarioViewModel : IValidatableObject
 
     public bool Publico { get; set; }
 
+    [Display(Name = "Quiero ser chef")]
+    public bool EsChef { get; set; }
+
     [EnumDataType(typeof(Edible.Domain.Enums.DietaEspecial), ErrorMessage = "El valor de {0} no es válido.")]
     public Edible.Domain.Enums.DietaEspecial Dieta { get; set; }
 

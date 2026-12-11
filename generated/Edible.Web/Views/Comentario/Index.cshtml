@@ -7,7 +7,7 @@
 
 @{
     var esAdmin = User.IsInRole("Administrador");
-    var usuarioActual = User.Identity?.Name;
+    var usuarioActual = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
 }
 @if (TempData["Success"] is string ok)
 {
@@ -67,7 +67,7 @@
                             <td>@Html.DisplayFor(modelItem => item.RecetaLabel)</td>
                             <td class="text-end text-nowrap">
                                 <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
-                                @if (esAdmin || item.ComentadorId?.ToString() == usuarioActual)
+                                @if (esAdmin || item.ComentadorId == usuarioActual)
                                 {
                                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
                                     <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>

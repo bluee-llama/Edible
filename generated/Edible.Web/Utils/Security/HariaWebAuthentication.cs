@@ -13,7 +13,8 @@ public static partial class HariaWebAuthentication
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, domainClass + ":" + id),
-            new(ClaimTypes.Name, id),
+            new(ClaimTypes.Name, serverEntity is Edible.Domain.Entities.Usuario usuario ? usuario.Name : id),
+            new("HariaUserId", id),
             new("HariaUserClass", domainClass)
         };
         // Politica explicita del servidor, aplicada despues de validar credenciales

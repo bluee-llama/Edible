@@ -295,7 +295,7 @@ public partial class IngredienteNeveraController : Controller
     /*PROTECTED REGION ID(IngredienteNeveraController_method_LoadFormOptionsAsync_EdibleWebViewModelsIngredienteNeveraViewModel_EdibleApplicationAbstractionsIUnitOfWork) ENABLED START*/
     private async Task LoadFormOptionsAsync(Edible.Web.ViewModels.IngredienteNeveraViewModel model, Edible.Application.Abstractions.IUnitOfWork unitOfWork)
     {
-        var currentUserId = int.TryParse(User?.Identity?.Name, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var uid) ? uid : (int?)null;
+        var currentUserId = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
         var neveras = await unitOfWork.NeveraRepository.ReadAllAsync();
         if (model.NeveraId is null && currentUserId is int currentId)
         {

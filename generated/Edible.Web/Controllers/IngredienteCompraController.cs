@@ -265,7 +265,7 @@ public partial class IngredienteCompraController : Controller
     /*PROTECTED REGION ID(IngredienteCompraController_method_LoadFormOptionsAsync_EdibleWebViewModelsIngredienteCompraViewModel_EdibleApplicationAbstractionsIUnitOfWork) ENABLED START*/
     private async Task LoadFormOptionsAsync(Edible.Web.ViewModels.IngredienteCompraViewModel model, Edible.Application.Abstractions.IUnitOfWork unitOfWork)
     {
-        var currentUserId = int.TryParse(User?.Identity?.Name, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var uid) ? uid : (int?)null;
+        var currentUserId = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
         var neveras = await unitOfWork.NeveraRepository.ReadAllAsync();
         var listas = await unitOfWork.ListaCompraRepository.ReadAllAsync();
         if (currentUserId is int currentId)

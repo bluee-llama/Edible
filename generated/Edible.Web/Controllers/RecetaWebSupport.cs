@@ -36,9 +36,9 @@ public static class RecetaWebSupport
 {
     public const string RolAdministrador = "Administrador";
 
-    /// <summary>Id del usuario autenticado (la cookie guarda el id en ClaimTypes.Name).</summary>
+    /// <summary>Id del usuario autenticado.</summary>
     public static int? CurrentUserId(ClaimsPrincipal user) =>
-        int.TryParse(user.Identity?.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : null;
+        Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(user);
 
     public static bool IsAdmin(ClaimsPrincipal user) => user.IsInRole(RolAdministrador);
 
