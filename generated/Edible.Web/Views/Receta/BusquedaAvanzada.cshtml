@@ -1,123 +1,564 @@
-@using System.Globalization
 @using Edible.Domain.Enums
+@using System.Globalization
 @model Edible.Web.ViewModels.BusquedaAvanzadaViewModel
 
 @{
-    ViewData["Title"] = "Búsqueda avanzada de recetas";
+    ViewData["Title"] = "Buscar recetas";
     var dietas = Html.GetEnumSelectList<DietaEspecial>();
-    var alergenos = Html.GetEnumSelectList<Alergenos>();
-    // type="number" siempre envía el decimal con punto, que es lo que espera el filtro GET.
-    var nota = Model.NotaMinima.ToString("0.##", CultureInfo.InvariantCulture);
+    var nombreIngredientes = Model.IngredienteOptions.ToDictionary(option => option.Value, option => option.Text);
+    var alergenosActivos = Enum.GetValues(typeof(Alergenos)).Cast<Alergenos>()
+        .Where(alergeno => alergeno != Alergenos.ninguno).ToList();
+    var tiempoSliderMax = Math.Max(1, Model.TiempoMaximoDisponible);
+    var tiempoMinSlider = Math.Clamp(Model.TiempoMin, 0, tiempoSliderMax);
+    var tiempoMaxSlider = Model.TiempoMax <= 0
+        ? tiempoSliderMax
+        : Math.Clamp(Model.TiempoMax, 1, tiempoSliderMax);
+    var tiempoMinPercent = (tiempoMinSlider / (double)tiempoSliderMax * 100).ToString("0.##", CultureInfo.InvariantCulture);
+    var tiempoMaxPercent = (tiempoMaxSlider / (double)tiempoSliderMax * 100).ToString("0.##", CultureInfo.InvariantCulture);
 }
 
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-body p-4">
-        <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Filtro</span>
-        <h1 class="h3 mb-1">Búsqueda avanzada de recetas</h1>
-        <p class="text-body-secondary mb-0">
-            Combina los criterios que quieras. Déjalos en "Cualquiera" o a 0 para no filtrar por ellos.
-        </p>
+<section class="edible-search-page" aria-labelledby="search-title">
+    <div class="edible-search-heading">
+        <div>
+            <p class="edible-search-eyebrow mb-1">Tu próxima comida empieza aquí</p>
+            <h1 id="search-title" class="h2 mb-0">Buscar recetas</h1>
+        </div>
     </div>
-    <form method="get" asp-action="BusquedaAvanzada">
-        <div class="card-body p-4">
-            <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
-            <div class="row g-3">
-                <div class="col-md-6 col-lg-4">
-                    <label for="p_dieta" class="form-label">Dieta especial</label>
-                    <select id="p_dieta" name="p_dieta" class="form-select">
-                        @foreach (var item in dietas)
+
+    <form method="get" asp-action="BusquedaAvanzada" id="recipe-search-form">
+        <input type="hidden" name="p_notaMinima" value="0" />
+        <input type="hidden" name="p_alergenoExcluido" value="0" />
+        <input type="hidden" name="p_ingrediente_oid" value="0" />
+        <input type="hidden" name="p_dificultad" id="difficulty-value" value="@Model.Dificultad.ToString(CultureInfo.InvariantCulture)" />
+        <div class="edible-search-toolbar">
+            <div class="edible-search-input-wrap">
+                <button type="submit" class="edible-search-trigger" aria-label="Buscar recetas">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </button>
+                <input type="search" id="recipe-query" name="p_nombre" value="@Model.Nombre"
+                       placeholder="Buscar receta..." autocomplete="off" aria-label="Buscar receta..." />
+                <div id="recent-searches" class="edible-recent-searches" hidden></div>
+            </div>
+            <button type="button" class="btn edible-filter-button" id="filter-toggle"
+                    aria-controls="recipe-filters" aria-expanded="false">
+                <i class="bi bi-sliders2" aria-hidden="true"></i><span>Filtros</span>
+            </button>
+        </div>
+
+        <button type="button" class="edible-filter-backdrop" id="filter-backdrop"
+                aria-label="Cerrar filtros"></button>
+        <div class="edible-filter-panel" id="recipe-filters" role="dialog" aria-modal="false" aria-hidden="true"
+             aria-labelledby="recipe-filters-title">
+            <button type="button" class="edible-filter-handle" aria-label="Desliza hacia abajo para cerrar los filtros">
+                <span aria-hidden="true"></span>
+            </button>
+            <div class="edible-filter-header">
+                <div>
+                    <p class="edible-search-eyebrow mb-1">Afina tu búsqueda</p>
+                    <h2 class="h4 mb-0" id="recipe-filters-title">Filtros</h2>
+                </div>
+                <button type="button" class="edible-filter-close" data-filter-close aria-label="Cerrar filtros">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="edible-filter-body">
+                <div class="edible-filter-section">
+                    <h3 class="edible-filter-label"><span aria-hidden="true">🥕</span> Ingrediente</h3>
+                    <div class="edible-filter-entry-row">
+                        <div class="edible-filter-autocomplete" id="ingredient-autocomplete">
+                            <input type="text" id="ingredient-entry" class="form-control"
+                                   placeholder="Buscar ingrediente..." autocomplete="off"
+                                   aria-label="Buscar ingrediente" aria-autocomplete="list"
+                                   aria-expanded="false" aria-controls="ingredient-suggestions" />
+                            <div id="ingredient-suggestions" class="edible-filter-suggestions" role="listbox" hidden></div>
+                        </div>
+                        <div id="ingredient-options" hidden>
+                            @foreach (var option in Model.IngredienteOptions)
+                            {
+                                <span data-autocomplete-option data-id="@option.Value" data-label="@option.Text"></span>
+                            }
+                        </div>
+                        <label class="edible-fridge-filter" for="only-my-fridge">
+                            <input class="form-check-input" type="checkbox" id="only-my-fridge"
+                                   name="p_soloNevera" value="true" checked="@Model.SoloNevera" />
+                            <svg class="edible-fridge-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"></rect><path d="M5 11h14M8 6.5v2M8 14v3"></path></svg>
+                            <span class="visually-hidden">Buscar recetas con ingredientes disponibles en mi nevera</span>
+                        </label>
+                    </div>
+                    <div class="edible-filter-chips" id="ingredient-chips" aria-live="polite">
+                        @foreach (var id in Model.IngredientesSeleccionados)
                         {
-                            <option value="@item.Value" selected="@(item.Value == ((int)Model.Dieta).ToString())">@(item.Text == "ninguna" ? "Cualquiera" : item.Text)</option>
+                            if (nombreIngredientes.TryGetValue(id.ToString(), out var ingredientName))
+                            {
+                                <span class="edible-filter-chip" data-chip-value="@id">
+                                    @ingredientName
+                                    <button type="button" aria-label="Quitar @ingredientName">×</button>
+                                    <input type="hidden" name="p_ingredientes" value="@id" />
+                                </span>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="edible-filter-section">
+                    <h3 class="edible-filter-label"><span aria-hidden="true">🦐</span> Alérgenos</h3>
+                    <div class="edible-filter-autocomplete" id="allergen-autocomplete">
+                        <input type="text" id="allergen-entry" class="form-control"
+                               placeholder="Buscar alérgeno..." autocomplete="off"
+                               aria-label="Buscar alérgeno" aria-autocomplete="list"
+                               aria-expanded="false" aria-controls="allergen-suggestions" />
+                        <div id="allergen-suggestions" class="edible-filter-suggestions" role="listbox" hidden></div>
+                    </div>
+                    <div id="allergen-options" hidden>
+                            @foreach (var alergeno in alergenosActivos)
+                            {
+                                <span data-autocomplete-option data-id="@((int)alergeno)"
+                                      data-label="@alergeno.ToString().Replace('_', ' ')"></span>
+                            }
+                    </div>
+                    <div class="edible-filter-chips" id="allergen-chips" aria-live="polite">
+                        @foreach (var alergeno in Model.AlergenosSeleccionados)
+                        {
+                            <span class="edible-filter-chip" data-chip-value="@((int)alergeno)">
+                                @alergeno.ToString().Replace('_', ' ')
+                                <button type="button" aria-label="Quitar @alergeno">×</button>
+                                <input type="hidden" name="p_alergenos" value="@((int)alergeno)" />
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="edible-filter-section">
+                    <label class="edible-filter-label" for="diet-filter"><span aria-hidden="true">⭐</span> Dieta especial</label>
+                    <select id="diet-filter" name="p_dieta" class="form-select">
+                        @foreach (var option in dietas)
+                        {
+                            <option value="@option.Value" selected="@(option.Value == ((int)Model.Dieta).ToString())">@(option.Text switch { "ninguna" => "Cualquiera", "sinGluten" => "Sin gluten", "sinLactosa" => "Sin lactosa", "vegetariana" => "Vegetariana", "vegana" => "Vegana", _ => option.Text })</option>
                         }
                     </select>
                 </div>
-                <div class="col-md-6 col-lg-4">
-                    <label for="p_alergenoExcluido" class="form-label">Excluir alérgeno</label>
-                    <select id="p_alergenoExcluido" name="p_alergenoExcluido" class="form-select">
-                        @foreach (var item in alergenos)
+
+                <div class="edible-filter-section">
+                    <h3 class="edible-filter-label"><span aria-hidden="true">🌶️</span> Dificultad</h3>
+                    <div class="edible-chili-rating" role="group" aria-label="Dificultad máxima">
+                        @for (var level = 1; level <= 3; level++)
                         {
-                            <option value="@item.Value" selected="@(item.Value == ((int)Model.AlergenoExcluido).ToString())">@(item.Text == "ninguno" ? "Ninguno" : item.Text)</option>
+                            <button type="button" class="edible-chili-option" data-difficulty="@level"
+                                    aria-label="@level de 3 guindillas" aria-pressed="@(Model.Dificultad == level)">
+                                <span class="edible-chili-icon @(Model.Dificultad >= level ? "is-lit" : "")" aria-hidden="true">🌶️</span>
+                            </button>
                         }
-                    </select>
+                        <button type="button" class="edible-any-difficulty" data-difficulty="0"
+                                aria-pressed="@(Model.Dificultad == 0)">Cualquiera</button>
+                    </div>
+                    <div class="edible-difficulty-caption">
+                        <span>Fácil</span><span>Difícil</span>
+                    </div>
                 </div>
-                <div class="col-md-6 col-lg-4">
-                    <label for="p_ingrediente_oid" class="form-label">Ingrediente que debe contener</label>
-                    <select id="p_ingrediente_oid" name="p_ingrediente_oid" class="form-select">
-                        <option value="0">Cualquiera</option>
-                        @foreach (var item in Model.IngredienteOptions)
-                        {
-                            <option value="@item.Value" selected="@(item.Value == Model.IngredienteId.ToString(CultureInfo.InvariantCulture))">@item.Text</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <label for="p_notaMinima" class="form-label">Nota mínima (0 a 5)</label>
-                    <input id="p_notaMinima" name="p_notaMinima" type="number" step="0.1" min="0" max="5" value="@nota" class="form-control" required />
-                </div>
-                <div class="col-6 col-lg-3">
-                    <label for="p_dificultad" class="form-label">Dificultad (0 = cualquiera)</label>
-                    <input id="p_dificultad" name="p_dificultad" type="number" step="1" min="0" value="@Model.Dificultad" class="form-control" required />
-                </div>
-                <div class="col-6 col-lg-3">
-                    <label for="p_tiempoMin" class="form-label">Tiempo mínimo (min)</label>
-                    <input id="p_tiempoMin" name="p_tiempoMin" type="number" step="1" min="0" value="@Model.TiempoMin" class="form-control" required />
-                </div>
-                <div class="col-6 col-lg-3">
-                    <label for="p_tiempoMax" class="form-label">Tiempo máximo (0 = sin límite)</label>
-                    <input id="p_tiempoMax" name="p_tiempoMax" type="number" step="1" min="0" value="@Model.TiempoMax" class="form-control" required />
+
+                <div class="edible-filter-section">
+                    <h3 class="edible-filter-label"><i class="bi bi-clock" aria-hidden="true"></i> Tiempo</h3>
+                    <div class="edible-time-filter">
+                        <div class="edible-time-slider" id="time-range-slider"
+                             style="--range-start:@(tiempoMinPercent)%; --range-end:@(tiempoMaxPercent)%;">
+                            <span class="edible-time-track" aria-hidden="true"></span>
+                            <span class="edible-time-selection" aria-hidden="true"></span>
+                            <input type="range" id="time-min-range" min="0" max="@tiempoSliderMax" step="1"
+                                   value="@tiempoMinSlider" aria-label="Tiempo mínimo en minutos" />
+                            <input type="range" id="time-max-range" min="1" max="@tiempoSliderMax" step="1"
+                                   value="@tiempoMaxSlider" aria-label="Tiempo máximo en minutos" />
+                        </div>
+                        <div class="edible-time-range">
+                            <label>
+                                <span class="visually-hidden">Tiempo mínimo en minutos</span>
+                                <input type="number" min="0" step="1" id="time-min-number"
+                                       name="p_tiempoMin" value="@Model.TiempoMin"
+                                       class="form-control" placeholder="Mín." />
+                            </label>
+                            <span class="edible-time-divider" aria-hidden="true"></span>
+                            <label>
+                                <span class="visually-hidden">Tiempo máximo en minutos; cero significa sin límite</span>
+                                <input type="number" min="0" step="1" id="time-max-number"
+                                       name="p_tiempoMax" value="@Model.TiempoMax"
+                                       class="form-control" placeholder="Máx." />
+                            </label>
+                            <span class="edible-time-unit">min</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-            <button type="submit" class="btn btn-primary">Buscar</button>
-            <a asp-action="BusquedaAvanzada" class="btn btn-outline-secondary">Limpiar filtros</a>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+            <div class="edible-filter-footer">
+                <a asp-action="BusquedaAvanzada" class="btn btn-outline-secondary">Limpiar</a>
+                <button type="submit" class="btn edible-search-submit">Ver recetas</button>
+            </div>
         </div>
     </form>
-</div>
 
-@if (Model.Buscado)
-{
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-body p-4">
-            <h2 class="h5 mb-0">Resultados (@Model.Resultados.Count)</h2>
-        </div>
-        <div class="card-body p-0">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger mt-3" role="alert"></div>
+    }
+
+    @if (Model.Buscado)
+    {
+        <section class="edible-search-results" aria-live="polite">
+            <div class="edible-results-heading">
+                <h2 class="h5 mb-0">Recetas para ti</h2>
+                <span>@Model.Resultados.Count resultado@(Model.Resultados.Count == 1 ? "" : "s")</span>
+            </div>
             @if (Model.Resultados.Count > 0)
             {
-                <div class="row g-3 p-4">
+                <div class="edible-results-list">
                     @foreach (var item in Model.Resultados)
                     {
-                        <div class="col-md-6 col-xl-4">
-                            <article class="card h-100 border-0 shadow-sm">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between gap-2 mb-2">
-                                        <h3 class="h5 mb-0">@item.Nombre</h3>
-                                        <span class="badge text-bg-warning">@item.ValoracionMedia.ToString("0.0#") ★</span>
-                                    </div>
-                                    <p class="text-body-secondary mb-3">@item.DietaEspecial</p>
-                                    <dl class="row mb-3 small">
-                                        <dt class="col-7">Tiempo</dt>
-                                        <dd class="col-5 text-end">@item.TiempoRealizacion min</dd>
-                                        <dt class="col-7">Dificultad</dt>
-                                        <dd class="col-5 text-end">@item.Dificultad / 5</dd>
-                                        <dt class="col-7">Chef</dt>
-                                        <dd class="col-5 text-end">@(item.ChefLabel ?? "Sin asignar")</dd>
-                                    </dl>
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Ver receta</a>
+                        var lineas = item.Lineas.Where(linea => linea.IngredienteCatalogoId.HasValue).ToList();
+                        var ingredientesEnNevera = lineas.Count(linea =>
+                            Model.ExistenciasNevera.ContainsKey(linea.IngredienteCatalogoId!.Value));
+                        var alergenoReceta = lineas.SelectMany(linea => linea.Alergenos)
+                            .Where(alergeno => alergeno != Alergenos.ninguno).Distinct().ToList();
+                        var dieta = item.DietaEspecial switch
+                        {
+                            DietaEspecial.ninguna => "Receta",
+                            DietaEspecial.sinGluten => "Sin gluten",
+                            DietaEspecial.sinLactosa => "Sin lactosa",
+                            DietaEspecial.vegetariana => "Vegetariana",
+                            DietaEspecial.vegana => "Vegana",
+                            _ => item.DietaEspecial.ToString()
+                        };
+                        var imagen = item.Foto1;
+                        var imagenUrl = string.IsNullOrWhiteSpace(imagen)
+                            ? null
+                            : Url.Content(imagen.StartsWith("~/", StringComparison.Ordinal)
+                                ? imagen
+                                : "~/" + imagen.TrimStart('/', '\\'));
+                        <article class="edible-result-card">
+                            <a class="edible-result-image" asp-action="Details" asp-route-id="@item.Id" aria-label="Ver receta @item.Nombre">
+                                @if (imagenUrl is not null)
+                                {
+                                    <img src="@imagenUrl" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span aria-hidden="true">🍽️</span>
+                                }
+                            </a>
+                            <div class="edible-result-copy">
+                                <div class="edible-result-title-row">
+                                    <span class="edible-diet-badge">@dieta</span>
+                                    <h3><a asp-action="Details" asp-route-id="@item.Id">@item.Nombre</a></h3>
                                 </div>
-                            </article>
-                        </div>
+                                <div class="edible-fridge-status @(lineas.Count == 0 || ingredientesEnNevera == 0 ? "none" : ingredientesEnNevera == lineas.Count ? "all" : "some")">
+                                    <span class="edible-status-symbol" aria-hidden="true">@(lineas.Count == 0 || ingredientesEnNevera == 0 ? "×" : ingredientesEnNevera == lineas.Count ? "✓" : "━")</span>
+                                    <svg class="edible-fridge-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"></rect><path d="M5 11h14M8 6.5v2M8 14v3"></path></svg>
+                                    <span>@(lineas.Count == 0 ? "Sin ingredientes" : ingredientesEnNevera == lineas.Count ? "Tienes todo" : ingredientesEnNevera == 0 ? "No tienes ingredientes" : $"Tienes {ingredientesEnNevera} de {lineas.Count} ingredientes")</span>
+                                </div>
+                                <p class="edible-result-description">@item.Descripcion</p>
+                                <div class="edible-result-facts">
+                                    <span><i class="bi bi-clock" aria-hidden="true"></i> @item.TiempoRealizacion min</span>
+                                    <span><span aria-hidden="true">🍓</span> @(item.ValoracionMedia > 0 ? item.ValoracionMedia.ToString("0.0") : "Sin valoraciones")</span>
+                                </div>
+                            </div>
+                            <div class="edible-result-allergens">
+                                <span class="edible-allergens-title">Alérgenos</span>
+                                @if (alergenoReceta.Count > 0)
+                                {
+                                    @foreach (var alergeno in alergenoReceta)
+                                    {
+                                        <span class="edible-allergen-tag">@alergeno.ToString().Replace('_', ' ')</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="edible-no-allergens">Ninguno</span>
+                                }
+                            </div>
+                        </article>
                     }
                 </div>
             }
             else
             {
-                <div class="text-center p-5">
-                    <h2 class="h5">Sin coincidencias</h2>
-                    <p class="text-body-secondary mb-0">Ninguna receta cumple todos los criterios. Prueba a relajar alguno.</p>
+                <div class="edible-search-empty">
+                    <span aria-hidden="true">🍲</span>
+                    <h3 class="h5">No encontramos recetas</h3>
+                    <p>Prueba a cambiar los filtros o buscar otro plato.</p>
                 </div>
             }
-        </div>
-    </div>
+        </section>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/recipe-search.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById("recipe-search-form");
+            const query = document.getElementById("recipe-query");
+            const recent = document.getElementById("recent-searches");
+            const filterToggle = document.getElementById("filter-toggle");
+            const filterPanel = document.getElementById("recipe-filters");
+            const filterBackdrop = document.getElementById("filter-backdrop");
+            const historyKey = "edible-recent-recipe-searches";
+            const mobileFilters = window.matchMedia("(max-width: 767.98px)");
+            const setFiltersOpen = open => {
+                if (open) filterPanel.style.removeProperty("--filter-drag-y");
+                filterPanel.classList.toggle("is-open", open);
+                filterBackdrop.classList.toggle("is-open", open && mobileFilters.matches);
+                filterPanel.setAttribute("aria-hidden", String(!open));
+                filterPanel.setAttribute("aria-modal", String(open && mobileFilters.matches));
+                filterToggle.setAttribute("aria-expanded", String(open));
+                document.body.classList.toggle("edible-filter-open", open && mobileFilters.matches);
+            };
+            const closeFilters = () => {
+                filterPanel.style.removeProperty("--filter-drag-y");
+                setFiltersOpen(false);
+            };
+
+            filterToggle.addEventListener("click", () => setFiltersOpen(!filterPanel.classList.contains("is-open")));
+            filterBackdrop.addEventListener("click", closeFilters);
+            document.querySelectorAll("[data-filter-close]").forEach(button => button.addEventListener("click", closeFilters));
+            const filterHandle = document.querySelector(".edible-filter-handle");
+            let handleDrag = null;
+            let suppressHandleClick = false;
+            filterHandle.addEventListener("pointerdown", event => {
+                if (!mobileFilters.matches || !event.isPrimary || (event.button !== undefined && event.button !== 0)) return;
+                handleDrag = { startY: event.clientY, moved: false };
+                filterHandle.setPointerCapture(event.pointerId);
+            });
+            filterHandle.addEventListener("pointermove", event => {
+                if (!handleDrag) return;
+                const delta = event.clientY - handleDrag.startY;
+                if (Math.abs(delta) > 8) handleDrag.moved = true;
+                filterPanel.style.setProperty("--filter-drag-y", `${Math.max(0, delta)}px`);
+            });
+            const finishHandleDrag = event => {
+                if (!handleDrag) return;
+                const delta = event.clientY - handleDrag.startY;
+                if (handleDrag.moved) {
+                    suppressHandleClick = true;
+                    if (delta > 70) closeFilters();
+                    else filterPanel.style.removeProperty("--filter-drag-y");
+                    window.setTimeout(() => { suppressHandleClick = false; }, 0);
+                }
+                handleDrag = null;
+            };
+            filterHandle.addEventListener("pointerup", finishHandleDrag);
+            filterHandle.addEventListener("pointercancel", () => {
+                handleDrag = null;
+                filterPanel.style.removeProperty("--filter-drag-y");
+            });
+            filterHandle.addEventListener("click", event => {
+                if (suppressHandleClick) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    suppressHandleClick = false;
+                    return;
+                }
+                closeFilters();
+            });
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape" && filterPanel.classList.contains("is-open")) closeFilters();
+            });
+            window.addEventListener("resize", () => {
+                if (!filterPanel.classList.contains("is-open")) return;
+                filterBackdrop.classList.toggle("is-open", mobileFilters.matches);
+                filterPanel.setAttribute("aria-modal", String(mobileFilters.matches));
+                document.body.classList.toggle("edible-filter-open", mobileFilters.matches);
+            });
+
+            const readHistory = () => {
+                try {
+                    const value = JSON.parse(localStorage.getItem(historyKey) || "[]");
+                    return Array.isArray(value) ? value.filter(item => typeof item === "string") : [];
+                } catch {
+                    return [];
+                }
+            };
+            const hideHistory = () => { recent.hidden = true; };
+            const showHistory = () => {
+                const searches = readHistory();
+                recent.replaceChildren();
+                const searchText = query.value.trim().toLocaleLowerCase();
+                const matches = searches.filter(value => !searchText || value.toLocaleLowerCase().includes(searchText));
+                if (!matches.length) { hideHistory(); return; }
+                matches.forEach((value) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "edible-recent-search";
+                    button.innerHTML = '<i class="bi bi-clock-history" aria-hidden="true"></i>';
+                    const label = document.createElement("span");
+                    label.textContent = value;
+                    button.append(label);
+                    button.addEventListener("click", () => {
+                        query.value = value;
+                        hideHistory();
+                        form.requestSubmit();
+                    });
+                    recent.append(button);
+                });
+                recent.hidden = false;
+            };
+            query.addEventListener("focus", showHistory);
+            query.addEventListener("input", () => query.value.trim() ? hideHistory() : showHistory());
+            document.addEventListener("click", event => {
+                if (!event.target.closest(".edible-search-input-wrap")) hideHistory();
+            });
+            form.addEventListener("submit", () => {
+                const value = query.value.trim();
+                if (!value) return;
+                const next = [value, ...readHistory().filter(item => item.toLocaleLowerCase() !== value.toLocaleLowerCase())].slice(0, 6);
+                localStorage.setItem(historyKey, JSON.stringify(next));
+            });
+
+            const addChip = (containerId, inputId, name, value, label) => {
+                const container = document.getElementById(containerId);
+                if ([...container.querySelectorAll("[data-chip-value]")].some(chip => chip.dataset.chipValue === String(value))) return;
+                const chip = document.createElement("span");
+                chip.className = "edible-filter-chip";
+                chip.dataset.chipValue = value;
+                chip.append(document.createTextNode(label));
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.setAttribute("aria-label", `Quitar ${label}`);
+                remove.textContent = "×";
+                chip.append(remove);
+                const hidden = document.createElement("input");
+                hidden.type = "hidden";
+                hidden.name = name;
+                hidden.value = value;
+                chip.append(hidden);
+                container.append(chip);
+                document.getElementById(inputId).value = "";
+            };
+            const configureAutocomplete = (inputId, suggestionId, optionId, chipId, parameterName) => {
+                const input = document.getElementById(inputId);
+                const suggestions = document.getElementById(suggestionId);
+                const wrapper = input.closest(".edible-filter-autocomplete");
+                const options = [...document.querySelectorAll(`#${optionId} [data-autocomplete-option]`)]
+                    .map(option => ({ id: option.dataset.id, label: option.dataset.label }));
+                const normalize = value => value.trim().toLocaleLowerCase("es");
+                const hideSuggestions = () => {
+                    suggestions.hidden = true;
+                    suggestions.replaceChildren();
+                    input.setAttribute("aria-expanded", "false");
+                };
+                const showSuggestions = () => {
+                    const search = normalize(input.value);
+                    if (!search) {
+                        hideSuggestions();
+                        return;
+                    }
+
+                    const selectedIds = new Set(
+                        [...document.getElementById(chipId).querySelectorAll("[data-chip-value]")]
+                            .map(chip => chip.dataset.chipValue)
+                    );
+                    const matches = options
+                        .filter(option => normalize(option.label).includes(search) && !selectedIds.has(option.id))
+                        .slice(0, 8);
+                    suggestions.replaceChildren();
+                    suggestions.hidden = matches.length === 0;
+                    input.setAttribute("aria-expanded", String(matches.length > 0));
+
+                    matches.forEach(option => {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "edible-filter-suggestion";
+                        button.setAttribute("role", "option");
+                        button.textContent = option.label;
+                        button.addEventListener("click", () => {
+                            addChip(chipId, inputId, parameterName, option.id, option.label);
+                            hideSuggestions();
+                            input.focus();
+                        });
+                        suggestions.append(button);
+                    });
+                };
+
+                input.addEventListener("input", showSuggestions);
+                input.addEventListener("focus", showSuggestions);
+                input.addEventListener("keydown", event => {
+                    if (event.key === "Escape") hideSuggestions();
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        const first = suggestions.querySelector("button");
+                        if (first) first.click();
+                    }
+                });
+                document.addEventListener("click", event => {
+                    if (!wrapper.contains(event.target)) hideSuggestions();
+                });
+            };
+            configureAutocomplete("ingredient-entry", "ingredient-suggestions", "ingredient-options", "ingredient-chips", "p_ingredientes");
+            configureAutocomplete("allergen-entry", "allergen-suggestions", "allergen-options", "allergen-chips", "p_alergenos");
+            document.querySelectorAll(".edible-filter-chips").forEach(container => {
+                container.addEventListener("click", event => {
+                    const button = event.target.closest("button");
+                    if (button) button.closest("[data-chip-value]").remove();
+                });
+            });
+            const difficultyInput = document.getElementById("difficulty-value");
+            const updateDifficulty = value => {
+                difficultyInput.value = String(value);
+                document.querySelectorAll(".edible-chili-option").forEach(button => {
+                    const level = Number(button.dataset.difficulty);
+                    button.querySelector(".edible-chili-icon").classList.toggle("is-lit", value >= level);
+                    button.setAttribute("aria-pressed", String(value === level));
+                });
+                const anyDifficulty = document.querySelector(".edible-any-difficulty");
+                anyDifficulty.setAttribute("aria-pressed", String(value === 0));
+            };
+            document.querySelectorAll("[data-difficulty]").forEach(button => {
+                button.addEventListener("click", () => updateDifficulty(Number(button.dataset.difficulty)));
+            });
+
+            const timeSlider = document.getElementById("time-range-slider");
+            const minRange = document.getElementById("time-min-range");
+            const maxRange = document.getElementById("time-max-range");
+            const minNumber = document.getElementById("time-min-number");
+            const maxNumber = document.getElementById("time-max-number");
+            const baseTimeMax = Math.max(1, Number(maxRange.max));
+            const syncTimeRange = changed => {
+                let min = Math.max(0, Number(minNumber.value) || 0);
+                let typedMax = Math.max(0, Number(maxNumber.value) || 0);
+                let max = typedMax > 0 ? typedMax : baseTimeMax;
+
+                if (min > max) {
+                    if (changed === "minimum") {
+                        max = min;
+                        if (typedMax > 0) {
+                            maxNumber.value = String(max);
+                            typedMax = max;
+                        }
+                    } else {
+                        min = max;
+                        minNumber.value = String(min);
+                    }
+                }
+
+                const sliderMin = Math.min(min, baseTimeMax);
+                const sliderMax = typedMax > 0 ? Math.min(typedMax, baseTimeMax) : baseTimeMax;
+                minNumber.value = String(min);
+                minRange.value = String(sliderMin);
+                maxRange.value = String(Math.max(1, sliderMax));
+                timeSlider.style.setProperty("--range-start", `${sliderMin / baseTimeMax * 100}%`);
+                timeSlider.style.setProperty("--range-end", `${sliderMax / baseTimeMax * 100}%`);
+            };
+
+            minRange.addEventListener("input", () => {
+                minNumber.value = minRange.value;
+                syncTimeRange("minimum");
+            });
+            maxRange.addEventListener("input", () => {
+                maxNumber.value = maxRange.value;
+                syncTimeRange("maximum");
+            });
+            minNumber.addEventListener("input", () => syncTimeRange("minimum"));
+            maxNumber.addEventListener("input", () => syncTimeRange("maximum"));
+            syncTimeRange();
+        })();
+    </script>
 }

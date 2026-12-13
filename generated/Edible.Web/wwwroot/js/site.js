@@ -24,4 +24,13 @@
     document.querySelectorAll(".dropdown-menu .form-check").forEach((themeControl) => {
         themeControl.addEventListener("click", (event) => event.stopPropagation());
     });
+
+    document.querySelectorAll("[data-chef-required]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const toastElement = document.getElementById("chef-required-toast");
+            if (toastElement) {
+                bootstrap.Toast.getOrCreateInstance(toastElement).show();
+            }
+        });
+    });
 })();

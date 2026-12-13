@@ -1754,10 +1754,6 @@ code { color: var(--bs-code-color); }
   height: 64px;
 }
 
-.edible-bottom-grid.without-create {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 .edible-bottom-item {
   display: flex;
   min-width: 0;
@@ -1790,6 +1786,16 @@ code { color: var(--bs-code-color); }
   width: 48px;
   height: 48px;
   font-size: 1.4rem;
+}
+
+.edible-nav-create-restricted {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.edible-toast-container {
+  z-index: 1090;
+  bottom: 64px !important;
 }
 
 a:focus-visible,

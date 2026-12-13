@@ -13,8 +13,19 @@ public partial class RecetaController
 {
     private async Task<BusquedaAvanzadaViewModel> BuildBusquedaAvanzadaAsync(
         DietaEspecial p_dieta, float p_notaMinima, int p_tiempoMin, int p_tiempoMax,
-        int p_dificultad, Alergenos p_alergenoExcluido, int p_ingrediente_oid)
+        int p_dificultad, Alergenos p_alergenoExcluido, int p_ingrediente_oid,
+        string? p_nombre, int[]? p_ingredientes, Alergenos[]? p_alergenos, bool p_soloNevera)
     {
+        var ingredientesSeleccionados = (p_ingredientes ?? Array.Empty<int>())
+            .Concat(p_ingrediente_oid > 0 ? new[] { p_ingrediente_oid } : Array.Empty<int>())
+            .Where(id => id > 0)
+            .Distinct()
+            .ToList();
+        var alergenosSeleccionados = (p_alergenos ?? Array.Empty<Alergenos>())
+            .Where(alergeno => Enum.IsDefined(typeof(Alergenos), alergeno) && alergeno != Alergenos.ninguno)
+            .Distinct()
+            .ToList();
+
         var model = new BusquedaAvanzadaViewModel
         {
             Dieta = p_dieta,
@@ -24,6 +35,10 @@ public partial class RecetaController
             Dificultad = p_dificultad,
             AlergenoExcluido = p_alergenoExcluido,
             IngredienteId = p_ingrediente_oid,
+            Nombre = p_nombre?.Trim() ?? string.Empty,
+            IngredientesSeleccionados = ingredientesSeleccionados,
+            AlergenosSeleccionados = alergenosSeleccionados,
+            SoloNevera = p_soloNevera,
             // Solo se ejecuta la búsqueda cuando llegan parámetros en la URL (formulario enviado).
             Buscado = Request.Query.Count > 0
         };
@@ -39,15 +54,56 @@ public partial class RecetaController
                 }).ToList();
         }
 
+        if (ingredientesSeleccionados.Any(id => !model.IngredienteOptions.Any(option => option.Value == id.ToString(System.Globalization.CultureInfo.InvariantCulture))))
+            ModelState.AddModelError(nameof(model.IngredientesSeleccionados), "Selecciona ingredientes válidos.");
+
+        var neveraId = await RecetaWebSupport.FindMiNeveraIdAsync(_formUnitOfWorkFactory, User);
+        if (neveraId is int idNevera)
+        {
+            await using var unitOfWork = _formUnitOfWorkFactory.Create();
+            model.ExistenciasNevera = (await unitOfWork.IngredienteNeveraRepository.ReadAllAsync())
+                .Where(item => item.Nevera.Id == idNevera && item.Cantidad > 0)
+                .GroupBy(item => item.IngredienteCatalogo.Id)
+                .ToDictionary(group => group.Key, group => group.Sum(item => item.Cantidad));
+        }
+
+        var recetas = await _recetaService.ReadAllAsync();
+        model.TiempoMaximoDisponible = recetas.Count == 0 ? 0 : recetas.Max(receta => receta.TiempoRealizacion);
+
         if (model.Buscado)
         {
             if (p_tiempoMax > 0 && p_tiempoMin > p_tiempoMax)
                 ModelState.AddModelError(nameof(model.TiempoMin), "El tiempo mínimo no puede ser mayor que el máximo.");
-            else
+            else if (ModelState.IsValid)
             {
-                var result = await _recetaService.BusquedaAvanzadaAsync(
-                    p_dieta, p_notaMinima, p_tiempoMin, p_tiempoMax, p_dificultad, p_alergenoExcluido, p_ingrediente_oid);
-                model.Resultados = result.Select(RecetaAssembler.ToViewModel).ToList();
+                model.Resultados = recetas
+                    .Where(receta => string.IsNullOrWhiteSpace(model.Nombre) ||
+                        receta.Nombre.Contains(model.Nombre, StringComparison.OrdinalIgnoreCase))
+                    .Where(receta => p_dieta == DietaEspecial.ninguna || receta.DietaEspecial == p_dieta)
+                    .Where(receta => receta.ValoracionMedia >= p_notaMinima)
+                    .Where(receta => receta.TiempoRealizacion >= p_tiempoMin &&
+                        (p_tiempoMax <= 0 || receta.TiempoRealizacion <= p_tiempoMax))
+                    .Where(receta => p_dificultad <= 0 || receta.Dificultad <= p_dificultad)
+                    .Where(receta => ingredientesSeleccionados.All(id =>
+                        receta.Lineas.Any(linea => linea.IngredienteCatalogo?.Id == id)))
+                    .Where(receta => (p_alergenoExcluido == Alergenos.ninguno ||
+                        !receta.Lineas.Any(linea => linea.IngredienteCatalogo?.Alergenos.Contains(p_alergenoExcluido) == true)) &&
+                        !receta.Lineas.Any(linea => linea.IngredienteCatalogo is not null &&
+                            linea.IngredienteCatalogo.Alergenos.Any(alergeno => alergenosSeleccionados.Contains(alergeno))))
+                    .Where(receta => !p_soloNevera || (receta.Lineas.Count > 0 &&
+                        receta.Lineas.Any(linea => linea.IngredienteCatalogo is not null &&
+                            model.ExistenciasNevera.ContainsKey(linea.IngredienteCatalogo.Id))))
+                    .OrderByDescending(receta => p_soloNevera &&
+                        receta.Lineas.Any(linea => linea.IngredienteCatalogo is not null) &&
+                        receta.Lineas.Where(linea => linea.IngredienteCatalogo is not null)
+                            .All(linea => model.ExistenciasNevera.ContainsKey(linea.IngredienteCatalogo!.Id)))
+                    .ThenByDescending(receta => p_soloNevera
+                        ? receta.Lineas.Count(linea => linea.IngredienteCatalogo is not null &&
+                            model.ExistenciasNevera.ContainsKey(linea.IngredienteCatalogo.Id))
+                        : 0)
+                    .ThenBy(receta => receta.Nombre)
+                    .Select(RecetaAssembler.ToViewModel)
+                    .ToList();
             }
         }
         return model;
