@@ -1,49 +1,105 @@
 @* HARIA-WEB GENERATED sha256:20467a7eea9412e6d0376b87215d1b6ea675387bb8f98cff84f3c5e11f05e557 *@
+@using System.Globalization
 @model Edible.Web.ViewModels.IngredienteNeveraViewModel
 
 @{
     var esAdmin = User.IsInRole("Administrador");
-    ViewData["Title"] = esAdmin ? "Crear IngredienteNevera" : "Añadir producto a mi nevera";
+    ViewData["Title"] = esAdmin ? "Añadir alimento (Administración)" : "Añadir alimento";
+    var selectedText = Model.IngredienteCatalogoOptions
+        .FirstOrDefault(o => o.Value == Model.IngredienteCatalogoId?.ToString(CultureInfo.InvariantCulture))?.Text ?? string.Empty;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">@(esAdmin ? "Crear" : "Mi Nevera")</span>
-                <h1 class="h3 mb-1">@(esAdmin ? "Ingrediente en Nevera" : "Añadir producto a mi nevera")</h1>
-                <p class="text-body-secondary mb-0">Selecciona el alimento, indica la cantidad disponible y su fecha de caducidad.</p>
+<section class="edible-pantry-page" aria-labelledby="create-nevera-title">
+    <div class="pantry-form-shell">
+        <div class="pantry-form-card">
+            <div class="pantry-form-header">
+                <div>
+                    <h1 id="create-nevera-title">@(esAdmin ? "Añadir alimento a nevera" : "Añadir alimento")</h1>
+                    <p>Busca un alimento del catálogo, indica la cantidad y su fecha de caducidad.</p>
+                </div>
+                <a asp-action="Index" class="pantry-icon-btn" title="Cerrar" aria-label="Volver a la nevera">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
             </div>
-            <form asp-action="Create" method="post">
+
+            <form asp-action="Create" method="post" novalidate>
                 @Html.AntiForgeryToken()
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
-                    <div class="mb-3">
-                        <label asp-for="IngredienteCatalogoId" class="form-label">Alimento</label>
-                        <select asp-for="IngredienteCatalogoId" asp-items="Model.IngredienteCatalogoOptions" class="form-select"><option value="">Selecciona un alimento...</option></select>
-                        <span asp-validation-for="IngredienteCatalogoId" class="text-danger"></span>
+                <div class="pantry-form-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-0" role="alert"></div>
+
+                    @* Campo con autocompletado (Mockup "Añadir producto" + Guía pág. 23) *@
+                    <div>
+                        <label for="ingrediente-search" class="pantry-field-label">Alimento</label>
+                        <div class="pantry-autocomplete" data-pantry-autocomplete>
+                            <input type="hidden" asp-for="IngredienteCatalogoId" data-ac-hidden />
+                            <div class="pantry-autocomplete-input-wrap">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                                <input type="text" id="ingrediente-search" class="form-control"
+                                       value="@selectedText"
+                                       placeholder="Añadir comida a la nevera..."
+                                       autocomplete="off"
+                                       role="combobox"
+                                       aria-autocomplete="list"
+                                       aria-expanded="false"
+                                       aria-controls="ingrediente-suggestions"
+                                       data-ac-input />
+                                <button type="button" class="pantry-autocomplete-clear" data-ac-clear
+                                        title="Borrar selección" aria-label="Borrar alimento seleccionado"
+                                        hidden="@string.IsNullOrEmpty(selectedText)">
+                                    <i class="bi bi-x" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div id="ingrediente-suggestions" class="pantry-autocomplete-list" role="listbox" hidden data-ac-list></div>
+                            <div hidden data-ac-options>
+                                @foreach (var opt in Model.IngredienteCatalogoOptions)
+                                {
+                                    <span data-id="@opt.Value" data-label="@opt.Text"></span>
+                                }
+                            </div>
+                        </div>
+                        <div class="form-text">Escribe al menos 2 letras para ver sugerencias o pulsa en el campo para explorar el catálogo.</div>
+                        <span asp-validation-for="IngredienteCatalogoId" class="text-danger small d-block mt-1"></span>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="Cantidad" class="form-label">Cantidad</label>
-                        <input asp-for="Cantidad" type="number" min="1" class="form-control" />
-                        <span asp-validation-for="Cantidad" class="text-danger"></span>
+
+                    @* Campo numérico con − y + (Guía pág. 22) *@
+                    <div>
+                        <label asp-for="Cantidad" class="pantry-field-label">Cantidad</label>
+                        <div class="pantry-qty-control" data-qty-stepper>
+                            <button type="button" data-qty-minus aria-label="Restar 1">−</button>
+                            <input asp-for="Cantidad" type="number" min="1" step="1" class="form-control" />
+                            <button type="button" data-qty-plus aria-label="Sumar 1">+</button>
+                        </div>
+                        <span asp-validation-for="Cantidad" class="text-danger small d-block mt-1"></span>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="FechaCaducidad" class="form-label">Fecha de caducidad</label>
-                        <input asp-for="FechaCaducidad" type="date" class="form-control" />
-                        <span asp-validation-for="FechaCaducidad" class="text-danger"></span>
+
+                    @* Fecha de caducidad + atajos rápidos (Guía pág. 23) *@
+                    <div>
+                        <label asp-for="FechaCaducidad" class="pantry-field-label">Fecha de caducidad</label>
+                        <input asp-for="FechaCaducidad" type="date" class="form-control" id="fecha-caducidad-input" />
+                        <div class="pantry-date-presets" aria-label="Atajos de fecha de caducidad">
+                            <button type="button" class="pantry-chip-btn" data-date-offset="3">+3 días</button>
+                            <button type="button" class="pantry-chip-btn" data-date-offset="7">+7 días</button>
+                            <button type="button" class="pantry-chip-btn" data-date-offset="14">+14 días</button>
+                            <button type="button" class="pantry-chip-btn" data-date-offset="30">+30 días</button>
+                        </div>
+                        <span asp-validation-for="FechaCaducidad" class="text-danger small d-block mt-1"></span>
                     </div>
+
                     @if (esAdmin)
                     {
-                        <div class="mb-3">
-                            <label asp-for="NeveraId" class="form-label"></label>
-                            <select asp-for="NeveraId" asp-items="Model.NeveraOptions" class="form-select"><option value="">Selecciona...</option></select>
-                            <span asp-validation-for="NeveraId" class="text-danger"></span>
+                        <div>
+                            <label asp-for="NeveraId" class="pantry-field-label">Nevera</label>
+                            <select asp-for="NeveraId" asp-items="Model.NeveraOptions" class="form-select">
+                                <option value="">Selecciona una nevera...</option>
+                            </select>
+                            <span asp-validation-for="NeveraId" class="text-danger small d-block mt-1"></span>
                         </div>
-                        <div class="mb-3">
-                            <label asp-for="RecetaId" class="form-label"></label>
-                            <select asp-for="RecetaId" asp-items="Model.RecetaOptions" class="form-select"><option value="">Selecciona...</option></select>
-                            <span asp-validation-for="RecetaId" class="text-danger"></span>
+                        <div>
+                            <label asp-for="RecetaId" class="pantry-field-label">Receta asociada (opcional)</label>
+                            <select asp-for="RecetaId" asp-items="Model.RecetaOptions" class="form-select">
+                                <option value="">Ninguna</option>
+                            </select>
+                            <span asp-validation-for="RecetaId" class="text-danger small d-block mt-1"></span>
                         </div>
                     }
                     else
@@ -51,15 +107,147 @@
                         <input type="hidden" asp-for="NeveraId" />
                     }
                 </div>
-                <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">Añadir a la nevera</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+
+                @* Orden oficial: primario a la izquierda, Cancelar a la derecha (Guía pág. 19) *@
+                <div class="pantry-form-footer">
+                    <button type="submit" class="pantry-btn-primary">Añadir</button>
+                    <a asp-action="Index" class="pantry-btn-secondary">Cancelar</a>
                 </div>
             </form>
         </div>
     </div>
-</div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pantry.css" asp-append-version="true" />
+}
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            // Autocompletado de ingrediente (sugiere tras 2 caracteres y al abrir)
+            document.querySelectorAll("[data-pantry-autocomplete]").forEach((root) => {
+                const input = root.querySelector("[data-ac-input]");
+                const hidden = root.querySelector("[data-ac-hidden]");
+                const list = root.querySelector("[data-ac-list]");
+                const clearBtn = root.querySelector("[data-ac-clear]");
+                const options = Array.from(root.querySelectorAll("[data-ac-options] span")).map((el) => ({
+                    id: el.dataset.id || "",
+                    label: el.dataset.label || ""
+                }));
+
+                const normalize = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+                const close = () => {
+                    list.hidden = true;
+                    input.setAttribute("aria-expanded", "false");
+                };
+
+                const selectOption = (opt) => {
+                    hidden.value = opt.id;
+                    input.value = opt.label;
+                    if (clearBtn) clearBtn.hidden = false;
+                    close();
+                };
+
+                const render = (forceAll = false) => {
+                    const query = normalize(input.value.trim());
+                    if (!forceAll && query.length > 0 && query.length < 2) {
+                        close();
+                        return;
+                    }
+                    const matches = query.length >= 2
+                        ? options.filter((o) => normalize(o.label).includes(query)).slice(0, 12)
+                        : options.slice(0, 12);
+
+                    list.innerHTML = "";
+                    if (matches.length === 0) {
+                        const empty = document.createElement("div");
+                        empty.className = "pantry-autocomplete-empty";
+                        empty.textContent = "No encontramos ningún alimento con ese nombre.";
+                        list.appendChild(empty);
+                    } else {
+                        matches.forEach((opt) => {
+                            const btn = document.createElement("button");
+                            btn.type = "button";
+                            btn.className = "pantry-autocomplete-item" + (hidden.value === opt.id ? " is-active" : "");
+                            btn.setAttribute("role", "option");
+                            btn.textContent = opt.label;
+                            btn.addEventListener("mousedown", (e) => {
+                                e.preventDefault();
+                                selectOption(opt);
+                            });
+                            list.appendChild(btn);
+                        });
+                    }
+                    list.hidden = false;
+                    input.setAttribute("aria-expanded", "true");
+                };
+
+                input.addEventListener("input", () => {
+                    const exact = options.find((o) => normalize(o.label) === normalize(input.value.trim()));
+                    hidden.value = exact ? exact.id : "";
+                    if (clearBtn) clearBtn.hidden = input.value.length === 0;
+                    render(false);
+                });
+
+                input.addEventListener("focus", () => {
+                    render(input.value.trim().length < 2);
+                });
+
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape") close();
+                });
+
+                if (clearBtn) {
+                    clearBtn.addEventListener("click", () => {
+                        input.value = "";
+                        hidden.value = "";
+                        clearBtn.hidden = true;
+                        input.focus();
+                        render(true);
+                    });
+                }
+
+                document.addEventListener("click", (e) => {
+                    if (!root.contains(e.target)) close();
+                });
+            });
+
+            // Stepper numérico − / +
+            document.querySelectorAll("[data-qty-stepper]").forEach((stepper) => {
+                const input = stepper.querySelector("input[type='number']");
+                const minus = stepper.querySelector("[data-qty-minus]");
+                const plus = stepper.querySelector("[data-qty-plus]");
+                const min = parseInt(input?.getAttribute("min") || "1", 10);
+                if (!input || !minus || !plus) return;
+
+                minus.addEventListener("click", () => {
+                    const val = parseInt(input.value || String(min), 10);
+                    input.value = String(Math.max(min, val - 1));
+                    input.dispatchEvent(new Event("change", { bubbles: true }));
+                });
+                plus.addEventListener("click", () => {
+                    const val = parseInt(input.value || "0", 10);
+                    input.value = String(Math.max(min, val + 1));
+                    input.dispatchEvent(new Event("change", { bubbles: true }));
+                });
+            });
+
+            // Atajos de fecha
+            const dateInput = document.getElementById("fecha-caducidad-input");
+            if (dateInput) {
+                document.querySelectorAll("[data-date-offset]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const days = parseInt(btn.dataset.dateOffset || "7", 10);
+                        const d = new Date();
+                        d.setDate(d.getDate() + days);
+                        const pad = (n) => String(n).padStart(2, "0");
+                        dateInput.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+                    });
+                });
+            }
+        })();
+    </script>
 }

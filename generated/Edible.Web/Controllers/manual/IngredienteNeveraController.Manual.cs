@@ -111,7 +111,7 @@ public partial class IngredienteNeveraController
             {
                 var result = await _ingredienteNeveraService.FiltrarNeveraAsync(
                     p_nevera_oid, p_tipo, fechaLimiteCerca, fechaActual, p_estado);
-                model.Resultados = result.Select(IngredienteNeveraAssembler.ToViewModel).ToList();
+                model.Resultados = result.Select(IngredienteNeveraAssembler.ToViewModelWithMeta).ToList();
             }
         }
 
@@ -143,7 +143,7 @@ public partial class IngredienteNeveraController
             TempData["Error"] = error.InnerException?.Message ?? error.Message;
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToIndexPreservingFilters();
     }
 
     [HttpPost]
@@ -175,15 +175,15 @@ public partial class IngredienteNeveraController
                 var fecha = entity.FechaCaducidad.Date;
                 if (fecha < hoy)
                 {
-                    TempData["Error"] = $"«{nombre}» está CADUCADO (venció el {fecha:yyyy-MM-dd}). Se ha descartado su stock disponible (cantidad = {entity.Cantidad}).";
+                    TempData["Error"] = $"«{nombre}» caducó el {fecha:dd/MM/yyyy}. Se ha descartado su stock disponible (cantidad: {entity.Cantidad}).";
                 }
                 else if (fecha <= hoy.AddDays(3))
                 {
-                    TempData["Warning"] = $"«{nombre}» está CERCA DE CADUCAR (vence el {fecha:yyyy-MM-dd}). Cantidad disponible: {entity.Cantidad}.";
+                    TempData["Warning"] = $"«{nombre}» está cerca de caducar (vence el {fecha:dd/MM/yyyy}). Cantidad disponible: {entity.Cantidad}.";
                 }
                 else
                 {
-                    TempData["Success"] = $"«{nombre}» está en PERFECTO estado (vence el {fecha:yyyy-MM-dd}). Cantidad disponible: {entity.Cantidad}.";
+                    TempData["Success"] = $"«{nombre}» está en perfecto estado (vence el {fecha:dd/MM/yyyy}). Cantidad disponible: {entity.Cantidad}.";
                 }
             }
             else
@@ -196,7 +196,51 @@ public partial class IngredienteNeveraController
             TempData["Error"] = error.InnerException?.Message ?? error.Message;
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToIndexPreservingFilters();
     /*PROTECTED REGION END*/
+    }
+
+    // ------------------------------------------------------------------
+    // DeleteMultiple (Guía de estilo pág. 26: selección y acciones en bloque)
+    // ------------------------------------------------------------------
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteMultiple(int[] ids)
+    {
+        if (ids is null || ids.Length == 0)
+        {
+            TempData["Warning"] = "No has seleccionado ningún alimento.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var eliminados = 0;
+        foreach (var id in ids.Distinct())
+        {
+            var entity = await _ingredienteNeveraService.ReadOIDAsync(id);
+            if (entity is null) continue;
+            if (!await CanAccessNeveraItemAsync(entity)) return Forbid();
+            await _ingredienteNeveraService.DestroyAsync(id);
+            eliminados++;
+        }
+
+        TempData["Success"] = eliminados == 1
+            ? "Alimento eliminado de la nevera."
+            : $"{eliminados} alimentos eliminados de la nevera.";
+
+        return RedirectToIndexPreservingFilters();
+    }
+
+    private IActionResult RedirectToIndexPreservingFilters()
+    {
+        var tipo = Request?.Form["returnTipo"].ToString();
+        var estado = Request?.Form["returnEstado"].ToString();
+        var hasTipo = !string.IsNullOrWhiteSpace(tipo) && tipo != "0" && !string.Equals(tipo, "ninguno", StringComparison.OrdinalIgnoreCase);
+        var hasEstado = !string.IsNullOrWhiteSpace(estado) && estado != "0" && !string.Equals(estado, "ninguno", StringComparison.OrdinalIgnoreCase);
+        if (hasTipo || hasEstado)
+        {
+            return RedirectToAction(nameof(Index), new { tipo = hasTipo ? tipo : null, estado = hasEstado ? estado : null });
+        }
+        return RedirectToAction(nameof(Index));
     }
 }

@@ -41,6 +41,11 @@ public static class IngredienteNeveraAssembler
     }
     /*PROTECTED REGION END*/
     /*PROTECTED REGION ID(IngredienteNeveraAssembler_custom) ENABLED START*/
-    // Add custom properties, validation helpers or actions here.
+    public static Edible.Web.ViewModels.IngredienteNeveraViewModel ToViewModelWithMeta(IngredienteNevera entity)
+    {
+        var vm = ToViewModel(entity);
+        vm.IngredienteTipo = entity.IngredienteCatalogo?.Tipo ?? Edible.Domain.Enums.TipoIngrediente.ninguno;
+        return vm;
+    }
     /*PROTECTED REGION END*/
 }

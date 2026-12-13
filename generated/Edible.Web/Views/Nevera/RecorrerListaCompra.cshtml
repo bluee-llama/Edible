@@ -3,142 +3,141 @@
 
 @{
     var esAdmin = User.IsInRole("Administrador");
-    ViewData["Title"] = esAdmin ? "Volcar lista de compra a la nevera" : "Volcar mis comprados a mi nevera";
+    var culturaEs = CultureInfo.GetCultureInfo("es-ES");
+    ViewData["Title"] = esAdmin ? "Volcar lista de la compra a nevera" : "Volcar comprados a mi nevera";
 }
 
-<div class="row justify-content-center">
-    <div class="col-xl-10">
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Operación transaccional</span>
-                <h1 class="h3 mb-1">@(esAdmin ? "Volcar lista de la compra a la nevera" : "Volcar productos comprados a mi nevera")</h1>
-                <p class="text-body-secondary mb-0">
-                    @(esAdmin
-                        ? "Recorre la lista de la compra del usuario seleccionado, suma o añade a su nevera todos los ingredientes marcados como comprados y los elimina de la lista en una única transacción."
-                        : "Pasa automáticamente todos los productos que hayas marcado como «Comprado» en tu lista de la compra al stock de tu nevera.")
-                </p>
-            </div>
-            <div class="card-body p-4">
-                @if (esAdmin)
-                {
-                    <form method="get" asp-action="RecorrerListaCompra" class="row g-3 align-items-end mb-4">
-                        <div class="col-md-8">
-                            <label for="usuarioId" class="form-label">Usuario</label>
-                            <select id="usuarioId" name="usuarioId" class="form-select" onchange="this.form.submit()">
-                                @foreach (var opt in Model.UsuarioOptions)
-                                {
-                                    <option value="@opt.Value" selected="@(opt.Value == Model.UsuarioId?.ToString(CultureInfo.InvariantCulture))">@opt.Text</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <button type="submit" class="btn btn-outline-secondary w-100">Ver estado del usuario</button>
-                        </div>
-                    </form>
-                }
+<section class="edible-pantry-page" aria-labelledby="volcar-title">
+    <header class="pantry-header">
+        <div class="pantry-title-group">
+            <h1 id="volcar-title">@(esAdmin ? "Volcar lista de la compra" : "Volcar a mi nevera")</h1>
+            <span class="pantry-count-pill">
+                @Model.TotalComprados @(Model.TotalComprados == 1 ? "listo" : "listos")
+            </span>
+        </div>
+        <div class="pantry-header-actions">
+            <a asp-controller="IngredienteCompra" asp-action="Index" class="pantry-btn-secondary">
+                <i class="bi bi-basket2" aria-hidden="true"></i>
+                <span>Lista de la compra</span>
+            </a>
+            <a asp-controller="IngredienteNevera" asp-action="Index" class="pantry-btn-secondary">
+                <i class="bi bi-snow2" aria-hidden="true"></i>
+                <span>Nevera</span>
+            </a>
+        </div>
+    </header>
 
-                @if (Model.UsuarioId is int uid)
-                {
-                    <form asp-action="RecorrerListaCompra" method="post" class="d-flex flex-column flex-sm-row gap-2">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="p_usuario_oid" value="@uid" />
-                        <button type="submit" class="btn btn-success" disabled="@(Model.TotalComprados == 0)">
-                            Volcar comprados a @(esAdmin ? "la nevera" : "mi nevera") (@Model.TotalComprados listos)
-                        </button>
-                        <a asp-controller="IngredienteCompra" asp-action="Index" class="btn btn-outline-primary">Ir a @(esAdmin ? "ingredientes de compra" : "mi lista de la compra")</a>
-                        <a asp-controller="IngredienteNevera" asp-action="Index" class="btn btn-outline-secondary">Ir a @(esAdmin ? "ingredientes en nevera" : "mi nevera")</a>
-                    </form>
-                }
-            </div>
+    <div class="pantry-form-card mb-4">
+        <div class="pantry-form-body">
+            <p class="mb-0 text-body-secondary">
+                @(esAdmin
+                    ? "Recorre la lista de la compra del usuario seleccionado, suma o añade a su nevera los productos marcados como comprados y los retira de la lista en una sola operación."
+                    : "Los productos que hayas marcado como comprados pasarán automáticamente al stock de tu nevera (sumándose si ya existen) y se retirarán de la lista.")
+            </p>
+
+            @if (esAdmin)
+            {
+                <form method="get" asp-action="RecorrerListaCompra" class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label for="usuarioId" class="pantry-field-label">Usuario</label>
+                        <select id="usuarioId" name="usuarioId" class="form-select" onchange="this.form.submit()">
+                            @foreach (var opt in Model.UsuarioOptions)
+                            {
+                                <option value="@opt.Value" selected="@(opt.Value == Model.UsuarioId?.ToString(CultureInfo.InvariantCulture))">@opt.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="pantry-btn-secondary w-100">Ver estado</button>
+                    </div>
+                </form>
+            }
         </div>
 
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-body p-4">
-                        <h2 class="h5 mb-1">1. @(esAdmin && Model.UsuarioNombre is not null ? $"Lista de la compra de {Model.UsuarioNombre}" : "Mi Lista de la Compra")</h2>
-                        <p class="text-body-secondary mb-0">Solo los productos marcados como «Comprado» pasarán a la nevera.</p>
-                    </div>
-                    <div class="card-body p-0">
-                        @if (Model.ItemsListaCompra.Count > 0)
-                        {
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th scope="col">Producto</th>
-                                            <th scope="col">Cantidad</th>
-                                            <th scope="col" class="text-end">Estado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    @foreach (var item in Model.ItemsListaCompra)
-                                    {
-                                        <tr class="@(item.Comprado ? "table-success" : null)">
-                                            <td class="fw-semibold">@item.IngredienteNombre</td>
-                                            <td>@item.Cantidad</td>
-                                            <td class="text-end">
-                                                @if (item.Comprado)
-                                                {
-                                                    <span class="badge text-bg-success">Comprado (se volcará)</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge text-bg-secondary">Pendiente</span>
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                    </tbody>
-                                </table>
-                            </div>
-                        }
-                        else
-                        {
-                            <p class="text-body-secondary p-4 mb-0">La lista de la compra está vacía.</p>
-                        }
-                    </div>
-                </div>
+        @if (Model.UsuarioId is int uid)
+        {
+            <div class="pantry-form-footer">
+                <form asp-action="RecorrerListaCompra" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="p_usuario_oid" value="@uid" />
+                    <button type="submit" class="pantry-btn-primary" disabled="@(Model.TotalComprados == 0)">
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                        <span>Volcar comprados a @(esAdmin ? "la nevera" : "mi nevera") (@Model.TotalComprados)</span>
+                    </button>
+                </form>
+                <a asp-controller="IngredienteCompra" asp-action="Index" class="pantry-btn-secondary">Cancelar</a>
             </div>
+        }
+    </div>
 
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-body p-4">
-                        <h2 class="h5 mb-1">2. @(esAdmin && Model.UsuarioNombre is not null ? $"Stock en Nevera de {Model.UsuarioNombre}" : "Stock actual en Mi Nevera")</h2>
-                        <p class="text-body-secondary mb-0">Si el alimento ya existe en tu nevera, se sumará su cantidad automáticamente.</p>
-                    </div>
-                    <div class="card-body p-0">
-                        @if (Model.ItemsNevera.Count > 0)
-                        {
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th scope="col">Alimento</th>
-                                            <th scope="col">Cantidad</th>
-                                            <th scope="col" class="text-end">Caducidad</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    @foreach (var item in Model.ItemsNevera)
-                                    {
-                                        <tr>
-                                            <td class="fw-semibold">@item.IngredienteNombre</td>
-                                            <td>@item.Cantidad</td>
-                                            <td class="text-end">@item.FechaCaducidad.ToString("yyyy-MM-dd")</td>
-                                        </tr>
-                                    }
-                                    </tbody>
-                                </table>
-                            </div>
-                        }
-                        else
-                        {
-                            <p class="text-body-secondary p-4 mb-0">La nevera no tiene alimentos todavía.</p>
-                        }
-                    </div>
-                </div>
+    <div class="pantry-compare-grid">
+        @* Columna 1: Lista de la compra *@
+        <div class="pantry-list-card">
+            <div class="pantry-compare-head">
+                <h2>1. @(esAdmin && Model.UsuarioNombre is not null ? $"Lista de {Model.UsuarioNombre}" : "Lista de la compra")</h2>
+                <p>Solo los productos marcados como comprados se pasarán a la nevera.</p>
             </div>
+            @if (Model.ItemsListaCompra.Count > 0)
+            {
+                <ul class="pantry-list">
+                    @foreach (var item in Model.ItemsListaCompra)
+                    {
+                        <li class="pantry-compare-row @(item.Comprado ? "is-ready" : "")">
+                            <span class="fw-semibold">@item.IngredienteNombre</span>
+                            <span class="pantry-compare-row-right">
+                                <span class="pantry-count-pill">× @item.Cantidad</span>
+                                @if (item.Comprado)
+                                {
+                                    <span class="pantry-status-pill is-ok">Se volcará</span>
+                                }
+                                else
+                                {
+                                    <span class="pantry-status-pill is-soon">Pendiente</span>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="pantry-empty py-4">
+                    <p class="mb-0">La lista de la compra está vacía.</p>
+                </div>
+            }
+        </div>
+
+        @* Columna 2: Stock actual en Nevera *@
+        <div class="pantry-list-card">
+            <div class="pantry-compare-head">
+                <h2>2. @(esAdmin && Model.UsuarioNombre is not null ? $"Nevera de {Model.UsuarioNombre}" : "Stock actual en tu nevera")</h2>
+                <p>Si un alimento ya está en la nevera, se sumará la cantidad comprada.</p>
+            </div>
+            @if (Model.ItemsNevera.Count > 0)
+            {
+                <ul class="pantry-list">
+                    @foreach (var item in Model.ItemsNevera)
+                    {
+                        <li class="pantry-compare-row">
+                            <span class="fw-semibold">@item.IngredienteNombre</span>
+                            <span class="pantry-compare-row-right">
+                                <span class="pantry-count-pill">@item.Cantidad</span>
+                                <span class="small text-body-secondary">@item.FechaCaducidad.ToString("dd/MM/yyyy", culturaEs)</span>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="pantry-empty py-4">
+                    <p class="mb-0">La nevera no tiene alimentos todavía.</p>
+                </div>
+            }
         </div>
     </div>
-</div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pantry.css" asp-append-version="true" />
+}

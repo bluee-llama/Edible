@@ -1,136 +1,530 @@
 @* HARIA-WEB GENERATED sha256:6695fd610b20378e3a8b320130442e732a6c0b2e8cc6e86fce0d1e53b48d2f6e *@
-@model IEnumerable<Edible.Web.ViewModels.IngredienteNeveraViewModel>
+@using System.Globalization
+@using Edible.Domain.Enums
+@using Edible.Web.ViewModels
+@model IEnumerable<IngredienteNeveraViewModel>
 
 @{
     var esAdmin = User.IsInRole("Administrador");
-    ViewData["Title"] = esAdmin ? "Ingredientes en Nevera (Administración)" : "Mi Nevera";
+    ViewData["Title"] = esAdmin ? "Neveras (Administración)" : "Nevera";
+    var culturaEs = CultureInfo.GetCultureInfo("es-ES");
     var hoy = DateTime.Today;
     var limiteCerca = hoy.AddDays(3);
+
     var lista = Model.ToList();
-    var caducadosActivos = lista.Count(i => i.Cantidad > 0 && i.FechaCaducidad.Date < hoy);
-    var cercaActivos = lista.Count(i => i.Cantidad > 0 && i.FechaCaducidad.Date >= hoy && i.FechaCaducidad.Date <= limiteCerca);
-}
+    var filtroTipo = ViewData["FiltroTipo"] is TipoIngrediente ft ? ft : TipoIngrediente.ninguno;
+    var filtroEstado = ViewData["FiltroEstado"] is EstadoCaducidad fe ? fe : EstadoCaducidad.ninguno;
+    var totalSinFiltro = ViewData["TotalSinFiltro"] is int total ? total : lista.Count;
+    var hayFiltro = filtroTipo != TipoIngrediente.ninguno || filtroEstado != EstadoCaducidad.ninguno;
 
-@if (caducadosActivos > 0)
-{
-    <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
-        <div>
-            <strong>Aviso de caducidad:</strong> Tienes <strong>@caducadosActivos</strong> @(caducadosActivos == 1 ? "producto caducado" : "productos caducados") con stock en la nevera. Usa «Comprobar caducidad» para descartar el stock vencido.
-        </div>
-        <a asp-action="FiltrarNevera" asp-route-p_nevera_oid="@(lista.FirstOrDefault()?.NeveraId ?? 0)" asp-route-p_estado="3" class="btn btn-sm btn-outline-danger ms-3 text-nowrap">Ver caducados</a>
-    </div>
-}
-@if (cercaActivos > 0)
-{
-    <div class="alert alert-warning d-flex align-items-center justify-content-between" role="status">
-        <div>
-            <strong>Próximos a caducar:</strong> Tienes <strong>@cercaActivos</strong> @(cercaActivos == 1 ? "producto que caduca" : "productos que caducan") en los próximos 3 días.
-        </div>
-        <a asp-action="FiltrarNevera" asp-route-p_nevera_oid="@(lista.FirstOrDefault()?.NeveraId ?? 0)" asp-route-p_estado="2" class="btn btn-sm btn-outline-dark ms-3 text-nowrap">Ver próximos</a>
-    </div>
-}
+    var alertasCaducados = ViewData["AlertasCaducados"] as List<IngredienteNeveraViewModel>
+        ?? lista.Where(i => i.Cantidad > 0 && i.FechaCaducidad.Date < hoy).ToList();
+    var alertasCerca = ViewData["AlertasCerca"] as List<IngredienteNeveraViewModel>
+        ?? lista.Where(i => i.Cantidad > 0 && i.FechaCaducidad.Date >= hoy && i.FechaCaducidad.Date <= limiteCerca).ToList();
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
-        <div>
-            <h1 class="h3 mb-1">@(esAdmin ? "Ingredientes en Neveras (Administración)" : "Mi Nevera")</h1>
-            <p class="text-body-secondary mb-0">
-                @(esAdmin ? "Consulta y gestiona el stock de todas las neveras del sistema." : "Gestiona los alimentos disponibles en tu nevera virtual, sus cantidades y sus fechas de caducidad.")
-            </p>
-        </div>
-        <div class="d-flex flex-column flex-sm-row gap-2">
-            <a asp-action="FiltrarNevera" class="btn btn-outline-primary">Filtrar @(esAdmin ? "nevera" : "mi nevera")</a>
-            <a asp-action="Create" class="btn btn-primary">+ Añadir producto</a>
-        </div>
-    </div>
-    <div class="card-body p-0">
-    @if (lista.Any())
+    string FormatearTipo(TipoIngrediente tipo) => tipo switch
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        @if (esAdmin)
+        TipoIngrediente.bebidas_alcoholicas => "Bebidas alcohólicas",
+        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "Grasas y aceites",
+        TipoIngrediente.cafe_cacao_te_e_infusiones => "Café, cacao e infusiones",
+        TipoIngrediente.platos_preparados => "Platos preparados",
+        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "Pescados y mariscos",
+        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "Frutas y derivados",
+        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "Zumos y néctares",
+        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "Cereales y harinas",
+        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "Legumbres, frutos secos y especias",
+        TipoIngrediente.carne_y_productos_carnicos => "Carne y productos cárnicos",
+        TipoIngrediente.leche_y_productos_lacteos => "Lácteos",
+        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "Dietas especiales y suplementos",
+        TipoIngrediente.sazonadores_salsas_y_condimentos => "Salsas y condimentos",
+        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "Azúcar y dulces",
+        TipoIngrediente.hortalizas_verduras_y_sus_productos => "Hortalizas y verduras",
+        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "Agua y bebidas",
+        _ => "Ninguno"
+    };
+
+    string IconoTipo(TipoIngrediente tipo) => tipo switch
+    {
+        TipoIngrediente.bebidas_alcoholicas => "🍷",
+        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "🫒",
+        TipoIngrediente.cafe_cacao_te_e_infusiones => "☕",
+        TipoIngrediente.platos_preparados => "🍽️",
+        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "🐟",
+        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "🍎",
+        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "🧃",
+        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "🌾",
+        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "🫘",
+        TipoIngrediente.carne_y_productos_carnicos => "🥩",
+        TipoIngrediente.leche_y_productos_lacteos => "🥛",
+        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "✨",
+        TipoIngrediente.sazonadores_salsas_y_condimentos => "🧂",
+        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "🍯",
+        TipoIngrediente.hortalizas_verduras_y_sus_productos => "🥦",
+        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "💧",
+        _ => "🥗"
+    };
+
+    string DescribirCaducidad(DateTime fecha)
+    {
+        var dias = (fecha.Date - hoy).Days;
+        return dias switch
+        {
+            < -1 => $"Caducó hace {-dias} días ({fecha.ToString("dd/MM/yyyy", culturaEs)})",
+            -1 => $"Caducó ayer ({fecha.ToString("dd/MM/yyyy", culturaEs)})",
+            0 => "Caduca hoy",
+            1 => "Caduca mañana",
+            <= 3 => $"Caduca en {dias} días ({fecha.ToString("dd/MM/yyyy", culturaEs)})",
+            _ => $"Caduca el {fecha.ToString("dd/MM/yyyy", culturaEs)}"
+        };
+    }
+
+    string ResumenAlerta(List<IngredienteNeveraViewModel> items, bool caducados)
+    {
+        var muestra = items.Take(2).Select(i =>
+        {
+            var nombre = i.IngredienteCatalogoLabel ?? $"Alimento #{i.Id}";
+            var dias = (i.FechaCaducidad.Date - hoy).Days;
+            if (caducados)
+            {
+                return dias == -1 ? $"«{nombre}» caducó ayer" : $"«{nombre}» caducó hace {-dias} días";
+            }
+            return dias switch
+            {
+                0 => $"«{nombre}» caduca hoy",
+                1 => $"«{nombre}» caduca mañana",
+                _ => $"«{nombre}» caduca en {dias} días"
+            };
+        }).ToList();
+
+        var texto = string.Join(" · ", muestra);
+        if (items.Count > 2)
+        {
+            texto += $" y {items.Count - 2} más";
+        }
+        return texto + ".";
+    }
+
+    var tiposOrdenados = Enum.GetValues(typeof(TipoIngrediente))
+        .Cast<TipoIngrediente>()
+        .Where(t => t != TipoIngrediente.ninguno)
+        .OrderBy(FormatearTipo, StringComparer.Create(culturaEs, ignoreCase: true))
+        .ToList();
+}
+
+<section class="edible-pantry-page" aria-labelledby="nevera-title">
+    <header class="pantry-header">
+        <div class="pantry-title-group">
+            <h1 id="nevera-title">@(esAdmin ? "Neveras" : "Nevera")</h1>
+            <span class="pantry-count-pill" title="Alimentos en la vista actual">
+                @lista.Count@(hayFiltro ? $" / {totalSinFiltro}" : "")
+            </span>
+        </div>
+        <div class="pantry-header-actions">
+            <button type="button" class="pantry-btn-secondary" id="nevera-filter-toggle"
+                    aria-controls="nevera-filter-panel" aria-expanded="@(hayFiltro ? "true" : "false")">
+                <i class="bi bi-sliders2" aria-hidden="true"></i>
+                <span>Filtros</span>
+                @if (hayFiltro)
+                {
+                    <span class="pantry-filter-dot" aria-label="Filtros activos"></span>
+                }
+            </button>
+            <a asp-action="Create" class="pantry-btn-primary pantry-desktop-create">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Añadir alimento</span>
+            </a>
+        </div>
+    </header>
+
+    @* Panel de filtros plegable (Mockup Filtros Nevera + Guía págs. 22 y 26) *@
+    <div id="nevera-filter-panel" class="pantry-filter-panel" hidden="@(!hayFiltro)">
+        <form method="get" asp-action="Index">
+            <div class="pantry-filter-grid">
+                <div>
+                    <label for="filtro-tipo" class="pantry-field-label">Tipo de ingrediente</label>
+                    <select id="filtro-tipo" name="tipo" class="form-select">
+                        <option value="0" selected="@(filtroTipo == TipoIngrediente.ninguno)">Ninguno (todos)</option>
+                        @foreach (var tipo in tiposOrdenados)
                         {
-                            <th scope="col">ID</th>
+                            <option value="@((int)tipo)" selected="@(filtroTipo == tipo)">@FormatearTipo(tipo)</option>
                         }
-                        <th scope="col">Alimento</th>
-                        <th scope="col">Cantidad</th>
-                        <th scope="col">Fecha de caducidad</th>
-                        <th scope="col">Estado</th>
-                        @if (esAdmin)
-                        {
-                            <th scope="col">Nevera</th>
-                            <th scope="col">Receta</th>
-                        }
-                        <th scope="col" class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
+                    </select>
+                </div>
+
+                <fieldset class="border-0 p-0 m-0">
+                    <legend class="pantry-field-label">Estado</legend>
+                    <div class="pantry-radio-group">
+                        <div class="pantry-radio-pill">
+                            <input type="radio" id="estado-ninguno" name="estado" value="0" checked="@(filtroEstado == EstadoCaducidad.ninguno)" />
+                            <label for="estado-ninguno">Ninguno</label>
+                        </div>
+                        <div class="pantry-radio-pill">
+                            <input type="radio" id="estado-perfecto" name="estado" value="1" checked="@(filtroEstado == EstadoCaducidad.perfecto)" />
+                            <label for="estado-perfecto">Perfecto</label>
+                        </div>
+                        <div class="pantry-radio-pill">
+                            <input type="radio" id="estado-cerca" name="estado" value="2" checked="@(filtroEstado == EstadoCaducidad.cerca)" />
+                            <label for="estado-cerca">Cerca de caducidad</label>
+                        </div>
+                        <div class="pantry-radio-pill">
+                            <input type="radio" id="estado-caducado" name="estado" value="3" checked="@(filtroEstado == EstadoCaducidad.caducado)" />
+                            <label for="estado-caducado">Caducado</label>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="pantry-filter-footer">
+                <div class="pantry-filter-actions">
+                    <button type="submit" class="pantry-btn-primary">Aplicar filtro</button>
+                    <a asp-action="Index" class="pantry-btn-secondary">Restablecer filtros</a>
+                </div>
+                <a asp-action="FiltrarNevera" class="pantry-btn-tertiary">
+                    <i class="bi bi-calendar-range" aria-hidden="true"></i>
+                    <span>Filtrar por fechas</span>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    @* Avisos persistentes de caducidad (Guía págs. 17 y 25) *@
+    @if (alertasCaducados.Count > 0 || alertasCerca.Count > 0)
+    {
+        <div class="pantry-alerts-stack">
+            @if (alertasCaducados.Count > 0)
+            {
+                <div class="pantry-alert-banner is-expired" role="alert">
+                    <div class="pantry-alert-copy">
+                        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+                        <div>
+                            <strong>@alertasCaducados.Count @(alertasCaducados.Count == 1 ? "alimento caducado" : "alimentos caducados") con stock</strong>
+                            <span>@ResumenAlerta(alertasCaducados, caducados: true)</span>
+                        </div>
+                    </div>
+                    <a asp-action="Index" asp-route-estado="3" class="pantry-btn-secondary">Ver caducados</a>
+                </div>
+            }
+            @if (alertasCerca.Count > 0)
+            {
+                <div class="pantry-alert-banner is-soon" role="status">
+                    <div class="pantry-alert-copy">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                        <div>
+                            <strong>@alertasCerca.Count @(alertasCerca.Count == 1 ? "alimento próximo a caducar" : "alimentos próximos a caducar")</strong>
+                            <span>@ResumenAlerta(alertasCerca, caducados: false)</span>
+                        </div>
+                    </div>
+                    <a asp-action="Index" asp-route-estado="2" class="pantry-btn-secondary">Ver próximos</a>
+                </div>
+            }
+        </div>
+    }
+
+    @* Barra de selección en bloque (Guía pág. 26) *@
+    <div id="nevera-bulk-bar" class="pantry-bulk-bar" hidden aria-live="polite">
+        <div class="pantry-bulk-summary">
+            <i class="bi bi-check2-square" aria-hidden="true"></i>
+            <span id="nevera-bulk-count" class="tabular-nums">0 seleccionados</span>
+        </div>
+        <div class="pantry-bulk-actions">
+            <button type="button" class="pantry-btn-danger" id="nevera-bulk-delete-btn">
+                <i class="bi bi-trash3" aria-hidden="true"></i>
+                <span>Eliminar seleccionados</span>
+            </button>
+            <button type="button" class="pantry-btn-secondary" id="nevera-bulk-clear-btn">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="pantry-list-card">
+        @if (lista.Count > 0)
+        {
+            <div class="pantry-list-toolbar">
+                <label class="pantry-select-all" for="nevera-select-all">
+                    <input type="checkbox" id="nevera-select-all" class="pantry-checkbox" />
+                    <span>Seleccionar todo</span>
+                </label>
+                <span class="tabular-nums">
+                    @(lista.Count == 1 ? "1 alimento" : $"{lista.Count} alimentos")@(hayFiltro ? " (filtrado)" : "")
+                </span>
+            </div>
+
+            <ul class="pantry-list" id="nevera-list">
                 @foreach (var item in lista)
                 {
+                    var nombre = item.IngredienteCatalogoLabel ?? $"Alimento #{item.Id}";
                     var fecha = item.FechaCaducidad.Date;
-                    var estadoInfo = fecha < hoy
-                        ? ("Caducado", "text-bg-danger")
-                        : (fecha <= limiteCerca
-                            ? ("Cerca de caducar", "text-bg-warning")
-                            : ("Perfecto", "text-bg-success"));
-                    <tr>
-                        @if (esAdmin)
-                        {
-                            <td>@item.Id</td>
-                        }
-                        <td class="fw-semibold">@item.IngredienteCatalogoLabel</td>
-                        <td class="text-nowrap">
-                            <div class="d-inline-flex align-items-center gap-2">
-                                <form asp-action="CambiarCantidad" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@item.Id" />
-                                    <input type="hidden" name="delta" value="-1" />
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2 py-0" title="Restar 1" disabled="@(item.Cantidad <= 0)">−</button>
-                                </form>
-                                <span class="badge text-bg-light border fs-6 px-2">@item.Cantidad</span>
-                                <form asp-action="CambiarCantidad" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@item.Id" />
-                                    <input type="hidden" name="delta" value="1" />
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2 py-0" title="Sumar 1">+</button>
-                                </form>
+                    var esCaducado = fecha < hoy;
+                    var esCerca = !esCaducado && fecha <= limiteCerca;
+                    var estadoClase = esCaducado ? "is-expired" : (esCerca ? "is-soon" : "is-ok");
+                    var estadoTexto = esCaducado ? "Caducado" : (esCerca ? "Cerca de caducar" : "Perfecto");
+
+                    <li class="pantry-row @(item.Cantidad <= 0 ? "is-zero" : "")" data-pantry-row>
+                        <input type="checkbox" class="pantry-checkbox" value="@item.Id"
+                               data-bulk-check aria-label="Seleccionar @nombre" />
+
+                        <span class="pantry-cat-icon" title="@FormatearTipo(item.IngredienteTipo)" aria-hidden="true">
+                            @IconoTipo(item.IngredienteTipo)
+                        </span>
+
+                        <div class="pantry-item-info">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="pantry-item-name">@nombre</a>
+                            <div class="pantry-item-meta">
+                                <span class="pantry-status-pill @estadoClase">@estadoTexto</span>
+                                <span>@DescribirCaducidad(item.FechaCaducidad)</span>
+                                @if (esAdmin)
+                                {
+                                    <span>· ID #@item.Id · Nevera #@item.NeveraLabel</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.RecetaLabel))
+                                    {
+                                        <span>· Receta: @item.RecetaLabel</span>
+                                    }
+                                }
                             </div>
-                        </td>
-                        <td>@item.FechaCaducidad.ToString("yyyy-MM-dd")</td>
-                        <td><span class="badge @estadoInfo.Item2">@estadoInfo.Item1</span></td>
-                        @if (esAdmin)
-                        {
-                            <td>#@item.NeveraLabel</td>
-                            <td>@(string.IsNullOrWhiteSpace(item.RecetaLabel) ? "-" : item.RecetaLabel)</td>
-                        }
-                        <td class="text-end text-nowrap">
-                            <form asp-action="ComprobarCaducidad" method="post" class="d-inline">
+                        </div>
+
+                        <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre">
+                            <form asp-action="CambiarCantidad" method="post">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="p_oid" value="@item.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-warning">Comprobar caducidad</button>
+                                <input type="hidden" name="delta" value="-1" />
+                                <input type="hidden" name="returnTipo" value="@((int)filtroTipo)" />
+                                <input type="hidden" name="returnEstado" value="@((int)filtroEstado)" />
+                                <button type="submit" class="pantry-stepper-btn" title="Restar 1"
+                                        aria-label="Restar 1 a @nombre" disabled="@(item.Cantidad <= 0)">−</button>
                             </form>
-                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
-                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
-                        </td>
-                    </tr>
+                            <span class="pantry-stepper-value">@item.Cantidad</span>
+                            <form asp-action="CambiarCantidad" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="p_oid" value="@item.Id" />
+                                <input type="hidden" name="delta" value="1" />
+                                <input type="hidden" name="returnTipo" value="@((int)filtroTipo)" />
+                                <input type="hidden" name="returnEstado" value="@((int)filtroEstado)" />
+                                <button type="submit" class="pantry-stepper-btn" title="Sumar 1"
+                                        aria-label="Sumar 1 a @nombre">+</button>
+                            </form>
+                        </div>
+
+                        <div class="pantry-row-actions">
+                            <form asp-action="ComprobarCaducidad" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="p_oid" value="@item.Id" />
+                                <input type="hidden" name="returnTipo" value="@((int)filtroTipo)" />
+                                <input type="hidden" name="returnEstado" value="@((int)filtroEstado)" />
+                                <button type="submit"
+                                        class="pantry-icon-btn @(esCaducado || esCerca ? "is-warning" : "")"
+                                        title="Comprobar caducidad" aria-label="Comprobar caducidad de @nombre">
+                                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                            <a asp-action="Edit" asp-route-id="@item.Id"
+                               class="pantry-icon-btn" title="Editar" aria-label="Editar @nombre">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <button type="button" class="pantry-icon-btn is-danger"
+                                    title="Eliminar" aria-label="Eliminar @nombre"
+                                    data-delete-trigger
+                                    data-delete-url="@Url.Action("Delete", "IngredienteNevera", new { id = item.Id })"
+                                    data-delete-name="@nombre">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </li>
                 }
-                </tbody>
-            </table>
-        </div>
-    }
-    else
-    {
-        <div class="text-center p-5">
-            <h2 class="h5">Tu nevera está vacía</h2>
-            <p class="text-body-secondary">Añade tu primer alimento o vuelca los productos comprados desde tu lista de la compra.</p>
-            <div class="d-flex justify-content-center gap-2">
-                <a asp-action="Create" class="btn btn-primary">+ Añadir producto</a>
-                <a asp-controller="Nevera" asp-action="RecorrerListaCompra" class="btn btn-outline-primary">Volcar lista de compra</a>
+            </ul>
+        }
+        else if (hayFiltro)
+        {
+            <div class="pantry-empty">
+                <span class="pantry-empty-icon" aria-hidden="true"><i class="bi bi-funnel"></i></span>
+                <h2>Ningún alimento coincide con estos filtros</h2>
+                <p>Prueba a cambiar la categoría o el estado de caducidad, o restablece los filtros para ver toda tu nevera.</p>
+                <div class="pantry-empty-actions">
+                    <a asp-action="Index" class="pantry-btn-primary">Restablecer filtros</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="pantry-empty">
+                <span class="pantry-empty-icon" aria-hidden="true"><i class="bi bi-snow2"></i></span>
+                <h2>Tu nevera está vacía</h2>
+                <p>Tu nevera está vacía. Añade tu primer alimento para ver recetas disponibles con lo que tienes en casa.</p>
+                <div class="pantry-empty-actions">
+                    <a asp-action="Create" class="pantry-btn-primary">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        <span>Añadir alimento</span>
+                    </a>
+                    <a asp-controller="Nevera" asp-action="RecorrerListaCompra" class="pantry-btn-secondary">
+                        <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+                        <span>Volcar lista de compra</span>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* Botón flotante móvil abajo a la derecha (Guía pág. 20) *@
+    <a asp-action="Create" class="pantry-fab" aria-label="Añadir alimento a la nevera">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span>Añadir</span>
+    </a>
+
+    @* Modal de confirmación de eliminación individual (Guía págs. 17-19) *@
+    <div class="modal fade pantry-modal" id="neveraDeleteModal" tabindex="-1"
+         aria-labelledby="neveraDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="neveraDeleteModalLabel">¿Eliminar alimento?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <form id="neveraDeleteForm" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="pantry-btn-danger">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            <span>Eliminar</span>
+                        </button>
+                    </form>
+                    <button type="button" class="pantry-btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
             </div>
         </div>
-    }
     </div>
-</div>
+
+    @* Modal de confirmación de eliminación en bloque (Guía pág. 26) *@
+    <div class="modal fade pantry-modal" id="neveraBulkDeleteModal" tabindex="-1"
+         aria-labelledby="neveraBulkDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="neveraBulkDeleteModalLabel">¿Eliminar los alimentos seleccionados?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="neveraBulkDeleteText">Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <form id="neveraBulkDeleteForm" asp-action="DeleteMultiple" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnTipo" value="@((int)filtroTipo)" />
+                        <input type="hidden" name="returnEstado" value="@((int)filtroEstado)" />
+                        <div id="neveraBulkHiddenIds"></div>
+                        <button type="submit" class="pantry-btn-danger">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            <span>Eliminar</span>
+                        </button>
+                    </form>
+                    <button type="button" class="pantry-btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pantry.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (() => {
+            // Panel plegable de filtros
+            const filterToggle = document.getElementById("nevera-filter-toggle");
+            const filterPanel = document.getElementById("nevera-filter-panel");
+            if (filterToggle && filterPanel) {
+                filterToggle.addEventListener("click", () => {
+                    const willOpen = filterPanel.hidden;
+                    filterPanel.hidden = !willOpen;
+                    filterToggle.setAttribute("aria-expanded", String(willOpen));
+                });
+            }
+
+            // Modal de eliminación individual
+            const deleteModalEl = document.getElementById("neveraDeleteModal");
+            const deleteTitle = document.getElementById("neveraDeleteModalLabel");
+            const deleteForm = document.getElementById("neveraDeleteForm");
+            if (deleteModalEl && deleteTitle && deleteForm && window.bootstrap) {
+                const deleteModal = new bootstrap.Modal(deleteModalEl);
+                document.querySelectorAll("[data-delete-trigger]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const name = btn.getAttribute("data-delete-name") || "este alimento";
+                        const url = btn.getAttribute("data-delete-url");
+                        deleteTitle.textContent = `¿Eliminar «${name}»?`;
+                        deleteForm.setAttribute("action", url);
+                        deleteModal.show();
+                    });
+                });
+            }
+
+            // Selección y eliminación en bloque
+            const checks = Array.from(document.querySelectorAll("[data-bulk-check]"));
+            const selectAll = document.getElementById("nevera-select-all");
+            const bulkBar = document.getElementById("nevera-bulk-bar");
+            const bulkCount = document.getElementById("nevera-bulk-count");
+            const bulkClearBtn = document.getElementById("nevera-bulk-clear-btn");
+            const bulkDeleteBtn = document.getElementById("nevera-bulk-delete-btn");
+            const bulkModalEl = document.getElementById("neveraBulkDeleteModal");
+            const bulkModalTitle = document.getElementById("neveraBulkDeleteModalLabel");
+            const bulkHiddenIds = document.getElementById("neveraBulkHiddenIds");
+
+            const syncBulk = () => {
+                const selected = checks.filter((c) => c.checked);
+                checks.forEach((c) => {
+                    c.closest("[data-pantry-row]")?.classList.toggle("is-selected", c.checked);
+                });
+                if (bulkBar && bulkCount) {
+                    bulkBar.hidden = selected.length === 0;
+                    bulkCount.textContent = selected.length === 1
+                        ? "1 alimento seleccionado"
+                        : `${selected.length} alimentos seleccionados`;
+                }
+                if (selectAll) {
+                    selectAll.checked = checks.length > 0 && selected.length === checks.length;
+                    selectAll.indeterminate = selected.length > 0 && selected.length < checks.length;
+                }
+            };
+
+            checks.forEach((c) => c.addEventListener("change", syncBulk));
+
+            if (selectAll) {
+                selectAll.addEventListener("change", () => {
+                    checks.forEach((c) => { c.checked = selectAll.checked; });
+                    syncBulk();
+                });
+            }
+
+            if (bulkClearBtn) {
+                bulkClearBtn.addEventListener("click", () => {
+                    checks.forEach((c) => { c.checked = false; });
+                    syncBulk();
+                });
+            }
+
+            if (bulkDeleteBtn && bulkModalEl && bulkHiddenIds && window.bootstrap) {
+                const bulkModal = new bootstrap.Modal(bulkModalEl);
+                bulkDeleteBtn.addEventListener("click", () => {
+                    const selected = checks.filter((c) => c.checked);
+                    if (selected.length === 0) return;
+                    bulkHiddenIds.innerHTML = "";
+                    selected.forEach((c) => {
+                        const input = document.createElement("input");
+                        input.type = "hidden";
+                        input.name = "ids";
+                        input.value = c.value;
+                        bulkHiddenIds.appendChild(input);
+                    });
+                    if (bulkModalTitle) {
+                        bulkModalTitle.textContent = selected.length === 1
+                            ? "¿Eliminar el alimento seleccionado?"
+                            : `¿Eliminar los ${selected.length} alimentos seleccionados?`;
+                    }
+                    bulkModal.show();
+                });
+            }
+        })();
+    </script>
+}

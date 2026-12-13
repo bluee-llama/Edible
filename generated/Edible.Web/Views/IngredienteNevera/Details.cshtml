@@ -1,47 +1,106 @@
 @* HARIA-WEB GENERATED sha256:b4c4bdb30912c34cc254ad8a192f72d28cc04a27a2b7a8e8238a54f4ee1769c9 *@
+@using System.Globalization
+@using Edible.Domain.Enums
 @model Edible.Web.ViewModels.IngredienteNeveraViewModel
 
 @{
-    ViewData["Title"] = "Detalles";
+    var esAdmin = User.IsInRole("Administrador");
+    var culturaEs = CultureInfo.GetCultureInfo("es-ES");
+    var nombre = Model.IngredienteCatalogoLabel ?? $"Alimento #{Model.Id}";
+    var hoy = DateTime.Today;
+    var fecha = Model.FechaCaducidad.Date;
+    var esCaducado = fecha < hoy;
+    var esCerca = !esCaducado && fecha <= hoy.AddDays(3);
+    var estadoClase = esCaducado ? "is-expired" : (esCerca ? "is-soon" : "is-ok");
+    var estadoTexto = esCaducado ? "Caducado" : (esCerca ? "Cerca de caducar" : "Perfecto");
+    ViewData["Title"] = nombre;
+
+    string FormatearTipo(TipoIngrediente tipo) => tipo switch
+    {
+        TipoIngrediente.bebidas_alcoholicas => "Bebidas alcohólicas",
+        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "Grasas y aceites",
+        TipoIngrediente.cafe_cacao_te_e_infusiones => "Café, cacao e infusiones",
+        TipoIngrediente.platos_preparados => "Platos preparados",
+        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "Pescados y mariscos",
+        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "Frutas y derivados",
+        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "Zumos y néctares",
+        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "Cereales y harinas",
+        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "Legumbres, frutos secos y especias",
+        TipoIngrediente.carne_y_productos_carnicos => "Carne y productos cárnicos",
+        TipoIngrediente.leche_y_productos_lacteos => "Lácteos",
+        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "Dietas especiales y suplementos",
+        TipoIngrediente.sazonadores_salsas_y_condimentos => "Salsas y condimentos",
+        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "Azúcar y dulces",
+        TipoIngrediente.hortalizas_verduras_y_sus_productos => "Hortalizas y verduras",
+        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "Agua y bebidas",
+        _ => "Sin categoría"
+    };
 }
 
-<div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Detalles</span>
-                <h1 class="h3 mb-1">IngredienteNevera</h1>
-                <p class="text-body-secondary mb-0">Review the complete record information.</p>
+<section class="edible-pantry-page" aria-labelledby="details-nevera-title">
+    <div class="pantry-form-shell">
+        <div class="pantry-form-card">
+            <div class="pantry-form-header">
+                <div>
+                    <span class="pantry-status-pill @estadoClase mb-2">@estadoTexto</span>
+                    <h1 id="details-nevera-title">@nombre</h1>
+                    <p>Detalle del alimento registrado en @(esAdmin ? $"la nevera #{Model.NeveraLabel}" : "tu nevera virtual").</p>
+                </div>
+                <a asp-action="Index" class="pantry-icon-btn" title="Cerrar" aria-label="Volver a la nevera">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
             </div>
-            <div class="card-body p-4">
-                <dl class="row mb-0 gy-2">
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Id)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Id)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Cantidad)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Cantidad)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.FechaCaducidad)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.FechaCaducidad)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.IngredienteCatalogoLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.IngredienteCatalogoLabel)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.NeveraLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.NeveraLabel)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.RecetaLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.RecetaLabel)</dd>
+
+            <div class="pantry-form-body">
+                <dl class="pantry-dl">
+                    <dt>Alimento</dt>
+                    <dd class="fw-semibold">@nombre</dd>
+
+                    <dt>Categoría</dt>
+                    <dd>@FormatearTipo(Model.IngredienteTipo)</dd>
+
+                    <dt>Cantidad disponible</dt>
+                    <dd class="fw-semibold">@Model.Cantidad</dd>
+
+                    <dt>Caduca el</dt>
+                    <dd>@Model.FechaCaducidad.ToString("dd/MM/yyyy", culturaEs) (@Model.FechaCaducidad.ToString("d 'de' MMMM 'de' yyyy", culturaEs))</dd>
+
+                    @if (esAdmin)
+                    {
+                        <dt>ID</dt>
+                        <dd>#@Model.Id</dd>
+
+                        <dt>Nevera</dt>
+                        <dd>#@Model.NeveraLabel</dd>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.RecetaLabel))
+                        {
+                            <dt>Receta asociada</dt>
+                            <dd>@Model.RecetaLabel</dd>
+                        }
+                    }
                 </dl>
-
-
             </div>
-            <div class="card-footer bg-body p-4">
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                <form asp-action="ComprobarCaducidad" method="post" class="d-inline">
+
+            <div class="pantry-form-footer">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="pantry-btn-primary">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    <span>Editar</span>
+                </a>
+                <form asp-action="ComprobarCaducidad" method="post" class="m-0">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="p_oid" value="@Model.Id" />
-                    <button type="submit" class="btn btn-outline-warning">Comprobar caducidad</button>
+                    <button type="submit" class="pantry-btn-secondary">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                        <span>Comprobar caducidad</span>
+                    </button>
                 </form>
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-                <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
-            </div>
+                <a asp-action="Index" class="pantry-btn-tertiary">Volver a la nevera</a>
             </div>
         </div>
     </div>
-</div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pantry.css" asp-append-version="true" />
+}

@@ -1,0 +1,1278 @@
+/* ==========================================================================
+   EDIBLE · Nevera Virtual y Lista de la Compra (Mockups CU-04/05/07 + Guía)
+   Retícula 8 px · Paleta fuego de cocina · Modo claro y modo oscuro
+   ========================================================================== */
+
+.edible-pantry-page {
+    --pantry-wine: #4f000b;
+    --pantry-primary: var(--edible-primary, #720026);
+    --pantry-primary-hover: #4f000b;
+    --pantry-primary-ink: #ffffff;
+    --pantry-accent: var(--edible-accent, #ce4257);
+    --pantry-coral: var(--edible-coral, #ff7f51);
+    --pantry-sandy: var(--edible-sandy, #ff9b54);
+    --pantry-danger: #b3261e;
+    --pantry-danger-hover: #8f1d17;
+    --pantry-surface: var(--edible-surface, #ffffff);
+    --pantry-surface-soft: #faf6f0;
+    --pantry-text: var(--edible-text, #1e0a0d);
+    --pantry-muted: var(--edible-text-muted, #5c474a);
+    --pantry-border: var(--edible-border, rgba(79, 0, 11, .14));
+    --pantry-soft-bg: rgba(114, 0, 38, .08);
+    --pantry-row-hover: rgba(114, 0, 38, .035);
+    --pantry-shadow: 0 6px 20px rgba(79, 0, 11, .06);
+
+    --status-ok-bg: #e8f5ec;
+    --status-ok-text: #1b6535;
+    --status-warn-bg: #fff2e2;
+    --status-warn-text: #8c3d00;
+    --status-bad-bg: #fdebec;
+    --status-bad-text: #9d1c16;
+
+    max-width: 1040px;
+    margin: 0 auto;
+    color: var(--pantry-text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+[data-bs-theme="dark"] .edible-pantry-page {
+    --pantry-wine: #faf6f0;
+    --pantry-primary: var(--edible-primary, #ff7f51);
+    --pantry-primary-hover: #ff9b54;
+    --pantry-primary-ink: #1a080a;
+    --pantry-danger: #d9382f;
+    --pantry-danger-hover: #b3261e;
+    --pantry-surface: var(--edible-surface, #260e11);
+    --pantry-surface-soft: #1d0a0c;
+    --pantry-text: var(--edible-text, #faf6f0);
+    --pantry-muted: var(--edible-text-muted, #b8a8a6);
+    --pantry-border: var(--edible-border, rgba(250, 246, 240, .14));
+    --pantry-soft-bg: rgba(255, 127, 81, .15);
+    --pantry-row-hover: rgba(255, 127, 81, .06);
+    --pantry-shadow: 0 8px 24px rgba(0, 0, 0, .32);
+
+    --status-ok-bg: rgba(46, 160, 88, .18);
+    --status-ok-text: #7ee2a3;
+    --status-warn-bg: rgba(255, 155, 84, .18);
+    --status-warn-text: #ffbc7d;
+    --status-bad-bg: rgba(217, 56, 47, .22);
+    --status-bad-text: #ff948e;
+}
+
+.edible-pantry-page h1,
+.edible-pantry-page h2,
+.edible-pantry-page h3 {
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    color: var(--pantry-text);
+    font-weight: 700;
+}
+
+.edible-pantry-page .tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Botones oficiales (Guía de Estilo págs. 18-21) ---------- */
+
+.pantry-btn-primary,
+.pantry-btn-secondary,
+.pantry-btn-tertiary,
+.pantry-btn-danger {
+    display: inline-flex;
+    min-height: 40px;
+    min-width: 88px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+
+.pantry-btn-primary {
+    border: 1px solid var(--pantry-primary);
+    background: var(--pantry-primary);
+    color: var(--pantry-primary-ink);
+}
+
+.pantry-btn-primary:hover,
+.pantry-btn-primary:focus-visible {
+    border-color: var(--pantry-primary-hover);
+    background: var(--pantry-primary-hover);
+    color: var(--pantry-primary-ink);
+}
+
+.pantry-btn-primary:active {
+    opacity: .9;
+}
+
+.pantry-btn-secondary {
+    border: 1px solid var(--pantry-primary);
+    background: transparent;
+    color: var(--pantry-primary);
+}
+
+.pantry-btn-secondary:hover,
+.pantry-btn-secondary:focus-visible {
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-text);
+}
+
+.pantry-btn-tertiary {
+    min-width: auto;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--pantry-primary);
+}
+
+.pantry-btn-tertiary:hover,
+.pantry-btn-tertiary:focus-visible {
+    color: var(--pantry-text);
+    text-decoration: underline;
+}
+
+.pantry-btn-danger {
+    border: 1px solid var(--pantry-danger);
+    background: var(--pantry-danger);
+    color: #ffffff;
+}
+
+.pantry-btn-danger:hover,
+.pantry-btn-danger:focus-visible {
+    border-color: var(--pantry-danger-hover);
+    background: var(--pantry-danger-hover);
+    color: #ffffff;
+}
+
+.pantry-btn-primary:disabled,
+.pantry-btn-secondary:disabled,
+.pantry-btn-danger:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+/* Botón solo icono 40x40 px (Guía pág. 18) */
+.pantry-icon-btn {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--pantry-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--pantry-muted);
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.pantry-icon-btn:hover,
+.pantry-icon-btn:focus-visible {
+    border-color: var(--pantry-primary);
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-primary);
+}
+
+.pantry-icon-btn.is-warning {
+    border-color: rgba(255, 127, 81, .45);
+    background: var(--status-warn-bg);
+    color: var(--status-warn-text);
+}
+
+.pantry-icon-btn.is-danger:hover,
+.pantry-icon-btn.is-danger:focus-visible {
+    border-color: var(--pantry-danger);
+    background: var(--status-bad-bg);
+    color: var(--pantry-danger);
+}
+
+.edible-pantry-page a:focus-visible,
+.edible-pantry-page button:focus-visible,
+.edible-pantry-page input:focus-visible,
+.edible-pantry-page select:focus-visible {
+    outline: 2px solid var(--pantry-coral);
+    outline-offset: 2px;
+}
+
+/* ---------- Cabecera principal (título + Filtros + Añadir) ---------- */
+
+.pantry-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.pantry-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+}
+
+.pantry-title-group h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3.6vw, 2rem);
+    line-height: 1.15;
+}
+
+.pantry-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-primary);
+    font-size: .8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.pantry-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.pantry-filter-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pantry-coral);
+}
+
+/* ---------- Panel de filtros plegable (Mockup Filtros + Guía pág. 22/26) ---------- */
+
+.pantry-filter-panel {
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid var(--pantry-border);
+    border-radius: 12px;
+    background: var(--pantry-surface);
+    box-shadow: var(--pantry-shadow);
+}
+
+.pantry-filter-panel[hidden] {
+    display: none !important;
+}
+
+.pantry-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.pantry-field-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--pantry-text);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.edible-pantry-page .form-control,
+.edible-pantry-page .form-select {
+    min-height: 44px;
+    border-color: var(--pantry-border);
+    border-radius: 8px;
+    background-color: var(--pantry-surface);
+    color: var(--pantry-text);
+    font-size: .925rem;
+}
+
+.edible-pantry-page .form-control:focus,
+.edible-pantry-page .form-select:focus {
+    border-color: var(--pantry-primary);
+    box-shadow: 0 0 0 .2rem rgba(255, 127, 81, .22);
+}
+
+/* Radio buttons visibles para 2-5 opciones (Guía pág. 22) */
+.pantry-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pantry-radio-pill {
+    position: relative;
+}
+
+.pantry-radio-pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pantry-radio-pill label {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid var(--pantry-border);
+    border-radius: 8px;
+    background: var(--pantry-surface-soft);
+    color: var(--pantry-text);
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.pantry-radio-pill input:checked + label {
+    border-color: var(--pantry-primary);
+    background: var(--pantry-primary);
+    color: var(--pantry-primary-ink);
+}
+
+.pantry-radio-pill input:focus-visible + label {
+    outline: 2px solid var(--pantry-coral);
+    outline-offset: 2px;
+}
+
+.pantry-filter-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--pantry-border);
+}
+
+.pantry-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ---------- Avisos persistentes de caducidad (Guía págs. 17 y 25) ---------- */
+
+.pantry-alerts-stack {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.pantry-alert-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--pantry-border);
+    border-left-width: 4px;
+    border-radius: 10px;
+    background: var(--pantry-surface);
+    box-shadow: var(--pantry-shadow);
+}
+
+.pantry-alert-banner.is-expired {
+    border-left-color: var(--pantry-danger);
+    background: var(--status-bad-bg);
+    color: var(--status-bad-text);
+}
+
+.pantry-alert-banner.is-soon {
+    border-left-color: var(--pantry-coral);
+    background: var(--status-warn-bg);
+    color: var(--status-warn-text);
+}
+
+.pantry-alert-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 280px;
+}
+
+.pantry-alert-copy > i {
+    margin-top: 2px;
+    font-size: 1.2rem;
+    flex: 0 0 auto;
+}
+
+.pantry-alert-copy strong {
+    display: block;
+    font-size: .92rem;
+    margin-bottom: 2px;
+}
+
+.pantry-alert-copy span {
+    display: block;
+    font-size: .85rem;
+    opacity: .94;
+}
+
+/* ---------- Barra de selección y acciones en bloque (Guía pág. 26) ---------- */
+
+.pantry-bulk-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--pantry-primary);
+    border-radius: 10px;
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-bulk-bar[hidden] {
+    display: none !important;
+}
+
+.pantry-bulk-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.pantry-bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ---------- Lista de alimentos estilo Mockup Nevera ---------- */
+
+.pantry-list-card {
+    overflow: hidden;
+    border: 1px solid var(--pantry-border);
+    border-radius: 12px;
+    background: var(--pantry-surface);
+    box-shadow: var(--pantry-shadow);
+}
+
+.pantry-list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--pantry-border);
+    background: var(--pantry-surface-soft);
+    font-size: .84rem;
+    color: var(--pantry-muted);
+}
+
+.pantry-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--pantry-text);
+}
+
+.pantry-checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--pantry-border);
+    border-radius: 5px;
+    accent-color: var(--pantry-primary);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.pantry-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pantry-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--pantry-border);
+    transition: background-color .14s ease;
+}
+
+.pantry-row:last-child {
+    border-bottom: 0;
+}
+
+.pantry-row:hover {
+    background: var(--pantry-row-hover);
+}
+
+.pantry-row.is-selected {
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-row.is-zero {
+    opacity: .68;
+}
+
+.pantry-row-compact {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.pantry-cat-icon {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--pantry-surface-soft);
+    border: 1px solid var(--pantry-border);
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.pantry-item-info {
+    min-width: 0;
+}
+
+.pantry-item-name {
+    display: inline-block;
+    color: var(--pantry-text);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.pantry-item-name:hover {
+    color: var(--pantry-primary);
+    text-decoration: underline;
+}
+
+.pantry-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    color: var(--pantry-muted);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pantry-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pantry-status-pill.is-ok {
+    background: var(--status-ok-bg);
+    color: var(--status-ok-text);
+}
+
+.pantry-status-pill.is-soon {
+    background: var(--status-warn-bg);
+    color: var(--status-warn-text);
+}
+
+.pantry-status-pill.is-expired {
+    background: var(--status-bad-bg);
+    color: var(--status-bad-text);
+}
+
+/* Stepper − [ N ] + fiel al mockup de Nevera */
+.pantry-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--pantry-border);
+    border-radius: 8px;
+    background: var(--pantry-surface);
+    overflow: hidden;
+}
+
+.pantry-stepper form {
+    margin: 0;
+    display: flex;
+}
+
+.pantry-stepper-btn {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--pantry-primary);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .14s ease, color .14s ease;
+}
+
+.pantry-stepper-btn:hover:not(:disabled) {
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-stepper-btn:disabled {
+    opacity: .3;
+    cursor: not-allowed;
+}
+
+.pantry-stepper-value {
+    display: inline-grid;
+    min-width: 44px;
+    height: 36px;
+    padding: 0 8px;
+    place-items: center;
+    border-left: 1px solid var(--pantry-border);
+    border-right: 1px solid var(--pantry-border);
+    color: var(--pantry-text);
+    font-size: .92rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.pantry-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pantry-row-actions form {
+    margin: 0;
+}
+
+/* ---------- Lista de la compra (Mockup "Lista" + Guía pág. 24) ---------- */
+
+.pantry-shop-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--pantry-border);
+    transition: background-color .14s ease;
+}
+
+.pantry-shop-row.has-bulk {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+}
+
+.pantry-shop-row:last-child {
+    border-bottom: 0;
+}
+
+.pantry-shop-row:hover {
+    background: var(--pantry-row-hover);
+}
+
+.pantry-shop-row.is-selected {
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-shop-row.is-bought {
+    background: var(--pantry-surface-soft);
+}
+
+.pantry-shop-row.is-bought .pantry-item-name {
+    text-decoration: line-through;
+    color: var(--pantry-muted);
+}
+
+.pantry-shop-check-form {
+    margin: 0;
+    display: inline-flex;
+}
+
+.pantry-shop-check-btn {
+    display: inline-grid;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    place-items: center;
+    border: 2px solid var(--pantry-primary);
+    border-radius: 7px;
+    background: transparent;
+    color: transparent;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color .14s ease, color .14s ease, border-color .14s ease, transform .14s ease;
+}
+
+.pantry-shop-check-btn:hover {
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-primary);
+}
+
+.pantry-shop-check-btn.is-checked {
+    border-color: var(--pantry-primary);
+    background: var(--pantry-primary);
+    color: var(--pantry-primary-ink);
+}
+
+.pantry-shop-check-btn.is-checked:hover {
+    border-color: var(--pantry-primary-hover);
+    background: var(--pantry-primary-hover);
+    color: var(--pantry-primary-ink);
+}
+
+.pantry-section-divider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--pantry-border);
+    border-bottom: 1px solid var(--pantry-border);
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-section-divider-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--pantry-text);
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.pantry-volcar-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    border: 1px solid var(--pantry-primary);
+    border-radius: 12px;
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-volcar-copy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.pantry-volcar-copy > i {
+    color: var(--pantry-primary);
+    font-size: 1.35rem;
+    flex: 0 0 auto;
+}
+
+.pantry-volcar-copy strong {
+    display: block;
+    font-size: .95rem;
+}
+
+.pantry-volcar-copy span {
+    display: block;
+    color: var(--pantry-muted);
+    font-size: .84rem;
+}
+
+.pantry-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.pantry-compare-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--pantry-border);
+    background: var(--pantry-surface-soft);
+}
+
+.pantry-compare-head h2 {
+    margin: 0 0 4px;
+    font-size: 1.08rem;
+}
+
+.pantry-compare-head p {
+    margin: 0;
+    color: var(--pantry-muted);
+    font-size: .84rem;
+}
+
+.pantry-compare-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--pantry-border);
+}
+
+.pantry-compare-row:last-child {
+    border-bottom: 0;
+}
+
+.pantry-compare-row.is-ready {
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-compare-row-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Formularios (Añadir / Editar / Detalles / Eliminar / Filtrar) ---------- */
+
+.pantry-form-shell {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.pantry-form-card {
+    overflow: hidden;
+    border: 1px solid var(--pantry-border);
+    border-radius: 16px;
+    background: var(--pantry-surface);
+    box-shadow: var(--pantry-shadow);
+}
+
+.pantry-form-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid var(--pantry-border);
+}
+
+.pantry-form-header h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+}
+
+.pantry-form-header p {
+    margin: 0;
+    color: var(--pantry-muted);
+    font-size: .9rem;
+}
+
+.pantry-form-body {
+    padding: 24px;
+    display: grid;
+    gap: 20px;
+}
+
+.pantry-form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 24px 24px;
+    border-top: 1px solid var(--pantry-border);
+}
+
+/* Autocompletado de ingrediente (Mockup "Añadir producto" + Guía pág. 23) */
+.pantry-autocomplete {
+    position: relative;
+}
+
+.pantry-autocomplete-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pantry-autocomplete-input-wrap > i {
+    position: absolute;
+    left: 14px;
+    color: var(--pantry-primary);
+    pointer-events: none;
+}
+
+.pantry-autocomplete-input-wrap input[type="text"] {
+    padding-left: 40px;
+    padding-right: 40px;
+}
+
+.pantry-autocomplete-clear {
+    position: absolute;
+    right: 6px;
+    display: inline-grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--pantry-muted);
+    cursor: pointer;
+}
+
+.pantry-autocomplete-clear:hover {
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-primary);
+}
+
+.pantry-autocomplete-list {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid var(--pantry-border);
+    border-radius: 10px;
+    background: var(--pantry-surface);
+    box-shadow: 0 12px 28px rgba(79, 0, 11, .16);
+}
+
+[data-bs-theme="dark"] .pantry-autocomplete-list {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .5);
+}
+
+.pantry-autocomplete-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--pantry-text);
+    font-size: .92rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pantry-autocomplete-item:hover,
+.pantry-autocomplete-item:focus-visible,
+.pantry-autocomplete-item.is-active {
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-primary);
+    font-weight: 600;
+}
+
+.pantry-autocomplete-empty {
+    padding: 10px 12px;
+    color: var(--pantry-muted);
+    font-size: .85rem;
+}
+
+/* Input numérico con − y + en formulario (Guía pág. 22) */
+.pantry-qty-control {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--pantry-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--pantry-surface);
+}
+
+.pantry-qty-control button {
+    display: inline-grid;
+    width: 44px;
+    min-height: 44px;
+    place-items: center;
+    border: 0;
+    background: var(--pantry-surface-soft);
+    color: var(--pantry-primary);
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pantry-qty-control button:hover {
+    background: var(--pantry-soft-bg);
+}
+
+.pantry-qty-control input {
+    width: 92px;
+    min-height: 44px;
+    border: 0 !important;
+    border-left: 1px solid var(--pantry-border) !important;
+    border-right: 1px solid var(--pantry-border) !important;
+    border-radius: 0 !important;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: none !important;
+}
+
+.pantry-date-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.pantry-chip-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--pantry-border);
+    border-radius: 999px;
+    background: var(--pantry-surface-soft);
+    color: var(--pantry-muted);
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+
+.pantry-chip-btn:hover {
+    border-color: var(--pantry-primary);
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-primary);
+}
+
+/* Detalles DL limpio */
+.pantry-dl {
+    display: grid;
+    grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
+    gap: 12px 16px;
+    margin: 0;
+}
+
+.pantry-dl dt {
+    color: var(--pantry-muted);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.pantry-dl dd {
+    margin: 0;
+    color: var(--pantry-text);
+    font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Estado vacío (Guía pág. 17) ---------- */
+
+.pantry-empty {
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.pantry-empty-icon {
+    display: inline-grid;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 16px;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--pantry-soft-bg);
+    color: var(--pantry-primary);
+    font-size: 1.65rem;
+}
+
+.pantry-empty h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+}
+
+.pantry-empty p {
+    max-width: 440px;
+    margin: 0 auto 24px;
+    color: var(--pantry-muted);
+    font-size: .94rem;
+}
+
+.pantry-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ---------- Modal de confirmación de eliminación (Guía págs. 17-19) ---------- */
+
+.pantry-modal .modal-content {
+    border: 1px solid var(--pantry-border);
+    border-radius: 14px;
+    background: var(--pantry-surface);
+    color: var(--pantry-text);
+}
+
+.pantry-modal .modal-header {
+    border-bottom-color: var(--pantry-border);
+}
+
+.pantry-modal .modal-title {
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.pantry-modal .modal-footer {
+    border-top-color: var(--pantry-border);
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ---------- Botón flotante móvil (Guía pág. 20) ---------- */
+
+.pantry-fab {
+    display: none;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 767.98px) {
+    .pantry-btn-primary,
+    .pantry-btn-secondary,
+    .pantry-btn-danger {
+        min-height: 44px;
+    }
+
+    .pantry-desktop-create {
+        display: none !important;
+    }
+
+    .pantry-fab {
+        position: fixed;
+        right: 16px;
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        z-index: 1025;
+        display: inline-flex;
+        min-width: 56px;
+        height: 56px;
+        padding: 0 18px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--pantry-primary);
+        color: var(--pantry-primary-ink);
+        font-size: .9rem;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 8px 22px rgba(79, 0, 11, .32);
+    }
+
+    .pantry-fab:hover,
+    .pantry-fab:focus-visible {
+        background: var(--pantry-primary-hover);
+        color: var(--pantry-primary-ink);
+    }
+
+    .pantry-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pantry-row {
+        grid-template-columns: auto auto minmax(0, 1fr);
+        row-gap: 10px;
+    }
+
+    .pantry-row-compact {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .pantry-shop-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 10px;
+    }
+
+    .pantry-shop-row.has-bulk {
+        grid-template-columns: auto auto minmax(0, 1fr);
+    }
+
+    .pantry-shop-row .pantry-stepper {
+        grid-column: 2 / -1;
+        justify-self: start;
+    }
+
+    .pantry-shop-row .pantry-row-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px dashed var(--pantry-border);
+    }
+
+    .pantry-compare-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pantry-row .pantry-stepper {
+        grid-column: 2 / 4;
+        justify-self: start;
+    }
+
+    .pantry-row .pantry-row-actions {
+        grid-column: 1 / 4;
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px dashed var(--pantry-border);
+    }
+
+    .pantry-form-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pantry-form-footer > a,
+    .pantry-form-footer > button,
+    .pantry-form-footer > form {
+        width: 100%;
+    }
+
+    .pantry-form-footer > form > button {
+        width: 100%;
+    }
+
+    .pantry-modal .modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pantry-modal .modal-footer > button,
+    .pantry-modal .modal-footer > form,
+    .pantry-modal .modal-footer > form > button {
+        width: 100%;
+    }
+
+    .pantry-dl {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .pantry-dl dd {
+        margin-bottom: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pantry-btn-primary,
+    .pantry-btn-secondary,
+    .pantry-btn-danger,
+    .pantry-icon-btn,
+    .pantry-row,
+    .pantry-stepper-btn {
+        transition: none;
+    }
+}

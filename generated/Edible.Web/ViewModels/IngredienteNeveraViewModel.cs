@@ -47,7 +47,9 @@ public sealed class IngredienteNeveraViewModel : IValidatableObject
     /*PROTECTED REGION END*/
 
     /*PROTECTED REGION ID(IngredienteNeveraViewModel_manual) ENABLED START*/
-    // Add custom properties and validation here.
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public Edible.Domain.Enums.TipoIngrediente IngredienteTipo { get; set; } = Edible.Domain.Enums.TipoIngrediente.ninguno;
+
     private IEnumerable<ValidationResult> ValidateAdditional(ValidationContext validationContext)
     {
         yield break;

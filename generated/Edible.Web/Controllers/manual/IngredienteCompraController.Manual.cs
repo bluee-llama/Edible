@@ -121,4 +121,70 @@ public partial class IngredienteCompraController
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }
+
+    // ------------------------------------------------------------------
+    // CambiarCantidad (+ / - directo en Mi Lista de la Compra)
+    // ------------------------------------------------------------------
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarCantidad(int p_oid, int delta)
+    {
+        var entity = await _ingredienteCompraService.ReadOIDAsync(p_oid);
+        if (entity is null) return NotFound();
+        if (!await CanAccessCompraItemAsync(entity)) return Forbid();
+
+        var nuevaCantidad = Math.Max(1, entity.Cantidad + delta);
+        var nombre = entity.IngredienteCatalogo?.Nombre ?? $"#{entity.Id}";
+
+        try
+        {
+            await _ingredienteCompraService.ModifyAsync(
+                p_oid,
+                nuevaCantidad,
+                default,
+                entity.Comprado,
+                entity.Nevera?.Id ?? 0,
+                entity.ListaCompra?.Id ?? 0,
+                entity.IngredienteCatalogo?.Id ?? 0);
+            TempData["Success"] = $"Cantidad de «{nombre}» actualizada a {nuevaCantidad}.";
+        }
+        catch (ModelException error)
+        {
+            TempData["Error"] = error.InnerException?.Message ?? error.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ------------------------------------------------------------------
+    // DeleteMultiple (Guía de estilo pág. 26: selección y acciones en bloque)
+    // ------------------------------------------------------------------
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteMultiple(int[] ids)
+    {
+        if (ids is null || ids.Length == 0)
+        {
+            TempData["Warning"] = "No has seleccionado ningún producto.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var eliminados = 0;
+        foreach (var id in ids.Distinct())
+        {
+            var entity = await _ingredienteCompraService.ReadOIDAsync(id);
+            if (entity is null) continue;
+            if (!await CanAccessCompraItemAsync(entity)) return Forbid();
+            await _ingredienteCompraService.DestroyAsync(id);
+            eliminados++;
+        }
+
+        TempData["Success"] = eliminados == 1
+            ? "Producto eliminado de la lista."
+            : $"{eliminados} productos eliminados de la lista.";
+
+        return RedirectToAction(nameof(Index));
+    }
 }

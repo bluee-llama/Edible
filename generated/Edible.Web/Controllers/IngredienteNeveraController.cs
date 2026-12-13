@@ -45,7 +45,52 @@ public partial class IngredienteNeveraController : Controller
                 .OrderBy(e => e.FechaCaducidad)
                 .ToList();
         }
-        return View(entities.Select(IngredienteNeveraAssembler.ToViewModel).ToList());
+        else
+        {
+            entities = entities.OrderBy(e => e.FechaCaducidad).ToList();
+        }
+
+        var todos = entities.Select(IngredienteNeveraAssembler.ToViewModelWithMeta).ToList();
+
+        var filtroTipo = TipoIngrediente.ninguno;
+        var filtroEstado = EstadoCaducidad.ninguno;
+        if (Request?.Query.TryGetValue("tipo", out var tipoRaw) == true &&
+            Enum.TryParse<TipoIngrediente>(tipoRaw.ToString(), ignoreCase: true, out var parsedTipo) &&
+            Enum.IsDefined(typeof(TipoIngrediente), parsedTipo))
+        {
+            filtroTipo = parsedTipo;
+        }
+        if (Request?.Query.TryGetValue("estado", out var estadoRaw) == true &&
+            Enum.TryParse<EstadoCaducidad>(estadoRaw.ToString(), ignoreCase: true, out var parsedEstado) &&
+            Enum.IsDefined(typeof(EstadoCaducidad), parsedEstado))
+        {
+            filtroEstado = parsedEstado;
+        }
+
+        var hoy = DateTime.Today;
+        var limiteCerca = hoy.AddDays(3);
+        var filtrados = todos.AsEnumerable();
+        if (filtroTipo != TipoIngrediente.ninguno)
+        {
+            filtrados = filtrados.Where(i => i.IngredienteTipo == filtroTipo);
+        }
+        if (filtroEstado != EstadoCaducidad.ninguno)
+        {
+            filtrados = filtroEstado switch
+            {
+                EstadoCaducidad.caducado => filtrados.Where(i => i.FechaCaducidad.Date < hoy),
+                EstadoCaducidad.cerca => filtrados.Where(i => i.FechaCaducidad.Date >= hoy && i.FechaCaducidad.Date <= limiteCerca),
+                EstadoCaducidad.perfecto => filtrados.Where(i => i.FechaCaducidad.Date > limiteCerca),
+                _ => filtrados
+            };
+        }
+
+        ViewData["FiltroTipo"] = filtroTipo;
+        ViewData["FiltroEstado"] = filtroEstado;
+        ViewData["TotalSinFiltro"] = todos.Count;
+        ViewData["AlertasCaducados"] = todos.Where(i => i.Cantidad > 0 && i.FechaCaducidad.Date < hoy).ToList();
+        ViewData["AlertasCerca"] = todos.Where(i => i.Cantidad > 0 && i.FechaCaducidad.Date >= hoy && i.FechaCaducidad.Date <= limiteCerca).ToList();
+        return View(filtrados.ToList());
     /*PROTECTED REGION END*/
     }
 
@@ -59,7 +104,7 @@ public partial class IngredienteNeveraController : Controller
         var entity = await _ingredienteNeveraService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
         if (!await CanAccessNeveraItemAsync(entity)) return Forbid();
-        return View(IngredienteNeveraAssembler.ToViewModel(entity));
+        return View(IngredienteNeveraAssembler.ToViewModelWithMeta(entity));
     /*PROTECTED REGION END*/
     }
 
@@ -249,7 +294,7 @@ public partial class IngredienteNeveraController : Controller
         var entity = await _ingredienteNeveraService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
         if (!await CanAccessNeveraItemAsync(entity)) return Forbid();
-        return View(IngredienteNeveraAssembler.ToViewModel(entity));
+        return View(IngredienteNeveraAssembler.ToViewModelWithMeta(entity));
     /*PROTECTED REGION END*/
     }
 

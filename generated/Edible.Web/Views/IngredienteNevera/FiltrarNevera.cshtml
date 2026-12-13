@@ -4,144 +4,211 @@
 
 @{
     var esAdmin = User.IsInRole("Administrador");
-    ViewData["Title"] = esAdmin ? "Filtrar ingredientes de la nevera" : "Filtrar mi nevera";
-    var tipos = Html.GetEnumSelectList<TipoIngrediente>();
-    var estados = Html.GetEnumSelectList<EstadoCaducidad>();
+    var culturaEs = CultureInfo.GetCultureInfo("es-ES");
+    ViewData["Title"] = esAdmin ? "Filtrar neveras por fechas" : "Filtrar mi nevera";
     var fechaActualStr = Model.FechaActual.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     var fechaLimiteStr = Model.FechaLimiteCerca.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    string FormatearTipo(TipoIngrediente tipo) => tipo switch
+    {
+        TipoIngrediente.bebidas_alcoholicas => "Bebidas alcohólicas",
+        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "Grasas y aceites",
+        TipoIngrediente.cafe_cacao_te_e_infusiones => "Café, cacao e infusiones",
+        TipoIngrediente.platos_preparados => "Platos preparados",
+        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "Pescados y mariscos",
+        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "Frutas y derivados",
+        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "Zumos y néctares",
+        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "Cereales y harinas",
+        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "Legumbres, frutos secos y especias",
+        TipoIngrediente.carne_y_productos_carnicos => "Carne y productos cárnicos",
+        TipoIngrediente.leche_y_productos_lacteos => "Lácteos",
+        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "Dietas especiales y suplementos",
+        TipoIngrediente.sazonadores_salsas_y_condimentos => "Salsas y condimentos",
+        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "Azúcar y dulces",
+        TipoIngrediente.hortalizas_verduras_y_sus_productos => "Hortalizas y verduras",
+        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "Agua y bebidas",
+        _ => "Ninguno"
+    };
+
+    string IconoTipo(TipoIngrediente tipo) => tipo switch
+    {
+        TipoIngrediente.bebidas_alcoholicas => "🍷",
+        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "🫒",
+        TipoIngrediente.cafe_cacao_te_e_infusiones => "☕",
+        TipoIngrediente.platos_preparados => "🍽️",
+        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "🐟",
+        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "🍎",
+        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "🧃",
+        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "🌾",
+        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "🫘",
+        TipoIngrediente.carne_y_productos_carnicos => "🥩",
+        TipoIngrediente.leche_y_productos_lacteos => "🥛",
+        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "✨",
+        TipoIngrediente.sazonadores_salsas_y_condimentos => "🧂",
+        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "🍯",
+        TipoIngrediente.hortalizas_verduras_y_sus_productos => "🥦",
+        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "💧",
+        _ => "🥗"
+    };
+
+    var tiposOrdenados = Enum.GetValues(typeof(TipoIngrediente))
+        .Cast<TipoIngrediente>()
+        .Where(t => t != TipoIngrediente.ninguno)
+        .OrderBy(FormatearTipo, StringComparer.Create(culturaEs, ignoreCase: true))
+        .ToList();
 }
 
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-body p-4">
-        <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Filtro</span>
-        <h1 class="h3 mb-1">@(esAdmin ? "Filtrar ingredientes de la nevera" : "Filtrar alimentos de mi nevera")</h1>
-        <p class="text-body-secondary mb-0">
-            Filtra el stock por categoría de alimento, fechas de referencia y estado de caducidad.
-        </p>
-    </div>
-    <form method="get" asp-action="FiltrarNevera">
-        <div class="card-body p-4">
-            <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
-            <div class="row g-3">
-                @if (esAdmin)
-                {
-                    <div class="col-md-6 col-lg-4">
-                        <label for="p_nevera_oid" class="form-label">Nevera</label>
-                        <select id="p_nevera_oid" name="p_nevera_oid" class="form-select" required>
-                            <option value="0">Selecciona una nevera...</option>
-                            @foreach (var item in Model.NeveraOptions)
+<section class="edible-pantry-page" aria-labelledby="filtrar-nevera-title">
+    <header class="pantry-header">
+        <div class="pantry-title-group">
+            <h1 id="filtrar-nevera-title">@(esAdmin ? "Filtrar neveras" : "Filtrar mi nevera")</h1>
+        </div>
+        <div class="pantry-header-actions">
+            <a asp-action="Index" class="pantry-btn-secondary">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Volver a la nevera</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="pantry-form-card mb-4">
+        <form method="get" asp-action="FiltrarNevera">
+            <div class="pantry-form-body">
+                <div asp-validation-summary="All" class="alert alert-danger py-2 mb-0" role="alert"></div>
+
+                <div class="row g-3">
+                    @if (esAdmin)
+                    {
+                        <div class="col-md-6">
+                            <label for="p_nevera_oid" class="pantry-field-label">Nevera</label>
+                            <select id="p_nevera_oid" name="p_nevera_oid" class="form-select" required>
+                                <option value="0">Selecciona una nevera...</option>
+                                @foreach (var item in Model.NeveraOptions)
+                                {
+                                    <option value="@item.Value" selected="@(item.Value == Model.NeveraId.ToString(CultureInfo.InvariantCulture))">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    else
+                    {
+                        <input type="hidden" name="p_nevera_oid" value="@Model.NeveraId" />
+                    }
+
+                    <div class="@(esAdmin ? "col-md-6" : "col-12")">
+                        <label for="p_tipo" class="pantry-field-label">Tipo de ingrediente</label>
+                        <select id="p_tipo" name="p_tipo" class="form-select">
+                            <option value="0" selected="@(Model.Tipo == TipoIngrediente.ninguno)">Ninguno (todos)</option>
+                            @foreach (var tipo in tiposOrdenados)
                             {
-                                <option value="@item.Value" selected="@(item.Value == Model.NeveraId.ToString(CultureInfo.InvariantCulture))">@item.Text</option>
+                                <option value="@((int)tipo)" selected="@(Model.Tipo == tipo)">@FormatearTipo(tipo)</option>
                             }
                         </select>
                     </div>
-                }
-                else
-                {
-                    <input type="hidden" name="p_nevera_oid" value="@Model.NeveraId" />
-                }
-                <div class="col-md-6 @(esAdmin ? "col-lg-4" : "col-lg-6")">
-                    <label for="p_tipo" class="form-label">Tipo de ingrediente</label>
-                    <select id="p_tipo" name="p_tipo" class="form-select">
-                        @foreach (var item in tipos)
-                        {
-                            <option value="@item.Value" selected="@(item.Value == ((int)Model.Tipo).ToString(CultureInfo.InvariantCulture))">@(item.Text == "ninguno" ? "Cualquiera" : item.Text)</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-6 @(esAdmin ? "col-lg-4" : "col-lg-6")">
-                    <label for="p_estado" class="form-label">Estado de caducidad</label>
-                    <select id="p_estado" name="p_estado" class="form-select">
-                        @foreach (var item in estados)
-                        {
-                            <option value="@item.Value" selected="@(item.Value == ((int)Model.Estado).ToString(CultureInfo.InvariantCulture))">@(item.Text == "ninguno" ? "Cualquiera" : item.Text)</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-6">
-                    <label for="p_fechaActual" class="form-label">Fecha actual de referencia</label>
-                    <input id="p_fechaActual" name="p_fechaActual" type="date" value="@fechaActualStr" class="form-control" required />
-                </div>
-                <div class="col-md-6">
-                    <label for="p_fechaLimiteCerca" class="form-label">Fecha límite de aviso (cerca de caducar)</label>
-                    <input id="p_fechaLimiteCerca" name="p_fechaLimiteCerca" type="date" value="@fechaLimiteStr" class="form-control" required />
+
+                    <div class="col-12">
+                        <fieldset class="border-0 p-0 m-0">
+                            <legend class="pantry-field-label">Estado de caducidad</legend>
+                            <div class="pantry-radio-group">
+                                <div class="pantry-radio-pill">
+                                    <input type="radio" id="f-estado-0" name="p_estado" value="0" checked="@(Model.Estado == EstadoCaducidad.ninguno)" />
+                                    <label for="f-estado-0">Ninguno</label>
+                                </div>
+                                <div class="pantry-radio-pill">
+                                    <input type="radio" id="f-estado-1" name="p_estado" value="1" checked="@(Model.Estado == EstadoCaducidad.perfecto)" />
+                                    <label for="f-estado-1">Perfecto</label>
+                                </div>
+                                <div class="pantry-radio-pill">
+                                    <input type="radio" id="f-estado-2" name="p_estado" value="2" checked="@(Model.Estado == EstadoCaducidad.cerca)" />
+                                    <label for="f-estado-2">Cerca de caducidad</label>
+                                </div>
+                                <div class="pantry-radio-pill">
+                                    <input type="radio" id="f-estado-3" name="p_estado" value="3" checked="@(Model.Estado == EstadoCaducidad.caducado)" />
+                                    <label for="f-estado-3">Caducado</label>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="p_fechaActual" class="pantry-field-label">Fecha actual de referencia</label>
+                        <input id="p_fechaActual" name="p_fechaActual" type="date" value="@fechaActualStr" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="p_fechaLimiteCerca" class="pantry-field-label">Fecha límite de aviso</label>
+                        <input id="p_fechaLimiteCerca" name="p_fechaLimiteCerca" type="date" value="@fechaLimiteStr" class="form-control" required />
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-            <button type="submit" class="btn btn-primary">Filtrar</button>
-            <a asp-action="FiltrarNevera" class="btn btn-outline-secondary">Limpiar filtros</a>
-            <a asp-action="Index" class="btn btn-outline-secondary">Volver a @(esAdmin ? "listado" : "mi nevera")</a>
-        </div>
-    </form>
-</div>
 
-@if (Model.Buscado)
-{
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-body p-4">
-            <h2 class="h5 mb-0">Resultados (@Model.Resultados.Count)</h2>
-        </div>
-        <div class="card-body p-0">
+            <div class="pantry-form-footer">
+                <button type="submit" class="pantry-btn-primary">Aplicar filtro</button>
+                <a asp-action="FiltrarNevera" class="pantry-btn-secondary">Restablecer filtros</a>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Buscado)
+    {
+        <div class="pantry-list-card">
+            <div class="pantry-list-toolbar">
+                <strong class="text-body">Resultados</strong>
+                <span class="tabular-nums">@Model.Resultados.Count @(Model.Resultados.Count == 1 ? "alimento" : "alimentos")</span>
+            </div>
+
             @if (Model.Resultados.Count > 0)
             {
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                @if (esAdmin)
-                                {
-                                    <th scope="col">ID</th>
-                                }
-                                <th scope="col">Alimento</th>
-                                <th scope="col">Cantidad</th>
-                                <th scope="col">Fecha de caducidad</th>
-                                <th scope="col">Estado</th>
-                                @if (esAdmin)
-                                {
-                                    <th scope="col">Nevera</th>
-                                }
-                                <th scope="col" class="text-end">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        @foreach (var item in Model.Resultados)
-                        {
-                            var fechaItem = item.FechaCaducidad.Date;
-                            var estadoCalculado = fechaItem < Model.FechaActual.Date
-                                ? ("Caducado", "text-bg-danger")
-                                : (fechaItem <= Model.FechaLimiteCerca.Date
-                                    ? ("Cerca de caducar", "text-bg-warning")
-                                    : ("Perfecto", "text-bg-success"));
-                            <tr>
-                                @if (esAdmin)
-                                {
-                                    <td>@item.Id</td>
-                                }
-                                <td class="fw-semibold">@item.IngredienteCatalogoLabel</td>
-                                <td>@item.Cantidad</td>
-                                <td>@item.FechaCaducidad.ToString("yyyy-MM-dd")</td>
-                                <td><span class="badge @estadoCalculado.Item2">@estadoCalculado.Item1</span></td>
-                                @if (esAdmin)
-                                {
-                                    <td>#@item.NeveraLabel</td>
-                                }
-                                <td class="text-end text-nowrap">
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
-                                </td>
-                            </tr>
-                        }
-                        </tbody>
-                    </table>
-                </div>
+                <ul class="pantry-list">
+                    @foreach (var item in Model.Resultados)
+                    {
+                        var nombre = item.IngredienteCatalogoLabel ?? $"Alimento #{item.Id}";
+                        var fechaItem = item.FechaCaducidad.Date;
+                        var esCaducado = fechaItem < Model.FechaActual.Date;
+                        var esCerca = !esCaducado && fechaItem <= Model.FechaLimiteCerca.Date;
+                        var estadoClase = esCaducado ? "is-expired" : (esCerca ? "is-soon" : "is-ok");
+                        var estadoTexto = esCaducado ? "Caducado" : (esCerca ? "Cerca de caducar" : "Perfecto");
+
+                        <li class="pantry-row pantry-row-compact">
+                            <span class="pantry-cat-icon" title="@FormatearTipo(item.IngredienteTipo)" aria-hidden="true">
+                                @IconoTipo(item.IngredienteTipo)
+                            </span>
+                            <div class="pantry-item-info">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="pantry-item-name">@nombre</a>
+                                <div class="pantry-item-meta">
+                                    <span class="pantry-status-pill @estadoClase">@estadoTexto</span>
+                                    <span>Caduca el @item.FechaCaducidad.ToString("dd/MM/yyyy", culturaEs)</span>
+                                    @if (esAdmin)
+                                    {
+                                        <span>· ID #@item.Id · Nevera #@item.NeveraLabel</span>
+                                    }
+                                </div>
+                            </div>
+                            <span class="pantry-count-pill">@item.Cantidad</span>
+                            <div class="pantry-row-actions">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="pantry-icon-btn" title="Editar" aria-label="Editar @nombre">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="pantry-icon-btn" title="Ver detalles" aria-label="Ver detalles de @nombre">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </li>
+                    }
+                </ul>
             }
             else
             {
-                <div class="text-center p-5">
-                    <h2 class="h5">Sin coincidencias</h2>
-                    <p class="text-body-secondary mb-0">Ningún alimento cumple los criterios indicados.</p>
+                <div class="pantry-empty">
+                    <span class="pantry-empty-icon" aria-hidden="true"><i class="bi bi-funnel"></i></span>
+                    <h2>Sin coincidencias</h2>
+                    <p>Ningún alimento cumple los criterios seleccionados para estas fechas.</p>
                 </div>
             }
         </div>
-    </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pantry.css" asp-append-version="true" />
 }
