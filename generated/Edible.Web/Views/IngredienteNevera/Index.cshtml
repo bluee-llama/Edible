@@ -67,15 +67,13 @@
     string DescribirCaducidad(DateTime fecha)
     {
         var dias = (fecha.Date - hoy).Days;
-        return dias switch
-        {
-            < -1 => $"Caducó hace {-dias} días ({fecha.ToString("dd/MM/yyyy", culturaEs)})",
-            -1 => $"Caducó ayer ({fecha.ToString("dd/MM/yyyy", culturaEs)})",
-            0 => "Caduca hoy",
-            1 => "Caduca mañana",
-            <= 3 => $"Caduca en {dias} días ({fecha.ToString("dd/MM/yyyy", culturaEs)})",
-            _ => $"Caduca el {fecha.ToString("dd/MM/yyyy", culturaEs)}"
-        };
+        var fechaStr = fecha.ToString("dd/MM/yyyy", culturaEs);
+        if (dias < -1) return $"Caducó hace {-dias} días ({fechaStr})";
+        if (dias == -1) return $"Caducó ayer ({fechaStr})";
+        if (dias == 0) return "Caduca hoy";
+        if (dias == 1) return "Caduca mañana";
+        if (dias <= 3) return $"Caduca en {dias} días ({fechaStr})";
+        return $"Caduca el {fechaStr}";
     }
 
     string ResumenAlerta(List<IngredienteNeveraViewModel> items, bool caducados)
