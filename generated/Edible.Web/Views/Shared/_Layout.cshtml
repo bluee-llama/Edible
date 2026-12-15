@@ -3,7 +3,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d6efd" />
+    <meta name="theme-color" id="edibleThemeColor" content="#720026" />
+    <script>
+        if (localStorage.getItem("edible-theme") === "dark") {
+            document.documentElement.setAttribute("data-bs-theme", "dark");
+            document.getElementById("edibleThemeColor").setAttribute("content", "#1a080a");
+        }
+    </script>
     <title>@ViewData["Title"] · Edible.Web</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

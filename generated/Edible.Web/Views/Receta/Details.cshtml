@@ -103,7 +103,7 @@
     }
 
     <section class="recipe-section" aria-labelledby="rating-title">
-        <h2 id="rating-title" class="recipe-section-title"><span aria-hidden="true">🍓</span> Valoración</h2>
+        <h2 id="rating-title" class="recipe-section-title"><i class="bi bi-star-fill" aria-hidden="true"></i> Valoración</h2>
         <hr class="recipe-divider" />
         <div class="recipe-rating-layout">
             <div class="recipe-rating-bars" aria-label="Distribución de valoraciones">
@@ -112,7 +112,7 @@
                     var porcentaje = cantidadValoraciones == 0 ? 0 : (int)Math.Round(valoracion.Cantidad * 100.0 / cantidadValoraciones);
                     <div class="recipe-rating-row">
                         <span class="recipe-rating-label">@valoracion.Estrellas</span>
-                        <div class="progress" role="progressbar" aria-label="@valoracion.Estrellas fresas"
+                        <div class="progress" role="progressbar" aria-label="@valoracion.Estrellas estrellas"
                              aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
                             <div class="progress-bar" style="width: @porcentaje%"></div>
                         </div>
@@ -122,10 +122,10 @@
             </div>
             <div class="recipe-rating-average">
                 <strong>@media.ToString("0.0")</strong>
-                <div class="recipe-strawberries" aria-label="@media.ToString("0.0") de 5">
+                <div class="recipe-strawberries" aria-label="@media.ToString("0.0") de 5 estrellas">
                     @for (var index = 1; index <= 5; index++)
                     {
-                        <span class="@(index <= fresasMedia ? "is-filled" : "is-empty")" aria-hidden="true">🍓</span>
+                        <span class="@(index <= fresasMedia ? "is-filled" : "is-empty")" aria-hidden="true"><i class="bi bi-star-fill"></i></span>
                     }
                 </div>
                 <small>@cantidadValoraciones valoraciones</small>
@@ -138,11 +138,11 @@
         <hr class="recipe-divider" />
         <div class="recipe-info-grid">
             <div class="recipe-info-item">
-                <h3><span aria-hidden="true">🌶️</span> Dificultad</h3>
+                <h3><i class="bi bi-fire" aria-hidden="true"></i> Dificultad</h3>
                 <div class="recipe-chilis" aria-label="Dificultad @Model.Dificultad de 3">
                     @for (var index = 1; index <= 3; index++)
                     {
-                        <span class="@(index <= Model.Dificultad ? "is-filled" : "is-empty")" aria-hidden="true">🌶️</span>
+                        <span class="@(index <= Model.Dificultad ? "is-filled" : "is-empty")" aria-hidden="true"><i class="bi bi-fire"></i></span>
                     }
                 </div>
             </div>
@@ -195,7 +195,7 @@
     @if (nutricion is not null)
     {
         <section class="recipe-section" aria-labelledby="nutrition-title">
-            <h2 id="nutrition-title" class="recipe-section-title"><span aria-hidden="true">🍌</span> Valor nutricional</h2>
+            <h2 id="nutrition-title" class="recipe-section-title"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Valor nutricional</h2>
             <hr class="recipe-divider" />
             <ul class="recipe-nutrition-list">
                 <li><span>Calorías</span><strong>@nutricion.Calorias kcal</strong></li>

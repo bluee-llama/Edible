@@ -1,6 +1,7 @@
 @* HARIA-WEB GENERATED sha256:b4c4bdb30912c34cc254ad8a192f72d28cc04a27a2b7a8e8238a54f4ee1769c9 *@
 @using System.Globalization
 @using Edible.Domain.Enums
+@using Edible.Web.Utils
 @model Edible.Web.ViewModels.IngredienteNeveraViewModel
 
 @{
@@ -15,26 +16,6 @@
     var estadoTexto = esCaducado ? "Caducado" : (esCerca ? "Cerca de caducar" : "Perfecto");
     ViewData["Title"] = nombre;
 
-    string FormatearTipo(TipoIngrediente tipo) => tipo switch
-    {
-        TipoIngrediente.bebidas_alcoholicas => "Bebidas alcohólicas",
-        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "Grasas y aceites",
-        TipoIngrediente.cafe_cacao_te_e_infusiones => "Café, cacao e infusiones",
-        TipoIngrediente.platos_preparados => "Platos preparados",
-        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "Pescados y mariscos",
-        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "Frutas y derivados",
-        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "Zumos y néctares",
-        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "Cereales y harinas",
-        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "Legumbres, frutos secos y especias",
-        TipoIngrediente.carne_y_productos_carnicos => "Carne y productos cárnicos",
-        TipoIngrediente.leche_y_productos_lacteos => "Lácteos",
-        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "Dietas especiales y suplementos",
-        TipoIngrediente.sazonadores_salsas_y_condimentos => "Salsas y condimentos",
-        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "Azúcar y dulces",
-        TipoIngrediente.hortalizas_verduras_y_sus_productos => "Hortalizas y verduras",
-        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "Agua y bebidas",
-        _ => "Sin categoría"
-    };
 }
 
 <section class="edible-pantry-page" aria-labelledby="details-nevera-title">
@@ -57,7 +38,10 @@
                     <dd class="fw-semibold">@nombre</dd>
 
                     <dt>Categoría</dt>
-                    <dd>@FormatearTipo(Model.IngredienteTipo)</dd>
+                    <dd>
+                        <i class="bi @TipoIngredienteUi.GetIconClass(Model.IngredienteTipo)" aria-hidden="true"></i>
+                        @(Model.IngredienteTipo == TipoIngrediente.ninguno ? "Sin categoría" : TipoIngredienteUi.GetName(Model.IngredienteTipo))
+                    </dd>
 
                     <dt>Cantidad disponible</dt>
                     <dd class="fw-semibold">@Model.Cantidad</dd>

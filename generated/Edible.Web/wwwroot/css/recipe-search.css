@@ -343,6 +343,14 @@
     opacity: 1;
 }
 
+.edible-chili-icon.is-lit {
+    color: var(--recipe-primary);
+}
+
+.edible-result-facts .bi-star-fill {
+    color: var(--recipe-accent);
+}
+
 .edible-chili-option:focus-visible {
     outline: 2px solid var(--recipe-coral);
     outline-offset: 1px;
@@ -471,6 +479,20 @@
 .edible-time-range label {
     min-width: 0;
     flex: 1;
+}
+
+.edible-time-range .edible-number-stepper {
+    display: flex;
+    width: 100%;
+}
+
+.edible-time-range .edible-number-stepper > button {
+    width: 1.6rem;
+    flex-basis: 1.6rem;
+}
+
+.edible-time-range .edible-number-stepper > input[type="number"] {
+    min-width: 2.5rem;
 }
 
 .edible-time-divider {
@@ -958,4 +980,33 @@
 [data-bs-theme="dark"] .edible-allergen-tag {
     color: #ffc09b;
     background: #4a302a;
+}
+
+[data-bs-theme="dark"] .edible-search-page {
+    --recipe-wine: #faf6f0;
+    --recipe-primary: #ff7f51;
+    --recipe-accent: #ce4257;
+    --recipe-coral: #ff9b54;
+    --recipe-sand: #ff9b54;
+    --recipe-cream: #260e11;
+    --recipe-muted: #b8a8a6;
+    --recipe-border: rgba(250, 246, 240, .14);
+}
+
+[data-bs-theme="dark"] .edible-filter-close,
+[data-bs-theme="dark"] .edible-filter-suggestions,
+[data-bs-theme="dark"] .edible-filter-suggestion {
+    border-color: var(--recipe-border);
+    background: var(--bs-secondary-bg);
+    color: var(--recipe-wine);
+}
+
+[data-bs-theme="dark"] .edible-filter-suggestion:hover,
+[data-bs-theme="dark"] .edible-filter-suggestion:focus-visible {
+    background: #35171c;
+    color: var(--recipe-wine);
+}
+
+[data-bs-theme="dark"] .edible-search-submit {
+    color: #1a080a;
 }

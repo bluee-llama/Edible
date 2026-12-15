@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Edible.Domain.Enums
+@using Edible.Web.Utils
 @model Edible.Web.ViewModels.FiltrarNeveraViewModel
 
 @{
@@ -9,52 +10,10 @@
     var fechaActualStr = Model.FechaActual.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     var fechaLimiteStr = Model.FechaLimiteCerca.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    string FormatearTipo(TipoIngrediente tipo) => tipo switch
-    {
-        TipoIngrediente.bebidas_alcoholicas => "Bebidas alcohólicas",
-        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "Grasas y aceites",
-        TipoIngrediente.cafe_cacao_te_e_infusiones => "Café, cacao e infusiones",
-        TipoIngrediente.platos_preparados => "Platos preparados",
-        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "Pescados y mariscos",
-        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "Frutas y derivados",
-        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "Zumos y néctares",
-        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "Cereales y harinas",
-        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "Legumbres, frutos secos y especias",
-        TipoIngrediente.carne_y_productos_carnicos => "Carne y productos cárnicos",
-        TipoIngrediente.leche_y_productos_lacteos => "Lácteos",
-        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "Dietas especiales y suplementos",
-        TipoIngrediente.sazonadores_salsas_y_condimentos => "Salsas y condimentos",
-        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "Azúcar y dulces",
-        TipoIngrediente.hortalizas_verduras_y_sus_productos => "Hortalizas y verduras",
-        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "Agua y bebidas",
-        _ => "Ninguno"
-    };
-
-    string IconoTipo(TipoIngrediente tipo) => tipo switch
-    {
-        TipoIngrediente.bebidas_alcoholicas => "🍷",
-        TipoIngrediente.grasas_y_aceites_vegetales_y_animales => "🫒",
-        TipoIngrediente.cafe_cacao_te_e_infusiones => "☕",
-        TipoIngrediente.platos_preparados => "🍽️",
-        TipoIngrediente.pescados_mariscos_anfibios_reptiles_e_invertebrados => "🐟",
-        TipoIngrediente.frutas_y_productos_a_base_de_fruta => "🍎",
-        TipoIngrediente.zumos_y_nectares_de_frutas_y_verduras => "🧃",
-        TipoIngrediente.cereales_y_productos_a_base_de_cereales => "🌾",
-        TipoIngrediente.legumbres_frutos_secos_semillas_oleaginosas_y_especias => "🫘",
-        TipoIngrediente.carne_y_productos_carnicos => "🥩",
-        TipoIngrediente.leche_y_productos_lacteos => "🥛",
-        TipoIngrediente.productos_para_dietas_especiales_imitaciones_y_suplementos => "✨",
-        TipoIngrediente.sazonadores_salsas_y_condimentos => "🧂",
-        TipoIngrediente.azucar_confiteria_y_postres_dulces_a_base_de_agua => "🍯",
-        TipoIngrediente.hortalizas_verduras_y_sus_productos => "🥦",
-        TipoIngrediente.agua_y_bebidas_a_base_de_agua => "💧",
-        _ => "🥗"
-    };
-
     var tiposOrdenados = Enum.GetValues(typeof(TipoIngrediente))
         .Cast<TipoIngrediente>()
         .Where(t => t != TipoIngrediente.ninguno)
-        .OrderBy(FormatearTipo, StringComparer.Create(culturaEs, ignoreCase: true))
+        .OrderBy(TipoIngredienteUi.GetName, StringComparer.Create(culturaEs, ignoreCase: true))
         .ToList();
 }
 
@@ -101,7 +60,7 @@
                             <option value="0" selected="@(Model.Tipo == TipoIngrediente.ninguno)">Ninguno (todos)</option>
                             @foreach (var tipo in tiposOrdenados)
                             {
-                                <option value="@((int)tipo)" selected="@(Model.Tipo == tipo)">@FormatearTipo(tipo)</option>
+                                <option value="@((int)tipo)" selected="@(Model.Tipo == tipo)">@TipoIngredienteUi.GetName(tipo)</option>
                             }
                         </select>
                     </div>
@@ -170,8 +129,8 @@
                         var estadoTexto = esCaducado ? "Caducado" : (esCerca ? "Cerca de caducar" : "Perfecto");
 
                         <li class="pantry-row pantry-row-compact">
-                            <span class="pantry-cat-icon" title="@FormatearTipo(item.IngredienteTipo)" aria-hidden="true">
-                                @IconoTipo(item.IngredienteTipo)
+                            <span class="pantry-cat-icon" title="@TipoIngredienteUi.GetName(item.IngredienteTipo)" aria-hidden="true">
+                                <i class="bi @TipoIngredienteUi.GetIconClass(item.IngredienteTipo)"></i>
                             </span>
                             <div class="pantry-item-info">
                                 <a asp-action="Details" asp-route-id="@item.Id" class="pantry-item-name">@nombre</a>

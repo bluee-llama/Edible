@@ -5,8 +5,8 @@ body { min-width: 320px; }
 
 .hero-panel {
   background:
-    radial-gradient(circle at 90% 10%, rgba(13, 110, 253, .18), transparent 35%),
-    linear-gradient(135deg, var(--bs-body-bg), var(--bs-tertiary-bg));
+    radial-gradient(circle at 90% 10%, rgba(206, 66, 87, .16), transparent 35%),
+    linear-gradient(135deg, var(--bs-body-bg), var(--bs-secondary-bg));
   border: 1px solid var(--bs-border-color-translucent);
 }
 
@@ -1000,6 +1000,12 @@ code { color: var(--bs-code-color); }
   opacity: .35;
 }
 
+.recipe-strawberries .is-filled,
+.recipe-comment-strawberries .is-filled,
+.recipe-strawberry-rating label {
+  color: var(--recipe-accent);
+}
+
 .recipe-rating-average small {
   color: var(--recipe-muted);
 }
@@ -1048,6 +1054,10 @@ code { color: var(--bs-code-color); }
 .recipe-chilis .is-empty {
   filter: grayscale(1);
   opacity: .3;
+}
+
+.recipe-chilis .is-filled {
+  color: var(--recipe-coral);
 }
 
 .recipe-ingredient-list,
@@ -1543,6 +1553,17 @@ code { color: var(--bs-code-color); }
   --edible-nav-active-bg: rgba(114, 0, 38, .12);
   --edible-nav-active-color: #720026;
   --edible-create-ring: rgba(114, 0, 38, .25);
+  --bs-body-bg: #faf6f0;
+  --bs-body-color: #1e0a0d;
+  --bs-secondary-color: #5c474a;
+  --bs-secondary-bg: #fff;
+  --bs-tertiary-bg: #faf6f0;
+  --bs-border-color: rgba(79, 0, 11, .14);
+  --bs-border-color-translucent: rgba(79, 0, 11, .14);
+  --bs-primary: #720026;
+  --bs-primary-rgb: 114, 0, 38;
+  --bs-link-color: #720026;
+  --bs-link-hover-color: #4f000b;
 }
 
 [data-bs-theme="dark"] {
@@ -1556,6 +1577,61 @@ code { color: var(--bs-code-color); }
   --edible-nav-active-bg: rgba(255, 127, 81, .16);
   --edible-nav-active-color: #ff9b54;
   --edible-create-ring: rgba(255, 127, 81, .32);
+  --bs-body-bg: #1a080a;
+  --bs-body-color: #faf6f0;
+  --bs-secondary-color: #b8a8a6;
+  --bs-secondary-bg: #260e11;
+  --bs-tertiary-bg: #1a080a;
+  --bs-border-color: rgba(250, 246, 240, .14);
+  --bs-border-color-translucent: rgba(250, 246, 240, .14);
+  --bs-primary: #ff7f51;
+  --bs-primary-rgb: 255, 127, 81;
+  --bs-link-color: #ff9b54;
+  --bs-link-hover-color: #ffc09b;
+}
+
+[data-bs-theme="dark"] .table-light {
+  --bs-table-bg: var(--edible-surface);
+  --bs-table-color: var(--edible-text);
+  --bs-table-border-color: var(--edible-border);
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--edible-dark);
+  --bs-btn-hover-border-color: var(--edible-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--edible-primary);
+  --bs-btn-active-border-color: var(--edible-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--bs-primary);
+  --bs-btn-hover-border-color: var(--bs-primary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--bs-primary);
+  --bs-btn-active-border-color: var(--bs-primary);
+}
+
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-color: #1a080a;
+  --bs-btn-hover-color: #1a080a;
+  --bs-btn-hover-bg: #ff9b54;
+  --bs-btn-hover-border-color: #ff9b54;
+  --bs-btn-active-color: #1a080a;
+  --bs-btn-active-bg: #ff7f51;
+  --bs-btn-active-border-color: #ff7f51;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+  --bs-btn-hover-color: #1a080a;
+  --bs-btn-active-color: #1a080a;
 }
 
 .edible-site-header {
@@ -1656,6 +1732,17 @@ code { color: var(--bs-code-color); }
   border-color: var(--edible-dark);
   background: var(--edible-dark);
   color: #fff;
+}
+
+[data-bs-theme="dark"] .edible-nav-create,
+[data-bs-theme="dark"] .edible-nav-create:focus-visible {
+  color: #1a080a;
+}
+
+[data-bs-theme="dark"] .edible-nav-create:hover {
+  border-color: #ff9b54;
+  background: #ff9b54;
+  color: #1a080a;
 }
 
 .edible-nav-create-desktop {
@@ -1975,4 +2062,250 @@ input:focus-visible {
   .edible-login-submit {
     transition: none;
   }
+}
+
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.edible-number-stepper {
+  display: inline-flex;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.edible-number-stepper > input[type="number"] {
+  width: 1%;
+  flex: 1 1 auto;
+  min-width: 3.25rem;
+  text-align: center;
+}
+
+.edible-number-stepper > button {
+  display: inline-grid;
+  width: 2.5rem;
+  flex: 0 0 2.5rem;
+  place-items: center;
+  border: 1px solid var(--bs-border-color);
+  background: var(--bs-secondary-bg);
+  color: var(--edible-primary);
+}
+
+.edible-number-stepper > button:first-child {
+  border-radius: .65rem 0 0 .65rem;
+}
+
+.edible-number-stepper > button:last-child {
+  border-radius: 0 .65rem .65rem 0;
+}
+
+.edible-number-stepper > input[type="number"]:not(:first-child):not(:last-child) {
+  border-radius: 0;
+}
+
+.edible-number-stepper > button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+[data-bs-theme="dark"] .edible-recipe-page {
+  --recipe-wine: #faf6f0;
+  --recipe-primary: #ff7f51;
+  --recipe-accent: #ce4257;
+  --recipe-coral: #ff9b54;
+  --recipe-cream: #260e11;
+  --recipe-muted: #b8a8a6;
+  --recipe-border: rgba(250, 246, 240, .14);
+}
+
+[data-bs-theme="dark"] .edible-recipe-hero {
+  background: linear-gradient(115deg, #260e11 0%, #1a080a 65%, rgba(206, 66, 87, .2) 100%);
+}
+
+[data-bs-theme="dark"] .edible-recipe-fact,
+[data-bs-theme="dark"] .edible-recipe-panel,
+[data-bs-theme="dark"] .recipe-section,
+[data-bs-theme="dark"] .recipe-step-page,
+[data-bs-theme="dark"] .recipe-comment-form,
+[data-bs-theme="dark"] .recipe-share-suggestions,
+[data-bs-theme="dark"] .recipe-share-suggestion,
+[data-bs-theme="dark"] .recipe-attach-image,
+[data-bs-theme="dark"] .recipe-check-fridge-button,
+[data-bs-theme="dark"] .recipe-manage-links .recipe-manage-edit {
+  border-color: var(--recipe-border);
+  background: var(--edible-surface);
+  color: var(--edible-text);
+}
+
+[data-bs-theme="dark"] .edible-recipe-fact-icon,
+[data-bs-theme="dark"] .edible-recipe-avatar,
+[data-bs-theme="dark"] .edible-comment-avatar,
+[data-bs-theme="dark"] .recipe-photo-placeholder,
+[data-bs-theme="dark"] .recipe-step-image-placeholder,
+[data-bs-theme="dark"] .recipe-step-description,
+[data-bs-theme="dark"] .recipe-like-button {
+  background: #35171c;
+  color: var(--recipe-text, var(--edible-text));
+}
+
+[data-bs-theme="dark"] .edible-recipe-hero-art {
+  border-color: rgba(255, 127, 81, .2);
+  background: rgba(255, 127, 81, .12);
+  color: rgba(255, 127, 81, .35);
+}
+
+[data-bs-theme="dark"] .edible-recipe-count,
+[data-bs-theme="dark"] .edible-allergen-tag,
+[data-bs-theme="dark"] .recipe-rating-row .progress {
+  background: #35171c;
+  color: var(--edible-text);
+}
+
+[data-bs-theme="dark"] .edible-step-number {
+  color: #1a080a;
+}
+
+[data-bs-theme="dark"] .recipe-comment-avatar {
+  background: #35171c;
+  color: var(--recipe-primary);
+}
+
+[data-bs-theme="dark"] .recipe-comment-compose textarea,
+[data-bs-theme="dark"] .recipe-share-search-box .form-control {
+  border-color: var(--recipe-border);
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .recipe-step-nav-button:last-child,
+[data-bs-theme="dark"] .recipe-start-button,
+[data-bs-theme="dark"] .recipe-publish-button,
+[data-bs-theme="dark"] .edible-recipe-primary-action,
+[data-bs-theme="dark"] .recipe-like-button.is-liked {
+  color: #1a080a;
+}
+
+[data-bs-theme="dark"] .recipe-step-nav-button:disabled {
+  background: #35171c;
+  color: #b8a8a6;
+}
+
+[data-bs-theme="dark"] .recipe-share-suggestion:hover,
+[data-bs-theme="dark"] .recipe-share-suggestion:focus-visible,
+[data-bs-theme="dark"] .recipe-check-fridge-button:hover {
+  background: #35171c;
+  color: var(--edible-text);
+}
+
+[data-bs-theme="dark"] .recipe-manage-links .recipe-manage-edit:hover {
+  background: var(--recipe-primary);
+  color: #1a080a;
+}
+
+[data-bs-theme="dark"] .recipe-allergen-list .badge {
+  border-color: #8a4b00;
+  background: #462b19;
+  color: #ffd7a3;
+}
+
+[data-bs-theme="dark"] .recipe-manage-links .recipe-manage-delete {
+  border-color: #a1263d;
+  background: #35171c;
+  color: #ff9aa7;
+}
+
+[data-bs-theme="dark"] .recipe-manage-links .recipe-manage-delete:hover {
+  background: #8a1f33;
+  color: #fff;
+}
+
+[data-bs-theme="dark"] .edible-brand-link:hover {
+  color: #ff9b54;
+}
+
+[data-bs-theme="dark"] .create-recipe-page {
+  --create-wine: #faf6f0;
+  --create-primary: #ff7f51;
+  --create-accent: #ce4257;
+  --create-coral: #ff9b54;
+  --create-cream: #260e11;
+  --create-muted: #b8a8a6;
+  --create-border: rgba(250, 246, 240, .14);
+}
+
+[data-bs-theme="dark"] .create-recipe-section,
+[data-bs-theme="dark"] .create-recipe-back,
+[data-bs-theme="dark"] .create-recipe-suggestions,
+[data-bs-theme="dark"] .create-recipe-suggestion,
+[data-bs-theme="dark"] .create-recipe-ingredient-row,
+[data-bs-theme="dark"] .create-recipe-photo-grid,
+[data-bs-theme="dark"] .create-recipe-photo-slot,
+[data-bs-theme="dark"] .create-recipe-step,
+[data-bs-theme="dark"] .create-recipe-step-editor,
+[data-bs-theme="dark"] .create-recipe-step-photo,
+[data-bs-theme="dark"] .create-recipe-number-field {
+  border-color: var(--create-border);
+  background: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .create-recipe-page .form-control,
+[data-bs-theme="dark"] .create-recipe-page .form-select {
+  border-color: var(--create-border);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  color-scheme: dark;
+}
+
+[data-bs-theme="dark"] .create-recipe-page .form-control::placeholder {
+  color: var(--create-muted);
+}
+
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-actions {
+  background: rgba(26, 8, 10, .96);
+}
+
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-remove-ingredient:hover,
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-remove-step:hover,
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-delete-current:hover {
+  background: #35171c;
+}
+
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-publish {
+  color: #1a080a;
+}
+
+[data-bs-theme="dark"] .edible-search-page {
+  --recipe-wine: #faf6f0;
+  --recipe-primary: #ff7f51;
+  --recipe-accent: #ce4257;
+  --recipe-coral: #ff9b54;
+  --recipe-sand: #ff9b54;
+  --recipe-cream: #260e11;
+  --recipe-muted: #b8a8a6;
+  --recipe-border: rgba(250, 246, 240, .14);
+}
+
+[data-bs-theme="dark"] .edible-search-page .edible-filter-suggestions,
+[data-bs-theme="dark"] .edible-search-page .edible-filter-suggestion,
+[data-bs-theme="dark"] .edible-search-page .edible-filter-close {
+  border-color: var(--recipe-border);
+  background: var(--bs-secondary-bg);
+  color: var(--recipe-wine);
+}
+
+[data-bs-theme="dark"] .edible-search-page .edible-search-submit,
+[data-bs-theme="dark"] .edible-search-page .edible-filter-submit {
+  color: #1a080a;
+}
+
+[data-bs-theme="dark"] .edible-search-backdrop {
+  background: rgba(0, 0, 0, .6);
 }

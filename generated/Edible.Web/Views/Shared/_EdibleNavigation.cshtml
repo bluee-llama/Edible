@@ -125,6 +125,14 @@
                         }
                         else
                         {
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="form-check form-switch m-0 d-flex align-items-center justify-content-between ps-0">
+                                    <label class="form-check-label small" for="edibleThemeSwitch">Modo oscuro</label>
+                                    <input class="form-check-input edible-switch ms-2" type="checkbox"
+                                           role="switch" id="edibleThemeSwitch" data-theme-switch />
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
                             <li><a class="dropdown-item" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
                             <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Register">Registrarse</a></li>
                         }

@@ -120,7 +120,9 @@
                                     <input type="hidden" name="p_oid" value="@item.Id" />
                                     <input type="hidden" name="delta" value="-1" />
                                     <button type="submit" class="pantry-stepper-btn" title="Restar 1"
-                                            aria-label="Restar 1 a @nombre" disabled="@(item.Cantidad <= 1)">−</button>
+                                            aria-label="Restar 1 a @nombre" disabled="@(item.Cantidad <= 1)">
+                                        <i class="bi bi-dash-lg" aria-hidden="true"></i>
+                                    </button>
                                 </form>
                                 <span class="pantry-stepper-value">@item.Cantidad</span>
                                 <form asp-action="CambiarCantidad" method="post">
@@ -128,7 +130,9 @@
                                     <input type="hidden" name="p_oid" value="@item.Id" />
                                     <input type="hidden" name="delta" value="1" />
                                     <button type="submit" class="pantry-stepper-btn" title="Sumar 1"
-                                            aria-label="Sumar 1 a @nombre">+</button>
+                                            aria-label="Sumar 1 a @nombre">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                    </button>
                                 </form>
                             </div>
 

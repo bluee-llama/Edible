@@ -122,7 +122,11 @@
                             <input type="hidden" name="Lineas[@index].IngredienteCatalogoId" value="@line.IngredienteCatalogoId" data-ingredient-id />
                             <span class="create-recipe-ingredient-name">@(ingredient?.Text ?? line.IngredienteCatalogoLabel)</span>
                             <label class="visually-hidden" for="ingredient-quantity-@index">Cantidad</label>
-                            <input id="ingredient-quantity-@index" type="number" name="Lineas[@index].CantidadNecesaria" value="@line.CantidadNecesaria" min="1" max="100000" class="create-recipe-quantity" aria-label="Cantidad de @(ingredient?.Text ?? "ingrediente")" data-ingredient-quantity />
+                            <div class="edible-number-stepper create-recipe-ingredient-stepper" data-qty-stepper>
+                                <button type="button" data-qty-minus aria-label="Restar una unidad"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                <input id="ingredient-quantity-@index" type="number" name="Lineas[@index].CantidadNecesaria" value="@line.CantidadNecesaria" min="1" max="100000" step="1" class="create-recipe-quantity" aria-label="Cantidad de @(ingredient?.Text ?? "ingrediente")" data-ingredient-quantity />
+                                <button type="button" data-qty-plus aria-label="Sumar una unidad"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                            </div>
                             <label class="visually-hidden" for="ingredient-unit-@index">Unidad de medida</label>
                             <select id="ingredient-unit-@index" name="Lineas[@index].UnidadMedida" class="create-recipe-unit" aria-label="Unidad de @(ingredient?.Text ?? "ingrediente")" data-ingredient-unit>
                                 <option value="g" selected="@(line.UnidadMedida == "g")">g</option>
@@ -266,7 +270,11 @@
                         <label asp-for="Raciones">Raciones</label>
                         <div class="create-recipe-number-field">
                             <i class="bi bi-people" aria-hidden="true"></i>
-                            <input asp-for="Raciones" type="number" min="1" max="100" class="form-control" />
+                            <div class="edible-number-stepper" data-qty-stepper>
+                                <button type="button" data-qty-minus aria-label="Restar una ración"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                <input asp-for="Raciones" type="number" min="1" max="100" step="1" class="form-control" />
+                                <button type="button" data-qty-plus aria-label="Sumar una ración"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                            </div>
                             <span>personas</span>
                         </div>
                         <span asp-validation-for="Raciones" class="field-validation"></span>
@@ -275,7 +283,11 @@
                         <label asp-for="TiempoRealizacion">Tiempo</label>
                         <div class="create-recipe-number-field">
                             <i class="bi bi-clock" aria-hidden="true"></i>
-                            <input asp-for="TiempoRealizacion" type="number" min="1" max="1440" class="form-control" placeholder="30" />
+                            <div class="edible-number-stepper" data-qty-stepper>
+                                <button type="button" data-qty-minus aria-label="Restar un minuto"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                <input asp-for="TiempoRealizacion" type="number" min="1" max="1440" step="1" class="form-control" placeholder="30" />
+                                <button type="button" data-qty-plus aria-label="Sumar un minuto"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                            </div>
                             <span>minutos</span>
                         </div>
                         <span asp-validation-for="TiempoRealizacion" class="field-validation"></span>
@@ -317,6 +329,10 @@
                     <label>Foto del paso <span class="create-recipe-optional">(opcional)</span></label>
                     <div class="create-recipe-step-photo" id="step-image-drop">
                         <div id="step-image-mount"></div>
+                        <span class="create-recipe-step-photo-prompt" id="step-image-prompt" aria-hidden="true">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Seleccionar una foto</span>
+                        </span>
                         <span class="create-recipe-step-photo-hint">Añade una foto JPG o PNG, máximo 5 MB.</span>
                         <button type="button" class="create-recipe-step-image-clear" id="step-image-clear" hidden>Quitar foto</button>
                     </div>

@@ -63,7 +63,7 @@
             </div>
             <div class="edible-filter-body">
                 <div class="edible-filter-section">
-                    <h3 class="edible-filter-label"><span aria-hidden="true">🥕</span> Ingrediente</h3>
+                    <h3 class="edible-filter-label"><i class="bi bi-basket2" aria-hidden="true"></i> Ingrediente</h3>
                     <div class="edible-filter-entry-row">
                         <div class="edible-filter-autocomplete" id="ingredient-autocomplete">
                             <input type="text" id="ingredient-entry" class="form-control"
@@ -101,7 +101,7 @@
                 </div>
 
                 <div class="edible-filter-section">
-                    <h3 class="edible-filter-label"><span aria-hidden="true">🦐</span> Alérgenos</h3>
+                    <h3 class="edible-filter-label"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alérgenos</h3>
                     <div class="edible-filter-autocomplete" id="allergen-autocomplete">
                         <input type="text" id="allergen-entry" class="form-control"
                                placeholder="Buscar alérgeno..." autocomplete="off"
@@ -129,7 +129,7 @@
                 </div>
 
                 <div class="edible-filter-section">
-                    <label class="edible-filter-label" for="diet-filter"><span aria-hidden="true">⭐</span> Dieta especial</label>
+                    <label class="edible-filter-label" for="diet-filter"><i class="bi bi-award" aria-hidden="true"></i> Dieta especial</label>
                     <select id="diet-filter" name="p_dieta" class="form-select">
                         @foreach (var option in dietas)
                         {
@@ -139,13 +139,13 @@
                 </div>
 
                 <div class="edible-filter-section">
-                    <h3 class="edible-filter-label"><span aria-hidden="true">🌶️</span> Dificultad</h3>
+                    <h3 class="edible-filter-label"><i class="bi bi-fire" aria-hidden="true"></i> Dificultad</h3>
                     <div class="edible-chili-rating" role="group" aria-label="Dificultad máxima">
                         @for (var level = 1; level <= 3; level++)
                         {
                             <button type="button" class="edible-chili-option" data-difficulty="@level"
                                     aria-label="@level de 3 guindillas" aria-pressed="@(Model.Dificultad == level)">
-                                <span class="edible-chili-icon @(Model.Dificultad >= level ? "is-lit" : "")" aria-hidden="true">🌶️</span>
+                                <span class="edible-chili-icon @(Model.Dificultad >= level ? "is-lit" : "")" aria-hidden="true"><i class="bi bi-fire"></i></span>
                             </button>
                         }
                         <button type="button" class="edible-any-difficulty" data-difficulty="0"
@@ -171,16 +171,24 @@
                         <div class="edible-time-range">
                             <label>
                                 <span class="visually-hidden">Tiempo mínimo en minutos</span>
-                                <input type="number" min="0" step="1" id="time-min-number"
-                                       name="p_tiempoMin" value="@Model.TiempoMin"
-                                       class="form-control" placeholder="Mín." />
+                                <div class="edible-number-stepper" data-qty-stepper>
+                                    <button type="button" data-qty-minus aria-label="Restar un minuto"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                    <input type="number" min="0" step="1" id="time-min-number"
+                                           name="p_tiempoMin" value="@Model.TiempoMin"
+                                           class="form-control" placeholder="Mín." />
+                                    <button type="button" data-qty-plus aria-label="Sumar un minuto"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                                </div>
                             </label>
                             <span class="edible-time-divider" aria-hidden="true"></span>
                             <label>
                                 <span class="visually-hidden">Tiempo máximo en minutos; cero significa sin límite</span>
-                                <input type="number" min="0" step="1" id="time-max-number"
-                                       name="p_tiempoMax" value="@Model.TiempoMax"
-                                       class="form-control" placeholder="Máx." />
+                                <div class="edible-number-stepper" data-qty-stepper>
+                                    <button type="button" data-qty-minus aria-label="Restar un minuto"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                    <input type="number" min="0" step="1" id="time-max-number"
+                                           name="p_tiempoMax" value="@Model.TiempoMax"
+                                           class="form-control" placeholder="Máx." />
+                                    <button type="button" data-qty-plus aria-label="Sumar un minuto"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                                </div>
                             </label>
                             <span class="edible-time-unit">min</span>
                         </div>
@@ -239,7 +247,7 @@
                                 }
                                 else
                                 {
-                                    <span aria-hidden="true">🍽️</span>
+                                    <i class="bi bi-image" aria-hidden="true"></i>
                                 }
                             </a>
                             <div class="edible-result-copy">
@@ -248,14 +256,27 @@
                                     <h3><a asp-action="Details" asp-route-id="@item.Id">@item.Nombre</a></h3>
                                 </div>
                                 <div class="edible-fridge-status @(lineas.Count == 0 || ingredientesEnNevera == 0 ? "none" : ingredientesEnNevera == lineas.Count ? "all" : "some")">
-                                    <span class="edible-status-symbol" aria-hidden="true">@(lineas.Count == 0 || ingredientesEnNevera == 0 ? "×" : ingredientesEnNevera == lineas.Count ? "✓" : "━")</span>
+                                    <span class="edible-status-symbol" aria-hidden="true">
+                                        @if (lineas.Count == 0 || ingredientesEnNevera == 0)
+                                        {
+                                            <i class="bi bi-x-lg"></i>
+                                        }
+                                        else if (ingredientesEnNevera == lineas.Count)
+                                        {
+                                            <i class="bi bi-check-lg"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-dash-lg"></i>
+                                        }
+                                    </span>
                                     <svg class="edible-fridge-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"></rect><path d="M5 11h14M8 6.5v2M8 14v3"></path></svg>
                                     <span>@(lineas.Count == 0 ? "Sin ingredientes" : ingredientesEnNevera == lineas.Count ? "Tienes todo" : ingredientesEnNevera == 0 ? "No tienes ingredientes" : $"Tienes {ingredientesEnNevera} de {lineas.Count} ingredientes")</span>
                                 </div>
                                 <p class="edible-result-description">@item.Descripcion</p>
                                 <div class="edible-result-facts">
                                     <span><i class="bi bi-clock" aria-hidden="true"></i> @item.TiempoRealizacion min</span>
-                                    <span><span aria-hidden="true">🍓</span> @(item.ValoracionMedia > 0 ? item.ValoracionMedia.ToString("0.0") : "Sin valoraciones")</span>
+                                    <span><i class="bi bi-star-fill" aria-hidden="true"></i> @(item.ValoracionMedia > 0 ? item.ValoracionMedia.ToString("0.0") : "Sin valoraciones")</span>
                                 </div>
                             </div>
                             <div class="edible-result-allergens">
@@ -279,7 +300,7 @@
             else
             {
                 <div class="edible-search-empty">
-                    <span aria-hidden="true">🍲</span>
+                    <i class="bi bi-search" aria-hidden="true"></i>
                     <h3 class="h5">No encontramos recetas</h3>
                     <p>Prueba a cambiar los filtros o buscar otro plato.</p>
                 </div>

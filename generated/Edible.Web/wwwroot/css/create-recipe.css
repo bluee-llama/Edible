@@ -724,20 +724,23 @@
   cursor: pointer;
 }
 
-.create-recipe-step-photo::after {
+.create-recipe-step-photo-prompt {
   position: absolute;
   top: 50%;
   left: 50%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
   color: var(--create-primary);
-  content: "＋ Seleccionar una foto";
   font-size: .9rem;
   font-weight: 700;
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
 
-.create-recipe-step-photo:has(.create-recipe-step-preview:not([hidden]))::after {
-  display: none;
+.create-recipe-step-photo-prompt i {
+  font-size: 1.5rem;
 }
 
 .create-recipe-step-preview {
@@ -901,4 +904,57 @@
   .create-recipe-publish {
     transition: background-color .15s ease, box-shadow .15s ease;
   }
+}
+
+.create-recipe-ingredient-stepper {
+  width: 100%;
+}
+
+.create-recipe-ingredient-stepper > button {
+  width: 1.5rem;
+  flex-basis: 1.5rem;
+}
+
+.create-recipe-ingredient-stepper > input {
+  min-width: 1.75rem;
+  padding: 4px 2px;
+  border: 1px solid #e6d9d7;
+  background-color: #fff;
+  color: #34282a;
+}
+
+@media (max-width: 680px) {
+  .create-recipe-ingredient-row {
+    grid-template-columns: 30px minmax(0, 1fr) 88px 58px;
+    gap: 4px;
+  }
+
+  .create-recipe-ingredient-stepper > button {
+    width: 1.35rem;
+    flex-basis: 1.35rem;
+  }
+
+  .create-recipe-ingredient-stepper > input {
+    min-width: 1.5rem;
+    font-size: .78rem;
+  }
+}
+
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-photo-grid,
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-step-photo {
+  border-color: var(--create-border);
+  background: #260e11;
+}
+
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-photo-prompt i {
+  background: #35171c;
+}
+
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-quantity,
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-unit,
+[data-bs-theme="dark"] .create-recipe-page .create-recipe-ingredient-stepper > input {
+  border-color: var(--create-border);
+  background-color: #1a080a;
+  color: #faf6f0;
+  color-scheme: dark;
 }

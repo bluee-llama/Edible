@@ -29,7 +29,11 @@
         </div>
         <div class="mb-3">
             <label asp-for="Calorias" class="form-label"></label>
-            <input asp-for="Calorias" class="form-control" />
+            <div class="edible-number-stepper" data-qty-stepper>
+                <button type="button" data-qty-minus aria-label="Restar una caloría"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                <input asp-for="Calorias" type="number" min="0" step="1" class="form-control" />
+                <button type="button" data-qty-plus aria-label="Sumar una caloría"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+            </div>
             <span asp-validation-for="Calorias" class="text-danger"></span>
         </div>
         <div class="mb-3">

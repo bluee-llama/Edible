@@ -65,9 +65,9 @@
                     <div>
                         <label asp-for="Cantidad" class="pantry-field-label">Cantidad</label>
                         <div class="pantry-qty-control" data-qty-stepper>
-                            <button type="button" data-qty-minus aria-label="Restar 1">−</button>
+                            <button type="button" data-qty-minus aria-label="Restar 1"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
                             <input asp-for="Cantidad" type="number" min="1" step="1" class="form-control" />
-                            <button type="button" data-qty-plus aria-label="Sumar 1">+</button>
+                            <button type="button" data-qty-plus aria-label="Sumar 1"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
                         </div>
                         <span asp-validation-for="Cantidad" class="text-danger small d-block mt-1"></span>
                     </div>
@@ -212,26 +212,6 @@
 
                 document.addEventListener("click", (e) => {
                     if (!root.contains(e.target)) close();
-                });
-            });
-
-            // Stepper numérico − / +
-            document.querySelectorAll("[data-qty-stepper]").forEach((stepper) => {
-                const input = stepper.querySelector("input[type='number']");
-                const minus = stepper.querySelector("[data-qty-minus]");
-                const plus = stepper.querySelector("[data-qty-plus]");
-                const min = parseInt(input?.getAttribute("min") || "1", 10);
-                if (!input || !minus || !plus) return;
-
-                minus.addEventListener("click", () => {
-                    const val = parseInt(input.value || String(min), 10);
-                    input.value = String(Math.max(min, val - 1));
-                    input.dispatchEvent(new Event("change", { bubbles: true }));
-                });
-                plus.addEventListener("click", () => {
-                    const val = parseInt(input.value || "0", 10);
-                    input.value = String(Math.max(min, val + 1));
-                    input.dispatchEvent(new Event("change", { bubbles: true }));
                 });
             });
 

@@ -6,6 +6,10 @@
 
     const applyTheme = (theme) => {
         root.setAttribute("data-bs-theme", theme);
+        document.getElementById("edibleThemeColor")?.setAttribute(
+            "content",
+            theme === "dark" ? "#1a080a" : "#720026"
+        );
         themeSwitches.forEach((themeSwitch) => {
             themeSwitch.checked = theme === "dark";
         });
@@ -19,6 +23,29 @@
             localStorage.setItem("edible-theme", theme);
             applyTheme(theme);
         });
+    });
+
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-qty-minus], [data-qty-plus]");
+        if (!button) return;
+
+        const stepper = button.closest("[data-qty-stepper]");
+        const input = stepper?.querySelector("input[type='number']");
+        if (!input || input.disabled) return;
+
+        const min = input.min === "" ? Number.NEGATIVE_INFINITY : Number(input.min);
+        const max = input.max === "" ? Number.POSITIVE_INFINITY : Number(input.max);
+        const step = input.step === "" || input.step === "any" ? 1 : Number(input.step);
+        const current = input.value === ""
+            ? (Number.isFinite(min) ? min : 0)
+            : Number(input.value);
+        const direction = button.matches("[data-qty-minus]") ? -1 : 1;
+        const next = Math.min(max, Math.max(min, current + direction * step));
+
+        if (!Number.isFinite(next) || next === current) return;
+        input.value = String(next);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
     });
 
     document.querySelectorAll(".dropdown-menu .form-check").forEach((themeControl) => {

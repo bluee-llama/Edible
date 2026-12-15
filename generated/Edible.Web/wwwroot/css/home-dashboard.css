@@ -261,7 +261,7 @@
     display: none;
 }
 
-/* ---------- Tarjeta de Receta (fiel al mockup: imagen + título + tiempo / 🌶️ / 🍓) ---------- */
+/* ---------- Tarjeta de Receta (imagen, título, tiempo, dificultad y valoración) ---------- */
 
 .edible-recipe-card {
     position: relative;
@@ -365,6 +365,10 @@
     opacity: .24;
 }
 
+.edible-recipe-card-chilis > span:not(.is-empty) {
+    color: var(--home-accent);
+}
+
 .edible-recipe-card-rating {
     display: inline-flex;
     align-items: center;
@@ -372,6 +376,10 @@
     color: var(--home-text);
     font-weight: 700;
     white-space: nowrap;
+}
+
+.edible-recipe-card-rating > span:first-child {
+    color: var(--home-accent);
 }
 
 /* ---------- Chefs que te pueden interesar (círculos limpios del mockup) ---------- */

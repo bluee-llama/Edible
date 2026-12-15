@@ -16,6 +16,7 @@
     const stepImageMount = document.getElementById("step-image-mount");
     const stepImageError = document.getElementById("step-image-error");
     const clearStepImageButton = document.getElementById("step-image-clear");
+    const stepImagePrompt = document.getElementById("step-image-prompt");
     const editorError = document.getElementById("step-editor-error");
     const saveStepButton = document.getElementById("step-save");
     const deleteStepButton = document.getElementById("step-delete");
@@ -90,6 +91,12 @@
         quantity.dataset.ingredientQuantity = "";
         quantity.setAttribute("aria-label", `Cantidad de ${ingredient.name}`);
 
+        const quantityStepper = document.createElement("div");
+        quantityStepper.className = "edible-number-stepper create-recipe-ingredient-stepper";
+        quantityStepper.dataset.qtyStepper = "";
+        quantityStepper.innerHTML = '<button type="button" data-qty-minus aria-label="Restar una unidad"><i class="bi bi-dash-lg" aria-hidden="true"></i></button><button type="button" data-qty-plus aria-label="Sumar una unidad"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>';
+        quantityStepper.insertBefore(quantity, quantityStepper.lastElementChild);
+
         const unit = document.createElement("select");
         unit.className = "create-recipe-unit";
         unit.dataset.ingredientUnit = "";
@@ -101,7 +108,7 @@
             unit.append(option);
         });
 
-        row.append(remove, rowId, hidden, name, quantity, unit);
+        row.append(remove, rowId, hidden, name, quantityStepper, unit);
         ingredientList.append(row);
         renumberIngredients();
         quantity.focus();
@@ -254,9 +261,11 @@
             if (existingSrc && !pendingRemoveStepImage) {
                 stepImagePreview.src = existingSrc;
                 stepImagePreview.hidden = false;
+                stepImagePrompt.hidden = true;
                 stepImageHint.hidden = true;
                 clearStepImageButton.hidden = false;
             } else {
+                stepImagePrompt.hidden = false;
                 stepImageHint.hidden = false;
                 clearStepImageButton.hidden = true;
             }
@@ -277,6 +286,7 @@
         objectUrls.set(stepImagePreview, url);
         stepImagePreview.src = url;
         stepImagePreview.hidden = false;
+        stepImagePrompt.hidden = true;
         stepImageHint.hidden = true;
         clearStepImageButton.hidden = false;
     };
