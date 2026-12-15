@@ -44,10 +44,17 @@ public sealed partial class NeveraUseCase
 
             var todosIngredientesNevera = await _unitOfWork.IngredienteNeveraRepository.ReadAllAsync();
             var ingredientesNevera = todosIngredientesNevera.Where(i => i.Nevera != null && i.Nevera.Id == nevera.Id).ToList();
+            var hoy = DateTime.Today;
 
             foreach (var ingrediente in ingredientesComprados)
             {
-                var existente = ingredientesNevera.FirstOrDefault(i => i.IngredienteCatalogo != null && ingrediente.IngredienteCatalogo != null && i.IngredienteCatalogo.Id == ingrediente.IngredienteCatalogo.Id);
+                var existente = ingredientesNevera
+                    .Where(i => i.IngredienteCatalogo != null &&
+                                ingrediente.IngredienteCatalogo != null &&
+                                i.IngredienteCatalogo.Id == ingrediente.IngredienteCatalogo.Id &&
+                                i.FechaCaducidad.Date >= hoy)
+                    .OrderByDescending(i => i.FechaCaducidad)
+                    .FirstOrDefault();
 
                 if (existente != null)
                 {
@@ -59,7 +66,7 @@ public sealed partial class NeveraUseCase
                     var nuevoIngrediente = new IngredienteNevera
                     {
                         Cantidad = ingrediente.Cantidad,
-                        FechaCaducidad = DateTime.UtcNow.AddDays(7),
+                        FechaCaducidad = hoy.AddDays(7),
                         IngredienteCatalogo = ingrediente.IngredienteCatalogo,
                         Nevera = nevera
                     };

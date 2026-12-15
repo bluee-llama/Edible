@@ -64,22 +64,41 @@ public partial class NeveraController
             return RedirectToAction(nameof(RecorrerListaCompra));
         }
 
+        var volcadoCompletado = false;
         try
         {
             await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
             var useCase = new Edible.Application.UseCases.Nevera.NeveraUseCase(unitOfWork);
             var nevera = await useCase.RecorrerListaCompraAsync(p_usuario_oid);
-            TempData["Success"] = IsAdministrador
-                ? $"Se han volcado los ingredientes comprados a la nevera #{nevera.Id} y se han eliminado de la lista de la compra."
-                : "Se han volcado los productos comprados a tu nevera y se han quitado de tu lista de la compra.";
+            if (IsAdministrador)
+            {
+                TempData["Success"] = $"Se han volcado los ingredientes comprados a la nevera #{nevera.Id} y se han eliminado de la lista de la compra.";
+            }
+            else
+            {
+                volcadoCompletado = true;
+                TempData["VolcadoCompletado"] = true;
+            }
         }
         catch (ModelException error)
         {
             TempData["Error"] = error.InnerException?.Message ?? error.Message;
         }
 
+        if (volcadoCompletado)
+            return RedirectToAction(nameof(VolcadoCompletado));
+
         return RedirectToAction(nameof(RecorrerListaCompra), IsAdministrador ? new { usuarioId = p_usuario_oid } : null);
     /*PROTECTED REGION END*/
+    }
+
+    [HttpGet]
+    public IActionResult VolcadoCompletado()
+    {
+        if (TempData["VolcadoCompletado"] is not true)
+            return RedirectToAction(nameof(RecorrerListaCompra));
+
+        return View();
     }
 
     private async Task LoadRecorrerListaOptionsAsync(RecorrerListaCompraViewModel model)

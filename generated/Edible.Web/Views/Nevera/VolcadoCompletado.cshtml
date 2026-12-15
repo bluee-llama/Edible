@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Alimentos volcados";
+}
+
+<section class="edible-pantry-page" aria-labelledby="volcado-completado-title">
+    <div class="pantry-success-card" role="status">
+        <i class="bi bi-check-circle-fill pantry-success-icon" aria-hidden="true"></i>
+        <h1 id="volcado-completado-title">Alimentos volcados a la nevera correctamente</h1>
+        <a asp-controller="IngredienteNevera" asp-action="Index" class="pantry-btn-primary">
+            <i class="bi bi-snow2" aria-hidden="true"></i>
+            <span>Ir a mi nevera</span>
+        </a>
+    </div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pantry.css" asp-append-version="true" />
+}

@@ -59,6 +59,50 @@ public class NeveraTests
     }
 
     [Fact]
+    public async Task RecorrerListaCompra_NoSumaAlimentosCompradosAUnLoteCaducado()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioLoteCaducado");
+        var ingrediente = new Ingrediente
+        {
+            Nombre = "Leche",
+            Tipo = TipoIngrediente.leche_y_productos_lacteos
+        };
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+
+        var loteCaducado = new IngredienteNevera
+        {
+            Cantidad = 2,
+            FechaCaducidad = DateTime.Today.AddDays(-1),
+            IngredienteCatalogo = ingrediente,
+            Nevera = usuario.Nevera
+        };
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(loteCaducado);
+        await scenario.UnitOfWork.IngredienteCompraRepository.SaveAsync(new IngredienteCompra
+        {
+            Cantidad = 3,
+            Comprado = true,
+            IngredienteCatalogo = ingrediente,
+            ListaCompra = usuario.ListaCompra,
+            Nevera = usuario.Nevera
+        });
+
+        var useCase = new NeveraUseCase(scenario.UnitOfWork);
+        await useCase.RecorrerListaCompraAsync(usuario.Id);
+        scenario.Session.Clear();
+
+        var lotes = (await scenario.UnitOfWork.IngredienteNeveraRepository.ReadAllAsync())
+            .Where(item => item.Nevera.Id == usuario.Nevera.Id)
+            .ToList();
+
+        var loteCaducadoGuardado = Assert.Single(lotes, item => item.Id == loteCaducado.Id);
+        var loteNuevo = Assert.Single(lotes, item => item.Id != loteCaducado.Id);
+        Assert.Equal(2, loteCaducadoGuardado.Cantidad);
+        Assert.Equal(3, loteNuevo.Cantidad);
+        Assert.Equal(DateTime.Today.AddDays(7), loteNuevo.FechaCaducidad.Date);
+    }
+
+    [Fact]
     public async Task FiltrarNevera_FiltraPorEstadoCaducidadYTipo_DevuelveSoloCoincidentes()
     {
         await using var scenario = await TestFixture.CreateScenarioAsync();

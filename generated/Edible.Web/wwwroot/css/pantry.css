@@ -1276,3 +1276,30 @@
         transition: none;
     }
 }
+
+.pantry-success-card {
+    display: flex;
+    max-width: 640px;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin: clamp(32px, 8vh, 80px) auto;
+    padding: clamp(28px, 6vw, 56px);
+    border: 1px solid var(--pantry-border);
+    border-radius: 16px;
+    background: var(--pantry-surface);
+    box-shadow: var(--pantry-shadow);
+    text-align: center;
+}
+
+.pantry-success-icon {
+    color: var(--pantry-primary);
+    font-size: 3.5rem;
+    line-height: 1;
+}
+
+.pantry-success-card h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    line-height: 1.25;
+}
