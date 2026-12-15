@@ -1,0 +1,530 @@
+/* ==========================================================================
+   EDIBLE · Inicio (fiel a los mockups CU-01/CU-02/CU-06/CU-09 + Guía de Estilo)
+   Retícula 8 px · Paleta fuego de cocina · Soporte modo claro y modo oscuro
+   ========================================================================== */
+
+.edible-home-page {
+    --home-wine: #4f000b;
+    --home-primary: var(--edible-primary, #720026);
+    --home-primary-hover: #4f000b;
+    --home-primary-ink: #ffffff;
+    --home-accent: var(--edible-accent, #ce4257);
+    --home-coral: var(--edible-coral, #ff7f51);
+    --home-sandy: var(--edible-sandy, #ff9b54);
+    --home-surface: var(--edible-surface, #ffffff);
+    --home-cream: #faf6f0;
+    --home-text: var(--edible-text, #1e0a0d);
+    --home-muted: var(--edible-text-muted, #5c474a);
+    --home-border: var(--edible-border, rgba(79, 0, 11, .14));
+    --home-soft-bg: rgba(114, 0, 38, .08);
+    --home-placeholder-bg: #faf6f0;
+    --home-shadow: 0 4px 16px rgba(79, 0, 11, .06);
+    --home-shadow-hover: 0 10px 24px rgba(79, 0, 11, .12);
+
+    max-width: 1040px;
+    margin: 0 auto;
+    color: var(--home-text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+[data-bs-theme="dark"] .edible-home-page {
+    --home-wine: #faf6f0;
+    --home-primary: var(--edible-primary, #ff7f51);
+    --home-primary-hover: #ff9b54;
+    --home-primary-ink: #1a080a;
+    --home-surface: var(--edible-surface, #260e11);
+    --home-cream: #1f0a0d;
+    --home-text: var(--edible-text, #faf6f0);
+    --home-muted: var(--edible-text-muted, #b0b0b0);
+    --home-border: var(--edible-border, rgba(250, 246, 240, .14));
+    --home-soft-bg: rgba(255, 127, 81, .14);
+    --home-placeholder-bg: #321519;
+    --home-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+    --home-shadow-hover: 0 12px 26px rgba(0, 0, 0, .42);
+}
+
+.edible-home-page h1,
+.edible-home-page h2,
+.edible-home-page h3 {
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    color: var(--home-text);
+    font-weight: 700;
+}
+
+/* ---------- Botones oficiales (Guía de Estilo págs. 18 y 21) ---------- */
+
+.edible-btn-primary,
+.edible-btn-secondary,
+.edible-btn-tertiary {
+    display: inline-flex;
+    min-height: 40px;
+    min-width: 88px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+
+.edible-btn-primary {
+    border: 1px solid var(--home-primary);
+    background: var(--home-primary);
+    color: var(--home-primary-ink);
+}
+
+.edible-btn-primary:hover,
+.edible-btn-primary:focus-visible {
+    border-color: var(--home-primary-hover);
+    background: var(--home-primary-hover);
+    color: var(--home-primary-ink);
+}
+
+.edible-btn-primary:active {
+    opacity: .9;
+}
+
+.edible-btn-secondary {
+    border: 1px solid var(--home-primary);
+    background: transparent;
+    color: var(--home-primary);
+}
+
+.edible-btn-secondary:hover,
+.edible-btn-secondary:focus-visible {
+    background: var(--home-soft-bg);
+    color: var(--home-text);
+}
+
+.edible-btn-tertiary {
+    min-height: 32px;
+    min-width: auto;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--home-primary);
+    font-size: .85rem;
+}
+
+.edible-btn-tertiary:hover,
+.edible-btn-tertiary:focus-visible {
+    color: var(--home-text);
+    text-decoration: underline;
+}
+
+.edible-home-page a:focus-visible,
+.edible-home-page button:focus-visible {
+    outline: 2px solid var(--home-coral);
+    outline-offset: 2px;
+}
+
+/* ---------- Portada anónima (fiel al mockup "¡Bienvenido! ¿Ya tienes una cuenta?" y Login) ---------- */
+
+.edible-welcome-shell {
+    width: min(100%, 440px);
+    margin: clamp(1.5rem, 8vh, 4.5rem) auto;
+}
+
+.edible-welcome-card {
+    padding: clamp(2rem, 5vw, 3rem) clamp(1.5rem, 5vw, 2.5rem);
+    border: 1px solid var(--home-border);
+    border-radius: 1.25rem;
+    background: var(--home-surface);
+    box-shadow: 0 16px 44px rgba(79, 0, 11, .08);
+    text-align: center;
+}
+
+[data-bs-theme="dark"] .edible-welcome-card {
+    box-shadow: 0 16px 44px rgba(0, 0, 0, .35);
+}
+
+.edible-welcome-card h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.9rem, 5vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+.edible-welcome-question {
+    margin: 0 0 32px;
+    color: var(--home-muted);
+    font-size: 1.05rem;
+}
+
+.edible-welcome-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.edible-welcome-actions .edible-btn-primary,
+.edible-welcome-actions .edible-btn-secondary {
+    width: 100%;
+    min-height: 48px;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.edible-welcome-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--home-muted);
+    font-size: .9rem;
+}
+
+.edible-welcome-divider::before,
+.edible-welcome-divider::after {
+    height: 1px;
+    flex: 1;
+    background: var(--home-border);
+    content: "";
+}
+
+/* ---------- Secciones de Inicio (fiel al mockup Home: filas de carruseles directas) ---------- */
+
+.edible-home-sections {
+    display: grid;
+    gap: 32px;
+}
+
+.edible-home-section {
+    min-width: 0;
+}
+
+.edible-home-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 0 40px;
+}
+
+.edible-home-section-head h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+    line-height: 1.25;
+}
+
+/* Carrusel con flechas < y > a los lados, exactamente como en el mockup */
+.edible-carousel-shell {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 8px;
+}
+
+.edible-carousel-nav {
+    display: inline-grid;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--home-border);
+    border-radius: 50%;
+    background: var(--home-surface);
+    color: var(--home-primary);
+    font-size: .95rem;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+
+.edible-carousel-nav:hover:not(:disabled) {
+    border-color: var(--home-primary);
+    background: var(--home-primary);
+    color: var(--home-primary-ink);
+}
+
+.edible-carousel-nav:disabled {
+    opacity: .26;
+    cursor: default;
+}
+
+.edible-carousel-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 224px;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.edible-carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+/* ---------- Tarjeta de Receta (fiel al mockup: imagen + título + tiempo / 🌶️ / 🍓) ---------- */
+
+.edible-recipe-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--home-border);
+    border-radius: 10px;
+    background: var(--home-surface);
+    box-shadow: var(--home-shadow);
+    scroll-snap-align: start;
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+
+.edible-recipe-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(206, 66, 87, .38);
+    box-shadow: var(--home-shadow-hover);
+}
+
+.edible-recipe-card-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-bottom: 1px solid var(--home-border);
+    background: var(--home-placeholder-bg);
+    display: grid;
+    place-items: center;
+}
+
+.edible-recipe-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .22s ease;
+}
+
+.edible-recipe-card:hover .edible-recipe-card-media img {
+    transform: scale(1.03);
+}
+
+.edible-recipe-card-placeholder {
+    color: var(--home-muted);
+    font-size: 1.9rem;
+    opacity: .45;
+}
+
+.edible-recipe-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px 12px;
+}
+
+.edible-recipe-card-title {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.edible-recipe-card-title a {
+    color: var(--home-text);
+    text-decoration: none;
+}
+
+.edible-recipe-card-title a:hover {
+    color: var(--home-primary);
+}
+
+.edible-recipe-card-metrics {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    color: var(--home-muted);
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.edible-recipe-card-time {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.edible-recipe-card-chilis {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    font-size: .78rem;
+    line-height: 1;
+}
+
+.edible-recipe-card-chilis .is-empty {
+    filter: grayscale(1);
+    opacity: .24;
+}
+
+.edible-recipe-card-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--home-text);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- Chefs que te pueden interesar (círculos limpios del mockup) ---------- */
+
+.edible-chefs-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 108px;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.edible-chefs-track::-webkit-scrollbar {
+    display: none;
+}
+
+.edible-chef-circle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--home-text);
+    text-align: center;
+    text-decoration: none;
+    scroll-snap-align: start;
+}
+
+.edible-chef-avatar {
+    display: grid;
+    width: 72px;
+    height: 72px;
+    place-items: center;
+    border: 2px solid var(--home-primary);
+    border-radius: 50%;
+    background: var(--home-surface);
+    color: var(--home-primary);
+    font-size: 1.9rem;
+    box-shadow: var(--home-shadow);
+    transition: transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.edible-chef-circle:hover .edible-chef-avatar {
+    transform: translateY(-2px);
+    background: var(--home-primary);
+    color: var(--home-primary-ink);
+    box-shadow: var(--home-shadow-hover);
+}
+
+.edible-chef-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--home-text);
+}
+
+/* ---------- Estado vacío compacto (Guía de Estilo pág. 17) ---------- */
+
+.edible-home-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 40px;
+    padding: 16px 20px;
+    border: 1px dashed var(--home-border);
+    border-radius: 10px;
+    background: var(--home-surface);
+}
+
+.edible-home-empty p {
+    margin: 0;
+    color: var(--home-muted);
+    font-size: .9rem;
+}
+
+/* ---------- Responsive (móvil: 2 tarjetas lado a lado como en el mockup) ---------- */
+
+@media (max-width: 767.98px) {
+    .edible-home-sections {
+        gap: 24px;
+    }
+
+    .edible-home-section-head {
+        padding: 0 32px;
+    }
+
+    .edible-home-empty {
+        margin: 0 32px;
+    }
+
+    .edible-carousel-shell {
+        grid-template-columns: 28px minmax(0, 1fr) 28px;
+        gap: 4px;
+    }
+
+    .edible-carousel-nav {
+        width: 28px;
+        height: 28px;
+        font-size: .82rem;
+    }
+
+    .edible-carousel-track {
+        grid-auto-columns: minmax(148px, calc(50% - 6px));
+        gap: 12px;
+    }
+
+    .edible-recipe-card-body {
+        padding: 8px 10px 10px;
+    }
+
+    .edible-recipe-card-title {
+        font-size: .88rem;
+    }
+
+    .edible-recipe-card-metrics {
+        font-size: .74rem;
+    }
+
+    .edible-chefs-track {
+        grid-auto-columns: 84px;
+        gap: 12px;
+    }
+
+    .edible-chef-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 1.55rem;
+    }
+
+    .edible-chef-name {
+        font-size: .78rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .edible-recipe-card,
+    .edible-recipe-card-media img,
+    .edible-chef-avatar,
+    .edible-btn-primary,
+    .edible-btn-secondary {
+        transition: none;
+    }
+
+    .edible-carousel-track,
+    .edible-chefs-track {
+        scroll-behavior: auto;
+    }
+}

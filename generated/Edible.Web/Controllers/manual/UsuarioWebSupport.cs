@@ -18,6 +18,10 @@ public static class UsuarioWebSupport
     {
         Id = receta.Id,
         Nombre = receta.Nombre,
+        Descripcion = receta.Descripcion,
+        FotoUrl = !string.IsNullOrWhiteSpace(receta.Foto1)
+            ? receta.Foto1
+            : (!string.IsNullOrWhiteSpace(receta.Foto2) ? receta.Foto2 : receta.Foto3),
         ChefNombre = receta.Chef?.Name ?? "-",
         Dieta = receta.DietaEspecial,
         ValoracionMedia = receta.ValoracionMedia,

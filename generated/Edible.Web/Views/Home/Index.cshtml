@@ -1,8 +1,19 @@
+@using System.Globalization
+@using Edible.Domain.Enums
 @model Edible.Web.ViewModels.HomeDashboardViewModel?
 @{
     ViewData["Title"] = "Inicio";
     var autenticado = User.Identity?.IsAuthenticated == true;
     var esAdmin = User.IsInRole("Administrador");
+    var culturaEs = CultureInfo.GetCultureInfo("es-ES");
+    string FormatearDieta(DietaEspecial dieta)
+    {
+        if (dieta == DietaEspecial.sinGluten) return "Sin gluten";
+        if (dieta == DietaEspecial.sinLactosa) return "Sin lactosa";
+        if (dieta == DietaEspecial.vegetariana) return "Vegetariana";
+        if (dieta == DietaEspecial.vegana) return "Vegana";
+        return "Ninguna";
+    }
 }
 
 @if (esAdmin)
@@ -12,209 +23,212 @@
 }
 else if (!autenticado)
 {
-    @* Anónimo: portada de bienvenida. *@
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-5 text-center">
-            <h1 class="display-6 mb-3">Edible</h1>
-            <p class="lead text-body-secondary mb-4">
-                Controla tu nevera y tu lista de la compra, descubre qué puedes cocinar con lo que tienes
-                y comparte recetas con otros usuarios.
-            </p>
-            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
-                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
-                <a class="btn btn-outline-primary btn-lg" asp-controller="Usuario" asp-action="Register">Crear una cuenta</a>
+    @* Anónimo: portada fiel al mockup "¡Bienvenido! ¿Ya tienes una cuenta?" *@
+    <section class="edible-home-page" aria-labelledby="welcome-title">
+        <div class="edible-welcome-shell">
+            <div class="edible-welcome-card">
+                <h1 id="welcome-title">¡Bienvenido!</h1>
+                <p class="edible-welcome-question">¿Ya tienes una cuenta?</p>
+                <div class="edible-welcome-actions">
+                    <a class="edible-btn-primary" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                    <div class="edible-welcome-divider" aria-hidden="true"><span>o</span></div>
+                    <a class="edible-btn-secondary" asp-controller="Usuario" asp-action="Register">Crear cuenta</a>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 }
 else if (Model is null)
 {
-    <div class="alert alert-warning">
-        No hemos podido cargar tu panel (puede que tu cuenta ya no exista).
-        <a asp-controller="Account" asp-action="Login">Vuelve a iniciar sesión</a>.
-    </div>
+    <section class="edible-home-page">
+        <div class="edible-home-empty">
+            <p>No hemos podido cargar tu inicio porque tu cuenta ya no está disponible.</p>
+            <a class="edible-btn-primary" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+        </div>
+    </section>
 }
 else
 {
-    @* Usuario / Chef: dashboard (CU-06, CU-09). *@
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
-        <div>
-            <h1 class="h3 mb-1">Hola, @Model.Nombre</h1>
-            <p class="text-body-secondary mb-0">
-                @(Model.EsChef ? "Chef" : "Usuario")
-                @if (Model.Dieta != Edible.Domain.Enums.DietaEspecial.ninguna)
+    @* Usuario / Chef: inicio fiel al mockup (carruseles directos con < y > a los lados) *@
+    <section class="edible-home-page" aria-label="Inicio de Edible">
+        <h1 class="visually-hidden">Inicio</h1>
+
+        <div class="edible-home-sections">
+            @* 1. Recetas recientes *@
+            <section class="edible-home-section" data-carousel-section aria-labelledby="sec-recientes">
+                <div class="edible-home-section-head">
+                    <h2 id="sec-recientes">Recetas recientes</h2>
+                    @if (Model.Recientes.Count > 0)
+                    {
+                        <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="BusquedaAvanzada" asp-route-p_nombre="">Ver más</a>
+                    }
+                </div>
+                @if (Model.Recientes.Count == 0)
                 {
-                    <span>· Dieta: @Model.Dieta</span>
+                    <div class="edible-home-empty">
+                        <p>Todavía no hay recetas publicadas.</p>
+                    </div>
                 }
-            </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-primary" asp-controller="IngredienteNevera" asp-action="Index">Mi nevera</a>
-            <a class="btn btn-outline-primary" asp-controller="IngredienteCompra" asp-action="Index">Mi lista de la compra</a>
-            @if (Model.EsChef)
+                else
+                {
+                    <partial name="_RecetaCarousel" model="Model.Recientes" />
+                }
+            </section>
+
+            @* 2. Recetas con tus ingredientes (REQ-05 / CU-06) *@
+            <section class="edible-home-section" data-carousel-section aria-labelledby="sec-nevera">
+                <div class="edible-home-section-head">
+                    <h2 id="sec-nevera">Recetas con tus ingredientes</h2>
+                    @if (Model.NeveraId is int neveraId && Model.Cocinables.Count > 0)
+                    {
+                        <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="RecetasPorNevera" asp-route-p_nevera_oid="@neveraId">Ver más</a>
+                    }
+                </div>
+                @if (Model.ErrorCocinables)
+                {
+                    <div class="edible-home-empty">
+                        <p>No hemos podido comprobar tus recetas disponibles ahora mismo. Inténtalo de nuevo más tarde.</p>
+                    </div>
+                }
+                else if (Model.Cocinables.Count == 0)
+                {
+                    <div class="edible-home-empty">
+                        <p>Tu nevera no coincide aún con ninguna receta. Añade alimentos para ver recetas disponibles.</p>
+                        <a class="edible-btn-primary" asp-controller="IngredienteNevera" asp-action="Create">Añadir alimento</a>
+                    </div>
+                }
+                else
+                {
+                    <partial name="_RecetaCarousel" model="Model.Cocinables" />
+                }
+            </section>
+
+            @* 3. Mejor valoradas (REQ-15) *@
+            <section class="edible-home-section" data-carousel-section aria-labelledby="sec-valoradas">
+                <div class="edible-home-section-head">
+                    <h2 id="sec-valoradas">Mejor valoradas</h2>
+                </div>
+                @if (Model.MejorValoradas.Count == 0)
+                {
+                    <div class="edible-home-empty">
+                        <p>Aún no hay recetas valoradas.</p>
+                    </div>
+                }
+                else
+                {
+                    <partial name="_RecetaCarousel" model="Model.MejorValoradas" />
+                }
+            </section>
+
+            @* 4. Recomendadas para tu dieta (REQ-16, visible si el usuario tiene dieta especial) *@
+            @if (Model.Dieta != DietaEspecial.ninguna)
             {
-                <a class="btn btn-primary" asp-controller="Receta" asp-action="Create">Nueva receta</a>
+                <section class="edible-home-section" data-carousel-section aria-labelledby="sec-dieta">
+                    <div class="edible-home-section-head">
+                        <h2 id="sec-dieta">Recomendadas (@FormatearDieta(Model.Dieta))</h2>
+                        @if (Model.PorDieta.Count > 0)
+                        {
+                            <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="BusquedaAvanzada" asp-route-p_dieta="@((int)Model.Dieta)">Ver más</a>
+                        }
+                    </div>
+                    @if (Model.PorDieta.Count == 0)
+                    {
+                        <div class="edible-home-empty">
+                            <p>Todavía no hay recetas para tu dieta «@FormatearDieta(Model.Dieta)».</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <partial name="_RecetaCarousel" model="Model.PorDieta" />
+                    }
+                </section>
             }
-        </div>
-    </div>
 
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-            <form method="get" asp-controller="Receta" asp-action="BuscarNombre" class="row g-2 align-items-center">
-                <div class="col-12 col-md">
-                    <label for="p_nombre" class="visually-hidden">Buscar receta por nombre</label>
-                    <input type="text" id="p_nombre" name="p_nombre" class="form-control form-control-lg" placeholder="Buscar una receta por nombre…" />
-                </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-primary btn-lg">Buscar</button>
-                </div>
-                <div class="col-auto">
-                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Receta" asp-action="BusquedaAvanzada">Búsqueda avanzada</a>
-                </div>
-            </form>
-        </div>
-    </div>
+            @* 5. Compartidas contigo (visible si alguien te ha compartido recetas) *@
+            @if (Model.Compartidas.Count > 0)
+            {
+                <section class="edible-home-section" data-carousel-section aria-labelledby="sec-compartidas">
+                    <div class="edible-home-section-head">
+                        <h2 id="sec-compartidas">Compartidas contigo</h2>
+                    </div>
+                    <partial name="_RecetaCarousel" model="Model.Compartidas" />
+                </section>
+            }
 
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-body d-flex justify-content-between align-items-center">
-                    <h2 class="h5 mb-0">Puedes cocinar con tu nevera</h2>
-                    @if (Model.NeveraId is int neveraId)
-                    {
-                        <a class="small" asp-controller="Receta" asp-action="RecetasPorNevera" asp-route-p_nevera_oid="@neveraId">Ver todas</a>
-                    }
+            @* 6. Chefs que te pueden interesar (REQ-14, avatares circulares del mockup) *@
+            <section class="edible-home-section" data-carousel-section aria-labelledby="sec-chefs">
+                <div class="edible-home-section-head">
+                    <h2 id="sec-chefs">Chefs que te pueden interesar</h2>
                 </div>
-                <div class="card-body p-0">
-                    @if (Model.ErrorCocinables)
-                    {
-                        <p class="text-body-secondary small m-3">No hemos podido calcularlo ahora mismo. Inténtalo de nuevo más tarde.</p>
-                    }
-                    else if (Model.Cocinables.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">
-                            Ninguna receta se puede preparar con tu stock actual.
-                            <a asp-controller="IngredienteNevera" asp-action="Create">Añade ingredientes a tu nevera</a>.
-                        </p>
-                    }
-                    else
-                    {
-                        <partial name="_RecetaMiniList" model="Model.Cocinables" />
-                    }
-                </div>
-            </div>
-        </div>
+                @if (Model.ChefsDestacados.Count == 0)
+                {
+                    <div class="edible-home-empty">
+                        <p>Todavía no hay chefs con perfil público disponibles.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="edible-carousel-shell">
+                        <button type="button" class="edible-carousel-nav" data-carousel-prev aria-label="Desplazar chefs a la izquierda">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                        </button>
 
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-body">
-                    <h2 class="h5 mb-0">Recomendadas para tu dieta</h2>
-                </div>
-                <div class="card-body p-0">
-                    @if (Model.Dieta == Edible.Domain.Enums.DietaEspecial.ninguna)
-                    {
-                        <p class="text-body-secondary small m-3">
-                            No tienes ninguna dieta especial configurada.
-                            <a asp-controller="Usuario" asp-action="Perfil">Cámbiala desde tu perfil</a> para ver recomendaciones.
-                        </p>
-                    }
-                    else if (Model.PorDieta.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">Todavía no hay recetas para la dieta «@Model.Dieta».</p>
-                    }
-                    else
-                    {
-                        <partial name="_RecetaMiniList" model="Model.PorDieta" />
-                    }
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-body">
-                    <h2 class="h5 mb-0">Mejor valoradas</h2>
-                </div>
-                <div class="card-body p-0">
-                    @if (Model.MejorValoradas.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">Aún no hay recetas valoradas.</p>
-                    }
-                    else
-                    {
-                        <partial name="_RecetaMiniList" model="Model.MejorValoradas" />
-                    }
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-body">
-                    <h2 class="h5 mb-0">Recetas recientes</h2>
-                </div>
-                <div class="card-body p-0">
-                    @if (Model.Recientes.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">Aún no hay recetas.</p>
-                    }
-                    else
-                    {
-                        <partial name="_RecetaMiniList" model="Model.Recientes" />
-                    }
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-body">
-                    <h2 class="h5 mb-0">Compartidas contigo</h2>
-                </div>
-                <div class="card-body p-0">
-                    @if (Model.Compartidas.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">Nadie ha compartido recetas contigo todavía.</p>
-                    }
-                    else
-                    {
-                        <partial name="_RecetaMiniList" model="Model.Compartidas" />
-                    }
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-body">
-                    <h2 class="h5 mb-0">Chefs destacados</h2>
-                </div>
-                <div class="card-body p-0">
-                    @if (Model.ChefsDestacados.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">No hay chefs con perfil público todavía.</p>
-                    }
-                    else
-                    {
-                        <div class="list-group list-group-flush">
+                        <div class="edible-chefs-track" data-carousel-track tabindex="0" aria-label="Chefs que te pueden interesar">
                             @foreach (var chef in Model.ChefsDestacados)
                             {
-                                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-                                   asp-controller="Usuario" asp-action="PerfilPublico" asp-route-id="@chef.Id">
-                                    <span class="fw-semibold">@chef.Nombre</span>
-                                    <span class="text-nowrap">
-                                        <span class="badge text-bg-secondary">@chef.NumRecetas @(chef.NumRecetas == 1 ? "receta" : "recetas")</span>
-                                        @if (chef.NotaMedia > 0)
-                                        {
-                                            <span class="badge text-bg-warning">★ @chef.NotaMedia.ToString("0.0")</span>
-                                        }
+                                <a class="edible-chef-circle"
+                                   asp-controller="Usuario" asp-action="PerfilPublico" asp-route-id="@chef.Id"
+                                   title="@chef.Nombre · @chef.NumRecetas @(chef.NumRecetas == 1 ? "receta" : "recetas")@(chef.NotaMedia > 0 ? $" · {chef.NotaMedia.ToString("0.0", culturaEs)}" : "")">
+                                    <span class="edible-chef-avatar" aria-hidden="true">
+                                        <i class="bi bi-person"></i>
                                     </span>
+                                    <span class="edible-chef-name">@chef.Nombre</span>
                                 </a>
                             }
                         </div>
-                    }
-                </div>
-            </div>
+
+                        <button type="button" class="edible-carousel-nav" data-carousel-next aria-label="Desplazar chefs a la derecha">
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                }
+            </section>
         </div>
-    </div>
+    </section>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-dashboard.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (() => {
+            document.querySelectorAll("[data-carousel-section]").forEach((section) => {
+                const track = section.querySelector("[data-carousel-track]");
+                const prev = section.querySelector("[data-carousel-prev]");
+                const next = section.querySelector("[data-carousel-next]");
+                if (!track || !prev || !next) return;
+
+                const updateButtons = () => {
+                    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                    prev.disabled = track.scrollLeft <= 2;
+                    next.disabled = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+                };
+
+                const step = () => Math.max(220, Math.round(track.clientWidth * 0.78));
+
+                prev.addEventListener("click", () => {
+                    track.scrollBy({ left: -step(), behavior: "smooth" });
+                });
+                next.addEventListener("click", () => {
+                    track.scrollBy({ left: step(), behavior: "smooth" });
+                });
+                track.addEventListener("scroll", updateButtons, { passive: true });
+                window.addEventListener("resize", updateButtons);
+                window.addEventListener("load", updateButtons);
+                updateButtons();
+            });
+        })();
+    </script>
 }
