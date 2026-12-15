@@ -40,7 +40,9 @@
     <footer class="border-top bg-body py-3 mt-auto">
         <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
             <span>&copy; @DateTime.Now.Year Edible.Web</span>
-            <a asp-controller="Home" asp-action="Privacy" class="link-secondary">Privacidad</a>
+            <a asp-controller="Home" asp-action="Privacy" class="edible-footer-link">
+                <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Privacidad
+            </a>
         </div>
     </footer>
 

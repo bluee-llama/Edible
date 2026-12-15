@@ -44,6 +44,11 @@
             <input asp-for="Publico" class="form-check-input" />
             <label asp-for="Publico" class="form-check-label"></label>
             <span asp-validation-for="Publico" class="text-danger"></span>
+            <div class="form-text">
+                <a asp-controller="Home" asp-action="Privacy">
+                    <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Consulta la información de privacidad
+                </a>
+            </div>
         </div>
         <div class="mb-3">
             <label asp-for="Dieta" class="form-label"></label>

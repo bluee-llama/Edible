@@ -157,7 +157,7 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem 1.35rem;
+    padding: .55rem 1rem;
     border-bottom: 1px solid var(--recipe-border);
 }
 
@@ -178,7 +178,7 @@
 }
 
 .edible-filter-body {
-    padding: 0 1.35rem 1rem;
+    padding: .3rem 1rem .7rem;
 }
 
 .edible-filter-backdrop {
@@ -186,7 +186,7 @@
 }
 
 .edible-filter-section {
-    padding: 1.2rem 0;
+    padding: .65rem 0;
     border-bottom: 1px solid var(--bs-border-color-translucent);
 }
 
@@ -194,8 +194,8 @@
     display: flex;
     align-items: center;
     gap: .55rem;
-    margin: 0 0 .75rem;
-    font-size: 1rem;
+    margin: 0 0 .35rem;
+    font-size: .84rem;
     font-weight: 700;
 }
 
@@ -283,6 +283,10 @@
     margin-top: .65rem;
 }
 
+.edible-filter-chips:empty {
+    display: none;
+}
+
 .edible-filter-chip {
     display: inline-flex;
     align-items: center;
@@ -309,6 +313,28 @@
 
 .edible-filter-chip button:hover {
     background: rgba(114, 0, 38, .1);
+}
+
+#recipe-filters .form-control,
+#recipe-filters .form-select {
+    min-height: 36px;
+    height: 36px;
+    padding-top: .3rem;
+    padding-bottom: .3rem;
+    font-size: .85rem;
+}
+
+@media (min-width: 768px) {
+    .edible-filter-body {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem 1.15rem;
+        padding: .8rem 1rem;
+    }
+
+    .edible-time-section {
+        grid-column: 1 / -1;
+    }
 }
 
 .edible-chili-rating {
@@ -831,11 +857,33 @@
     .edible-result-copy {
         grid-column: 2;
         grid-row: 1;
+        min-width: 0;
     }
 
     .edible-result-image {
         grid-column: 1;
         grid-row: 1;
+    }
+
+    .edible-result-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .28rem;
+    }
+
+    .edible-result-title-row h3 {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .edible-result-title-row h3 a {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .edible-result-allergens {
@@ -865,8 +913,8 @@
         right: 0;
         bottom: 0;
         left: 0;
-        height: 68dvh;
-        max-height: 88dvh;
+        height: auto;
+        max-height: 82dvh;
         margin: 0;
         border: 0;
         border-radius: 1.15rem 1.15rem 0 0;
@@ -920,7 +968,11 @@
         flex: 1 1 auto;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding-bottom: 1rem;
+        padding: .2rem 1rem .7rem;
+    }
+
+    .edible-filter-section {
+        padding: .65rem 0;
     }
 
     .edible-filter-footer {

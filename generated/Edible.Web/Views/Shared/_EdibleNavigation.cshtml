@@ -10,6 +10,8 @@
     var buscarActivo = string.Equals(controladorActual, "Receta", StringComparison.OrdinalIgnoreCase);
     var neveraActiva = string.Equals(controladorActual, "IngredienteNevera", StringComparison.OrdinalIgnoreCase);
     var listaActiva = string.Equals(controladorActual, "IngredienteCompra", StringComparison.OrdinalIgnoreCase);
+    var privacidadActiva = string.Equals(controladorActual, "Home", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(accionActual, "Privacy", StringComparison.OrdinalIgnoreCase);
     var etiquetaRol = esAdmin ? "Administrador" : esChef ? "Chef" : "Usuario";
 }
 
@@ -136,6 +138,14 @@
                             <li><a class="dropdown-item" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
                             <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Register">Registrarse</a></li>
                         }
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <a class="dropdown-item @(privacidadActiva ? "active" : "")"
+                               asp-controller="Home" asp-action="Privacy"
+                               aria-current="@(privacidadActiva ? "page" : null)">
+                                <i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Privacidad
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>

@@ -54,7 +54,6 @@
             </button>
             <div class="edible-filter-header">
                 <div>
-                    <p class="edible-search-eyebrow mb-1">Afina tu búsqueda</p>
                     <h2 class="h4 mb-0" id="recipe-filters-title">Filtros</h2>
                 </div>
                 <button type="button" class="edible-filter-close" data-filter-close aria-label="Cerrar filtros">
@@ -156,7 +155,7 @@
                     </div>
                 </div>
 
-                <div class="edible-filter-section">
+                <div class="edible-filter-section edible-time-section">
                     <h3 class="edible-filter-label"><i class="bi bi-clock" aria-hidden="true"></i> Tiempo</h3>
                     <div class="edible-time-filter">
                         <div class="edible-time-slider" id="time-range-slider"
@@ -253,7 +252,7 @@
                             <div class="edible-result-copy">
                                 <div class="edible-result-title-row">
                                     <span class="edible-diet-badge">@dieta</span>
-                                    <h3><a asp-action="Details" asp-route-id="@item.Id">@item.Nombre</a></h3>
+                                    <h3><a asp-action="Details" asp-route-id="@item.Id" title="@item.Nombre">@item.Nombre</a></h3>
                                 </div>
                                 <div class="edible-fridge-status @(lineas.Count == 0 || ingredientesEnNevera == 0 ? "none" : ingredientesEnNevera == lineas.Count ? "all" : "some")">
                                     <span class="edible-status-symbol" aria-hidden="true">

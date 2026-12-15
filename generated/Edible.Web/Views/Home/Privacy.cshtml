@@ -2,48 +2,86 @@
     ViewData["Title"] = "Privacidad";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4 p-md-5">
-                <span class="badge text-bg-secondary mb-3">Legal</span>
-                <h1 class="h2">Privacidad</h1>
-                <p class="lead">En Edible cuidamos la información que compartes para que puedas organizar tus recetas y disfrutar cocinando.</p>
-                <div class="alert alert-info" role="note">
-                    <strong>Aviso:</strong> este texto es ficticio y se incluye como ejemplo para un proyecto académico. No es una política legal vigente ni describe necesariamente el funcionamiento real del servicio.
-                </div>
-
-                <section class="mt-4">
-                    <h2 class="h5">Qué información se utiliza</h2>
-                    <p>En esta demostración, Edible puede utilizar la información necesaria para ofrecer sus funciones, como el nombre de usuario, las preferencias de dieta, las recetas publicadas, los ingredientes de la nevera y de la lista de la compra, y los comentarios o valoraciones que se envíen.</p>
-                    <p>Si añades una imagen a un comentario, se utiliza para mostrarla junto a ese comentario. Evita subir imágenes que incluyan información personal que no quieras compartir.</p>
-                </section>
-
-                <section class="mt-4">
-                    <h2 class="h5">Para qué se utiliza</h2>
-                    <p>La información sirve para iniciar sesión, personalizar algunas recomendaciones, consultar recetas y organizar ingredientes. Los comentarios y las valoraciones ayudan a otros miembros a conocer la experiencia de la comunidad.</p>
-                </section>
-
-                <section class="mt-4">
-                    <h2 class="h5">Visibilidad y contenido compartido</h2>
-                    <p>El contenido que publiques puede ser visible para otras personas usuarias. Las funciones para compartir una receta permiten sugerírsela a otra cuenta. El personal administrador de la aplicación puede acceder al contenido necesario para tareas de gestión y moderación.</p>
-                    <p>Antes de publicar una receta, un comentario o una imagen, comprueba que tienes derecho a compartir ese contenido y que no contiene datos de terceros sin su permiso.</p>
-                </section>
-
-                <section class="mt-4">
-                    <h2 class="h5">Almacenamiento y seguridad</h2>
-                    <p>En un despliegue de demostración, los datos pueden guardarse en una base de datos de desarrollo y eliminarse al reiniciar o actualizar el entorno. No introduzcas contraseñas que uses en otros servicios ni información sensible.</p>
-                    <p>El equipo del proyecto debe aplicar medidas razonables para proteger las cuentas y los datos, pero esta versión académica no ofrece garantías de disponibilidad, conservación o seguridad propias de un servicio comercial.</p>
-                </section>
-
-                <section class="mt-4">
-                    <h2 class="h5">Tus opciones</h2>
-                    <p>Puedes revisar y actualizar la información disponible desde las funciones de tu perfil. Para solicitar la corrección o eliminación de datos en esta demostración, contacta con el equipo docente o con las personas responsables del proyecto Edible.</p>
-                </section>
-
-                <hr class="my-4" />
-                <p class="small text-body-secondary mb-0">Este aviso es contenido de ejemplo. Antes de publicar Edible como un servicio real, debe sustituirse por una política revisada que explique las prácticas efectivas del responsable del tratamiento y cumpla la normativa aplicable.</p>
-            </div>
+<article class="edible-privacy-page" aria-labelledby="privacy-title">
+    <header class="edible-privacy-header">
+        <span class="edible-privacy-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+        <div>
+            <span class="edible-privacy-eyebrow">EDIBLE · INFORMACIÓN</span>
+            <h1 id="privacy-title">Privacidad</h1>
+            <p>Conoce qué información se utiliza en esta demostración y las opciones disponibles en tu perfil.</p>
         </div>
+    </header>
+
+    <aside class="edible-privacy-notice" role="note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <p><strong>Aviso académico:</strong> este texto es ficticio y se incluye como ejemplo para un proyecto académico. No es una política legal vigente ni describe necesariamente el funcionamiento real del servicio.</p>
+    </aside>
+
+    <nav class="edible-privacy-quick-links" aria-label="Secciones de privacidad">
+        <a href="#privacy-data"><i class="bi bi-database" aria-hidden="true"></i>Datos</a>
+        <a href="#privacy-use"><i class="bi bi-gear" aria-hidden="true"></i>Uso</a>
+        <a href="#privacy-visibility"><i class="bi bi-eye" aria-hidden="true"></i>Visibilidad</a>
+        <a href="#privacy-security"><i class="bi bi-shield-lock" aria-hidden="true"></i>Seguridad</a>
+        <a href="#privacy-options"><i class="bi bi-sliders" aria-hidden="true"></i>Tus opciones</a>
+    </nav>
+
+    <div class="edible-privacy-sections">
+        <section class="edible-privacy-section" id="privacy-data">
+            <span class="edible-privacy-section-icon" aria-hidden="true"><i class="bi bi-database"></i></span>
+            <div>
+                <h2>Datos</h2>
+                <p>En esta demostración, Edible puede utilizar la información necesaria para ofrecer sus funciones, como el nombre de usuario, las preferencias de dieta, las recetas publicadas, los ingredientes de la nevera y de la lista de la compra, y los comentarios o valoraciones que se envíen.</p>
+                <p>Si añades una imagen a un comentario, se utiliza para mostrarla junto a ese comentario. Evita subir imágenes que incluyan información personal que no quieras compartir.</p>
+            </div>
+        </section>
+
+        <section class="edible-privacy-section" id="privacy-use">
+            <span class="edible-privacy-section-icon" aria-hidden="true"><i class="bi bi-gear"></i></span>
+            <div>
+                <h2>Uso</h2>
+                <p>La información sirve para iniciar sesión, personalizar algunas recomendaciones, consultar recetas y organizar ingredientes. Los comentarios y las valoraciones ayudan a otros miembros a conocer la experiencia de la comunidad.</p>
+            </div>
+        </section>
+
+        <section class="edible-privacy-section" id="privacy-visibility">
+            <span class="edible-privacy-section-icon" aria-hidden="true"><i class="bi bi-eye"></i></span>
+            <div>
+                <h2>Visibilidad</h2>
+                <p>El contenido que publiques puede ser visible para otras personas usuarias. Las funciones para compartir una receta permiten sugerírsela a otra cuenta. El personal administrador de la aplicación puede acceder al contenido necesario para tareas de gestión y moderación.</p>
+                <p>Antes de publicar una receta, un comentario o una imagen, comprueba que tienes derecho a compartir ese contenido y que no contiene datos de terceros sin su permiso.</p>
+            </div>
+        </section>
+
+        <section class="edible-privacy-section" id="privacy-security">
+            <span class="edible-privacy-section-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+            <div>
+                <h2>Seguridad</h2>
+                <p>En un despliegue de demostración, los datos pueden guardarse en una base de datos de desarrollo y eliminarse al reiniciar o actualizar el entorno. No introduzcas contraseñas que uses en otros servicios ni información sensible.</p>
+                <p>El equipo del proyecto debe aplicar medidas razonables para proteger las cuentas y los datos, pero esta versión académica no ofrece garantías de disponibilidad, conservación o seguridad propias de un servicio comercial.</p>
+            </div>
+        </section>
+
+        <section class="edible-privacy-section" id="privacy-options">
+            <span class="edible-privacy-section-icon" aria-hidden="true"><i class="bi bi-sliders"></i></span>
+            <div>
+                <h2>Tus opciones</h2>
+                <p>Puedes revisar y actualizar la información disponible desde las funciones de tu perfil. Para solicitar la corrección o eliminación de datos en esta demostración, contacta con el equipo docente o con las personas responsables del proyecto Edible.</p>
+            </div>
+        </section>
     </div>
-</div>
+
+    <footer class="edible-privacy-footer">
+        <p>Este aviso es contenido de ejemplo. Antes de publicar Edible como un servicio real, debe sustituirse por una política revisada que explique las prácticas efectivas del responsable del tratamiento y cumpla la normativa aplicable.</p>
+        <div class="d-flex flex-wrap gap-2">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Usuario" asp-action="Perfil" class="btn edible-privacy-primary">
+                    <i class="bi bi-person-gear" aria-hidden="true"></i>Gestionar privacidad de mi perfil
+                </a>
+            }
+            <a asp-controller="Home" asp-action="Index" class="btn edible-privacy-secondary">
+                <i class="bi bi-house-door" aria-hidden="true"></i>Volver al inicio
+            </a>
+        </div>
+    </footer>
+</article>
