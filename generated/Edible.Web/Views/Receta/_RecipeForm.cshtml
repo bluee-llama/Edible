@@ -29,7 +29,10 @@
 
         <div id="recipe-main-screen">
             <header class="create-recipe-heading">
-                <a asp-action="@(isEditing ? "Details" : "Index")"
+                @{
+                    var backAction = isEditing ? "Details" : (User.IsInRole("Administrador") ? "Index" : "MisRecetas");
+                }
+                <a asp-action="@backAction"
                    asp-route-id="@(isEditing ? Model.Id : (int?)null)"
                    class="create-recipe-back"
                    aria-label="@(isEditing ? "Volver a la receta" : "Volver a recetas")">
@@ -281,7 +284,7 @@
             </section>
 
             <footer class="create-recipe-actions">
-                <a asp-action="@(isEditing ? "Details" : "Index")"
+                <a asp-action="@(isEditing ? "Details" : (User.IsInRole("Administrador") ? "Index" : "MisRecetas"))"
                    asp-route-id="@(isEditing ? Model.Id : (int?)null)" class="create-recipe-cancel">Cancelar</a>
                 <button type="submit" class="create-recipe-publish">
                     @(isEditing ? "GUARDAR CAMBIOS" : "PUBLICAR")

@@ -61,7 +61,9 @@
                 </div>
                 <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
                     <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <a asp-action="@(User.IsInRole("Administrador") ? "Index" : "Details")"
+                       asp-route-id="@(User.IsInRole("Administrador") ? (int?)null : Model.Id)"
+                       class="btn btn-outline-secondary">Cancelar</a>
                 </div>
             </form>
         </div>

@@ -31,7 +31,8 @@ public partial class NeveraController : Controller
     }
     /*PROTECTED REGION END*/
     [HttpGet]
-    /*PROTECTED REGION ID(NeveraController_Index_GET_attributes) START*/
+    /*PROTECTED REGION ID(NeveraController_Index_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Index()
     {
@@ -47,7 +48,8 @@ public partial class NeveraController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(NeveraController_Details_GET_attributes) START*/
+    /*PROTECTED REGION ID(NeveraController_Details_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Details(int id)
     {
@@ -173,7 +175,8 @@ public partial class NeveraController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(NeveraController_Edit_GET_attributes) START*/
+    /*PROTECTED REGION ID(NeveraController_Edit_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id)
     {
@@ -189,7 +192,8 @@ public partial class NeveraController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(NeveraController_Edit_POST_attributes) START*/
+    /*PROTECTED REGION ID(NeveraController_Edit_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id, Edible.Web.ViewModels.NeveraViewModel model)
     {
@@ -287,7 +291,8 @@ public partial class NeveraController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(NeveraController_Delete_GET_attributes) START*/
+    /*PROTECTED REGION ID(NeveraController_Delete_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Delete(int id)
     {
@@ -302,14 +307,24 @@ public partial class NeveraController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(NeveraController_DeleteConfirmed_POST_attributes) START*/
+    /*PROTECTED REGION ID(NeveraController_DeleteConfirmed_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(NeveraController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(NeveraController_DeleteConfirmed_POST_body) ENABLED START*/
 
         if (!ModelState.IsValid) return View("Delete", new Edible.Web.ViewModels.NeveraViewModel());
-        await _neveraService.DestroyAsync(id);
+        try
+        {
+            await _neveraService.DestroyAsync(id);
+            TempData["Success"] = "Nevera eliminada.";
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete Nevera {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar la nevera porque tiene datos relacionados.";
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

@@ -100,6 +100,57 @@ public sealed class EdibleSchemaUpgradeTests
         Assert.NotNull(user.ListaCompra);
     }
 
+    [Fact]
+    public async Task UpgradeRecipeFieldsAsync_BackfillsMissingEmailsWithoutDuplicates()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                CREATE TABLE "Receta" ("id" INTEGER PRIMARY KEY);
+                CREATE TABLE "Paso" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL, "descripcion" TEXT NOT NULL);
+                CREATE TABLE "LineaReceta" ("id" INTEGER PRIMARY KEY, "cantidadNecesaria" INTEGER NOT NULL);
+                CREATE TABLE "Usuario" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "email" TEXT NULL);
+                INSERT INTO "Usuario" ("id", "name", "email") VALUES (1, 'Sample Usuario Name', NULL);
+                INSERT INTO "Usuario" ("id", "name", "email") VALUES (2, 'Sample Chef Name', NULL);
+                INSERT INTO "Usuario" ("id", "name", "email") VALUES (3, 'marta', NULL);
+                INSERT INTO "Usuario" ("id", "name", "email") VALUES (4, 'chef_pepe', '');
+                INSERT INTO "Usuario" ("id", "name", "email") VALUES (5, 'admin', NULL);
+                INSERT INTO "Usuario" ("id", "name", "email") VALUES (6, 'marta', NULL);
+                INSERT INTO "Usuario" ("id", "name", "email") VALUES (7, 'custom', 'custom@example.com');
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var options = new DbContextOptionsBuilder<EdibleDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        await using var context = new EdibleDbContext(options);
+
+        await EdibleSchemaUpgrade.UpgradeRecipeFieldsAsync(context);
+        await EdibleSchemaUpgrade.UpgradeRecipeFieldsAsync(context);
+        if (connection.State == ConnectionState.Closed)
+            await connection.OpenAsync();
+
+        var emails = new Dictionary<long, string>();
+        await using (var readCmd = connection.CreateCommand())
+        {
+            readCmd.CommandText = "SELECT \"id\", \"email\" FROM \"Usuario\" ORDER BY \"id\";";
+            await using var reader = await readCmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                emails[reader.GetInt64(0)] = reader.GetString(1);
+        }
+
+        Assert.Equal("sample.usuario@edible.com", emails[1]);
+        Assert.Equal("sample.chef@edible.com", emails[2]);
+        Assert.Equal("marta@edible.com", emails[3]);
+        Assert.Equal("chef_pepe@edible.com", emails[4]);
+        Assert.Equal("admin@edible.com", emails[5]);
+        Assert.Equal("marta2@edible.com", emails[6]);
+        Assert.Equal("custom@example.com", emails[7]);
+    }
+
     private static async Task<HashSet<string>> ReadColumnsAsync(SqliteConnection connection, string table)
     {
         await using var command = connection.CreateCommand();

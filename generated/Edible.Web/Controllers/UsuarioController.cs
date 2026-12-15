@@ -216,7 +216,7 @@ public partial class UsuarioController : Controller
             ModelState.AddModelError(string.Empty, "Tu cuenta ya está creada. Inicia sesión desde la página de acceso.");
             return View(model);
         }
-        TempData["Success"] = $"Tu cuenta se ha creado correctamente. Tu identificador para iniciar sesión es {createdUser.Id}: guárdalo.";
+        TempData["Success"] = "Tu cuenta se ha creado correctamente.";
         return RedirectToAction("Index", "Home");
     /*PROTECTED REGION END*/
     }
@@ -340,10 +340,19 @@ public partial class UsuarioController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(UsuarioController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(UsuarioController_DeleteConfirmed_POST_body) ENABLED START*/
 
         if (!ModelState.IsValid) return View("Delete", new Edible.Web.ViewModels.UsuarioViewModel());
-        await _usuarioService.DestroyAsync(id);
+        try
+        {
+            await _usuarioService.DestroyAsync(id);
+            TempData["Success"] = "Usuario eliminado.";
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete Usuario {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar el usuario porque tiene datos relacionados.";
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

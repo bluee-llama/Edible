@@ -113,10 +113,21 @@ public sealed class RecetaRepository : RepositoryBase<Receta>, IRecetaRepository
     {
         await ExecuteRepositoryOperationInTransactionAsync(
             "Delete",
-            dbContext =>
+            async dbContext =>
             {
+                var ingredientesVinculados = await dbContext.Set<IngredienteNevera>()
+                    .Where(item => item.Receta != null && item.Receta.Id == entity.Id)
+                    .ToListAsync();
+                if (ingredientesVinculados.Count > 0)
+                {
+                    foreach (var item in ingredientesVinculados)
+                    {
+                        item.Receta = null!;
+                    }
+                    await dbContext.SaveChangesAsync();
+                }
+
                 dbContext.Set<Receta>().Remove(entity);
-                return Task.CompletedTask;
             },
             $"Error deleting {EntityName} entity.");
     }

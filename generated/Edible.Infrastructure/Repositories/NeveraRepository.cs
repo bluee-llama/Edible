@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Edible.Application.Abstractions;
 using Edible.Domain.Entities;
@@ -39,13 +39,13 @@ public sealed class NeveraRepository : RepositoryBase<Nevera>, INeveraRepository
         try
         {
             var entity = await DbContext.Set<Nevera>().FindAsync([id]);
-                if (entity is not null) await DbContext.Entry(entity).Reference(item => item.Usuario).LoadAsync();
-                if (entity is not null) await DbContext.Entry(entity).Collection(item => item.IngredienteEnLaLista).LoadAsync();
-                if (entity is not null) await DbContext.Entry(entity).Collection(item => item.IngredienteEnLaNevera).LoadAsync();
-                if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.ListaCompra).LoadAsync();
-                if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.IngredienteCatalogo).LoadAsync();
-                if (entity is not null) foreach (var child in entity.IngredienteEnLaNevera) await DbContext.Entry(child).Reference(item => item.IngredienteCatalogo).LoadAsync();
-                if (entity is not null) foreach (var child in entity.IngredienteEnLaNevera) await DbContext.Entry(child).Reference(item => item.Receta).LoadAsync();
+            if (entity is not null) await DbContext.Entry(entity).Reference(item => item.Usuario).LoadAsync();
+            if (entity is not null) await DbContext.Entry(entity).Collection(item => item.IngredienteEnLaLista).LoadAsync();
+            if (entity is not null) await DbContext.Entry(entity).Collection(item => item.IngredienteEnLaNevera).LoadAsync();
+            if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.ListaCompra).LoadAsync();
+            if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.IngredienteCatalogo).LoadAsync();
+            if (entity is not null) foreach (var child in entity.IngredienteEnLaNevera) await DbContext.Entry(child).Reference(item => item.IngredienteCatalogo).LoadAsync();
+            if (entity is not null) foreach (var child in entity.IngredienteEnLaNevera) await DbContext.Entry(child).Reference(item => item.Receta).LoadAsync();
             return entity;
         }
         catch (Exception ex)
@@ -94,10 +94,35 @@ public sealed class NeveraRepository : RepositoryBase<Nevera>, INeveraRepository
     {
         await ExecuteRepositoryOperationInTransactionAsync(
             "Delete",
-            dbContext =>
+            async dbContext =>
             {
+                var ownerId = await dbContext.Set<Usuario>()
+                    .Where(usuario => usuario.Nevera.Id == entity.Id)
+                    .Select(usuario => (int?)usuario.Id)
+                    .FirstOrDefaultAsync();
+                if (ownerId is int chefId)
+                {
+                    var recetaIds = await dbContext.Set<Receta>()
+                        .Where(receta => receta.Chef.Id == chefId)
+                        .Select(receta => receta.Id)
+                        .ToListAsync();
+                    if (recetaIds.Count > 0)
+                    {
+                        var ingredientesVinculados = await dbContext.Set<IngredienteNevera>()
+                            .Where(item => item.Receta != null && recetaIds.Contains(item.Receta.Id))
+                            .ToListAsync();
+                        if (ingredientesVinculados.Count > 0)
+                        {
+                            foreach (var item in ingredientesVinculados)
+                            {
+                                item.Receta = null!;
+                            }
+                            await dbContext.SaveChangesAsync();
+                        }
+                    }
+                }
+
                 dbContext.Set<Nevera>().Remove(entity);
-                return Task.CompletedTask;
             },
             $"Error deleting {EntityName} entity.");
     }

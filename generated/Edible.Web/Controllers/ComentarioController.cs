@@ -36,7 +36,8 @@ public partial class ComentarioController : Controller
     }
     /*PROTECTED REGION END*/
     [HttpGet]
-    /*PROTECTED REGION ID(ComentarioController_Index_GET_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_Index_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Index()
     {
@@ -54,7 +55,8 @@ public partial class ComentarioController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(ComentarioController_Details_GET_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_Details_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Details(int id)
     {
@@ -67,7 +69,8 @@ public partial class ComentarioController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(ComentarioController_Create_GET_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_Create_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create()
     {
@@ -84,7 +87,8 @@ public partial class ComentarioController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(ComentarioController_Create_POST_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_Create_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create(Edible.Web.ViewModels.ComentarioViewModel model)
     {
@@ -157,7 +161,8 @@ public partial class ComentarioController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(ComentarioController_Edit_GET_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_Edit_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id)
     {
@@ -174,7 +179,8 @@ public partial class ComentarioController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(ComentarioController_Edit_POST_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_Edit_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id, Edible.Web.ViewModels.ComentarioViewModel model)
     {
@@ -251,7 +257,8 @@ public partial class ComentarioController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(ComentarioController_Delete_GET_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_Delete_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Delete(int id)
     {
@@ -294,6 +301,10 @@ public partial class ComentarioController : Controller
         }
         await _files.DeleteEntityFileAsync(entity.Imagen);
         TempData["Success"] = "Comentario eliminado.";
+        if (!IsAdministrador && entity.Receta?.Id is int recetaId)
+        {
+            return RedirectToAction("Details", "Receta", new { id = recetaId });
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

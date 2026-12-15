@@ -12,7 +12,7 @@ using Edible.Domain.Enums;
 namespace Edible.Web.Controllers;
 
 /*PROTECTED REGION ID(PasoController_class_attributes) ENABLED START*/
-[Authorize]
+[Authorize(Roles = "Administrador")]
 /*PROTECTED REGION END*/
 public partial class PasoController : Controller
 {
@@ -216,10 +216,19 @@ public partial class PasoController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(PasoController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(PasoController_DeleteConfirmed_POST_body) ENABLED START*/
 
         if (!ModelState.IsValid) return View("Delete", new Edible.Web.ViewModels.PasoViewModel());
-        await _pasoService.DestroyAsync(id);
+        try
+        {
+            await _pasoService.DestroyAsync(id);
+            TempData["Success"] = "Paso eliminado.";
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete Paso {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar el paso.";
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

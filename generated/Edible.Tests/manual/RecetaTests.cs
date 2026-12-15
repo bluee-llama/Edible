@@ -238,4 +238,119 @@ public class RecetaTests
         // Assert
         Assert.NotNull(resultados);
     }
+
+    [Fact]
+    public async Task DestroyReceta_ConIngredienteNeveraVinculado_NoFallaYDesvinculaReceta()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioVinculoReceta");
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefVinculoReceta");
+        var ingrediente = new Ingrediente { Nombre = "Sample Ingrediente Test" };
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+
+        var receta = new Receta { Nombre = "Sample Receta Test", Descripcion = "Desc", Chef = chef };
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+
+        var ingNevera = new IngredienteNevera
+        {
+            Cantidad = 5,
+            FechaCaducidad = DateTime.UtcNow.AddDays(5),
+            IngredienteCatalogo = ingrediente,
+            Nevera = usuario.Nevera,
+            Receta = receta
+        };
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(ingNevera);
+
+        // Usamos un contexto nuevo sin cargar IngredientesDisponibles en memoria (mismo caso que RecetaController.DeleteConfirmed).
+        await using (var deleteCtx = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options))
+        await using (var deleteUow = new Edible.Infrastructure.UnitOfWork(deleteCtx))
+        {
+            var service = new Edible.Application.Services.RecetaService(deleteUow);
+            await service.DestroyAsync(receta.Id);
+        }
+
+        await using var verifyCtx = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options);
+        await using var verifyUow = new Edible.Infrastructure.UnitOfWork(verifyCtx);
+        Assert.Null(await verifyUow.RecetaRepository.ReadAsync(receta.Id));
+        var stockRestante = await verifyUow.IngredienteNeveraRepository.ReadAsync(ingNevera.Id);
+        Assert.NotNull(stockRestante);
+        Assert.Null(stockRestante!.Receta);
+    }
+
+    [Fact]
+    public async Task DestroyChef_ConRecetaVinculadaAIngredienteNevera_NoFallaYDesvinculaReceta()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioVinculoChef");
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "Sample Chef Test");
+        var ingrediente = new Ingrediente { Nombre = "Ingrediente Chef Test" };
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+
+        var receta = new Receta { Nombre = "Receta De Chef Test", Descripcion = "Desc", Chef = chef };
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+
+        var ingNevera = new IngredienteNevera
+        {
+            Cantidad = 3,
+            FechaCaducidad = DateTime.UtcNow.AddDays(5),
+            IngredienteCatalogo = ingrediente,
+            Nevera = usuario.Nevera,
+            Receta = receta
+        };
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(ingNevera);
+
+        await using (var deleteCtx = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options))
+        await using (var deleteUow = new Edible.Infrastructure.UnitOfWork(deleteCtx))
+        {
+            var chefService = new Edible.Application.Services.ChefService(deleteUow);
+            await chefService.DestroyAsync(chef.Id);
+        }
+
+        await using var verifyCtx = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options);
+        await using var verifyUow = new Edible.Infrastructure.UnitOfWork(verifyCtx);
+        Assert.Null(await verifyUow.ChefRepository.ReadAsync(chef.Id));
+        Assert.Null(await verifyUow.RecetaRepository.ReadAsync(receta.Id));
+        var stockRestante = await verifyUow.IngredienteNeveraRepository.ReadAsync(ingNevera.Id);
+        Assert.NotNull(stockRestante);
+        Assert.Null(stockRestante!.Receta);
+    }
+
+    [Fact]
+    public async Task DestroyNeveraDeChef_ConRecetaVinculadaAIngredienteNevera_NoFallaYDesvinculaReceta()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioVinculoNevera");
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefVinculoNevera");
+        var neveraChefId = chef.Nevera.Id;
+        var ingrediente = new Ingrediente { Nombre = "Ingrediente Nevera Test" };
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+
+        var receta = new Receta { Nombre = "Receta Nevera Test", Descripcion = "Desc", Chef = chef };
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+
+        var ingNevera = new IngredienteNevera
+        {
+            Cantidad = 2,
+            FechaCaducidad = DateTime.UtcNow.AddDays(5),
+            IngredienteCatalogo = ingrediente,
+            Nevera = usuario.Nevera,
+            Receta = receta
+        };
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(ingNevera);
+
+        await using (var deleteCtx = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options))
+        await using (var deleteUow = new Edible.Infrastructure.UnitOfWork(deleteCtx))
+        {
+            var neveraService = new Edible.Application.Services.NeveraService(deleteUow);
+            await neveraService.DestroyAsync(neveraChefId);
+        }
+
+        await using var verifyCtx = new Edible.Infrastructure.Data.EdibleDbContext(scenario.Options);
+        await using var verifyUow = new Edible.Infrastructure.UnitOfWork(verifyCtx);
+        Assert.Null(await verifyUow.NeveraRepository.ReadAsync(neveraChefId));
+        Assert.Null(await verifyUow.RecetaRepository.ReadAsync(receta.Id));
+        var stockRestante = await verifyUow.IngredienteNeveraRepository.ReadAsync(ingNevera.Id);
+        Assert.NotNull(stockRestante);
+        Assert.Null(stockRestante!.Receta);
+    }
 }

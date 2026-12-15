@@ -38,13 +38,8 @@ public sealed class AccountController : Controller
         }
 
         await using var unitOfWork = _userRepository.Create();
-        var entity = await unitOfWork.UsuarioRepository.ReadByEmailAsync(model.Email);
-        if (entity is null &&
-            int.TryParse(model.Email, System.Globalization.NumberStyles.None,
-                System.Globalization.CultureInfo.InvariantCulture, out var legacyId))
-        {
-            entity = await unitOfWork.UsuarioRepository.ReadAsync(legacyId);
-        }
+        var email = model.Email.Trim();
+        var entity = await unitOfWork.UsuarioRepository.ReadByEmailAsync(email);
 
         if (entity is null || string.IsNullOrWhiteSpace(await _userService.LoginAsync(entity.Id, model.Password)))
         {

@@ -18,7 +18,7 @@
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-primary">Buscar</button>
-                <a asp-action="Index" class="btn btn-outline-secondary">Ver todas</a>
+                <a asp-action="@(User.IsInRole("Administrador") ? "Index" : "BusquedaAvanzada")" class="btn btn-outline-secondary">Ver todas</a>
             </div>
         </form>
     </div>

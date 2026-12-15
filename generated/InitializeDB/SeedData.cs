@@ -53,6 +53,8 @@ public static class SeedData
             var sampleUsuarioReadAll = await usuarioService.ReadAllAsync();
             Ensure(sampleUsuarioReadAll.Count > 0, "Usuario read all returns generated data.");
             await usuarioService.ModifyAsync(sampleUsuario.Id, "Sample Usuario Name", "Password123!", true, DietaEspecial.ninguna, default!, default!);
+            sampleUsuario.Email = "sample.usuario@edible.com";
+            await unitOfWork.UsuarioRepository.SaveAsync(sampleUsuario);
             Ensure(await usuarioService.ReadOIDUsuarioDefaultAsync(sampleUsuario.Id) is not null, "Usuario modify keeps the entity readable.");
 
             var chefService = new ChefService(unitOfWork);
@@ -66,6 +68,8 @@ public static class SeedData
             var sampleChefReadAll = await chefService.ReadAllAsync();
             Ensure(sampleChefReadAll.Count > 0, "Chef read all returns generated data.");
             await chefService.ModifyAsync(sampleChef.Id, "Sample Chef Name", "Password123!", true, DietaEspecial.ninguna);
+            sampleChef.Email = "sample.chef@edible.com";
+            await unitOfWork.ChefRepository.SaveAsync(sampleChef);
             Ensure(await chefService.ReadOIDChefDefaultAsync(sampleChef.Id) is not null, "Chef modify keeps the entity readable.");
 
             var recetaService = new RecetaService(unitOfWork);
@@ -203,37 +207,58 @@ public static class SeedData
                 // Usuarios por rol. Orden deliberado: primero Usuario y Chef (los bloques de stock/comentarios
                 // toman los primeros usuarios reales por Id) y el administrador al final.
                 var hgUsuariosExistentes = (await unitOfWork.UsuarioRepository.ReadAllAsync()).ToList();
-                bool HgExiste(string nombre) => hgUsuariosExistentes.Any(u => string.Equals(u.Name, nombre, StringComparison.OrdinalIgnoreCase));
                 var hgCredenciales = new List<string>();
 
-                async Task HgCrearUsuarioAsync(string nombre, string password, bool publico, DietaEspecial dieta, string rol)
+                async Task HgCrearUsuarioAsync(string nombre, string email, string password, bool publico, DietaEspecial dieta, string rol)
                 {
-                    if (HgExiste(nombre)) return;
+                    var existente = hgUsuariosExistentes.FirstOrDefault(u => string.Equals(u.Name, nombre, StringComparison.OrdinalIgnoreCase));
+                    if (existente is not null)
+                    {
+                        if (string.IsNullOrWhiteSpace(existente.Email))
+                        {
+                            existente.Email = email;
+                            await unitOfWork.UsuarioRepository.SaveAsync(existente);
+                        }
+                        return;
+                    }
                     var creado = await usuarioService.NewAsync(nombre, password, publico, dieta, new Nevera(), new ListaCompra());
+                    creado.Email = email;
+                    await unitOfWork.UsuarioRepository.SaveAsync(creado);
                     Ensure(!string.IsNullOrWhiteSpace(await usuarioService.LoginAsync(creado.Id, password)), $"Login correcto para el usuario '{nombre}'.");
                     Ensure(creado.Nevera is not null && creado.ListaCompra is not null, $"'{nombre}' nace con su Nevera y su ListaCompra.");
                     hgUsuariosExistentes.Add(creado);
-                    hgCredenciales.Add($"  Id={creado.Id,-3} nombre={nombre,-10} contraseña={password,-12} rol={rol}");
+                    hgCredenciales.Add($"  email={email,-22} contraseña={password,-12} rol={rol}");
                 }
 
-                async Task HgCrearChefAsync(string nombre, string password, bool publico, DietaEspecial dieta)
+                async Task HgCrearChefAsync(string nombre, string email, string password, bool publico, DietaEspecial dieta)
                 {
-                    if (HgExiste(nombre)) return;
+                    var existente = hgUsuariosExistentes.FirstOrDefault(u => string.Equals(u.Name, nombre, StringComparison.OrdinalIgnoreCase));
+                    if (existente is not null)
+                    {
+                        if (string.IsNullOrWhiteSpace(existente.Email))
+                        {
+                            existente.Email = email;
+                            await unitOfWork.UsuarioRepository.SaveAsync(existente);
+                        }
+                        return;
+                    }
                     var creado = await chefService.NewAsync(nombre, password, publico, dieta, new Nevera(), new ListaCompra());
+                    creado.Email = email;
+                    await unitOfWork.ChefRepository.SaveAsync(creado);
                     Ensure(await unitOfWork.UsuarioRepository.ReadAsync(creado.Id) is Chef, $"El Chef '{nombre}' se lee como Usuario y sigue siendo un Chef (herencia).");
                     Ensure(creado.Nevera is not null && creado.ListaCompra is not null, $"El Chef '{nombre}' nace con su Nevera y su ListaCompra.");
                     hgUsuariosExistentes.Add(creado);
-                    hgCredenciales.Add($"  Id={creado.Id,-3} nombre={nombre,-10} contraseña={password,-12} rol=Usuario + Chef");
+                    hgCredenciales.Add($"  email={email,-22} contraseña={password,-12} rol=Usuario + Chef");
                 }
 
-                await HgCrearUsuarioAsync("marta", "Usuario123!", true, DietaEspecial.vegetariana, "Usuario");
-                await HgCrearChefAsync("chef_pepe", "Chef123!", true, DietaEspecial.ninguna);
-                await HgCrearChefAsync("chef_ana", "Chef123!", false, DietaEspecial.sinGluten);
-                await HgCrearUsuarioAsync("admin", "Admin123!", false, DietaEspecial.ninguna, "Usuario + Administrador");
+                await HgCrearUsuarioAsync("marta", "marta@edible.com", "Usuario123!", true, DietaEspecial.vegetariana, "Usuario");
+                await HgCrearChefAsync("chef_pepe", "chef_pepe@edible.com", "Chef123!", true, DietaEspecial.ninguna);
+                await HgCrearChefAsync("chef_ana", "chef_ana@edible.com", "Chef123!", false, DietaEspecial.sinGluten);
+                await HgCrearUsuarioAsync("admin", "admin@edible.com", "Admin123!", false, DietaEspecial.ninguna, "Usuario + Administrador");
 
-                Console.WriteLine("---- Credenciales de prueba (la web inicia sesión con el Id) ----");
+                Console.WriteLine("---- Credenciales de prueba (inicio de sesión con correo electrónico) ----");
                 foreach (var hgLinea in hgCredenciales) Console.WriteLine(hgLinea);
-                Console.WriteLine("-----------------------------------------------------------------");
+                Console.WriteLine("-------------------------------------------------------------------------");
             }
 
             // ---- Nevera y Lista de la Compra (Àngel): stock con los 3 estados de caducidad e ítems de compra ----

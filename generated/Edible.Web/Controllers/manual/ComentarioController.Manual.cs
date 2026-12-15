@@ -137,6 +137,7 @@ public partial class ComentarioController
     // ------------------------------------------------------------------
 
     [HttpGet]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> RecalcularValoracionMedia(int? recetaId = null)
     {
         var model = new RecalcularValoracionViewModel
@@ -151,7 +152,8 @@ public partial class ComentarioController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(ComentarioController_RecalcularValoracionMedia_POST_attributes) START*/
+    /*PROTECTED REGION ID(ComentarioController_RecalcularValoracionMedia_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> RecalcularValoracionMedia(int p_user_id, string p_titulo, int p_valoracion, int p_comentador_oid, int p_roleB_oid)
     {

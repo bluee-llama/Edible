@@ -350,7 +350,8 @@ public sealed class EdibleDbContext : DbContext
             .HasMany(e => e.IngredientesDisponibles)
             .WithOne(e => e.Receta)
             .HasForeignKey("RecetaId")
-            .IsRequired(false);
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<Usuario>()
             .HasMany(e => e.RecetasSugeridas)

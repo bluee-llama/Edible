@@ -36,6 +36,7 @@ public static class EdibleSchemaUpgrade
             await AddColumnIfMissingAsync(connection, "LineaReceta", lineColumns, "unidadMedida", "TEXT NOT NULL DEFAULT 'g'", cancellationToken);
             await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "email", "TEXT NULL", cancellationToken);
             await CreateEmailIndexIfMissingAsync(connection, cancellationToken);
+            await BackfillMissingUserEmailsAsync(connection, userColumns.Contains("name"), cancellationToken);
 
             if (addedOrder)
             {
@@ -78,6 +79,81 @@ public static class EdibleSchemaUpgrade
         await using var command = connection.CreateCommand();
         command.CommandText = "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_Usuario_email\" ON \"Usuario\" (\"email\" COLLATE NOCASE);";
         await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static async Task BackfillMissingUserEmailsAsync(DbConnection connection, bool hasNameColumn, CancellationToken cancellationToken)
+    {
+        var existingEmails = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await using (var existingCmd = connection.CreateCommand())
+        {
+            existingCmd.CommandText = "SELECT \"email\" FROM \"Usuario\" WHERE \"email\" IS NOT NULL AND TRIM(\"email\") <> '';";
+            await using var reader = await existingCmd.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                if (!reader.IsDBNull(0))
+                {
+                    existingEmails.Add(reader.GetString(0).Trim());
+                }
+            }
+        }
+
+        var missingUsers = new List<(long Id, string Name)>();
+        await using (var missingCmd = connection.CreateCommand())
+        {
+            missingCmd.CommandText = hasNameColumn
+                ? "SELECT \"id\", COALESCE(\"name\", '') FROM \"Usuario\" WHERE \"email\" IS NULL OR TRIM(\"email\") = '' ORDER BY \"id\";"
+                : "SELECT \"id\", '' FROM \"Usuario\" WHERE \"email\" IS NULL OR TRIM(\"email\") = '' ORDER BY \"id\";";
+            await using var reader = await missingCmd.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                missingUsers.Add((reader.GetInt64(0), reader.IsDBNull(1) ? string.Empty : reader.GetString(1)));
+            }
+        }
+
+        if (missingUsers.Count == 0) return;
+
+        foreach (var (id, name) in missingUsers)
+        {
+            var localPart = BuildDefaultEmailLocalPart(name, id);
+            var candidate = $"{localPart}@edible.com";
+            var suffix = 2;
+            while (!existingEmails.Add(candidate))
+            {
+                candidate = $"{localPart}{suffix}@edible.com";
+                suffix++;
+            }
+
+            await using var updateCmd = connection.CreateCommand();
+            updateCmd.CommandText = "UPDATE \"Usuario\" SET \"email\" = @email WHERE \"id\" = @id;";
+            var emailParam = updateCmd.CreateParameter();
+            emailParam.ParameterName = "@email";
+            emailParam.Value = candidate;
+            updateCmd.Parameters.Add(emailParam);
+
+            var idParam = updateCmd.CreateParameter();
+            idParam.ParameterName = "@id";
+            idParam.Value = id;
+            updateCmd.Parameters.Add(idParam);
+
+            await updateCmd.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
+    private static string BuildDefaultEmailLocalPart(string name, long id)
+    {
+        var trimmed = name.Trim();
+        if (string.Equals(trimmed, "Sample Usuario Name", StringComparison.OrdinalIgnoreCase)) return "sample.usuario";
+        if (string.Equals(trimmed, "Sample Chef Name", StringComparison.OrdinalIgnoreCase)) return "sample.chef";
+
+        var chars = trimmed
+            .ToLowerInvariant()
+            .Select(ch => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '.' || ch == '-' ? ch : '.')
+            .ToArray();
+        var cleaned = new string(chars);
+        while (cleaned.Contains("..", StringComparison.Ordinal))
+            cleaned = cleaned.Replace("..", ".", StringComparison.Ordinal);
+        cleaned = cleaned.Trim('.');
+        return string.IsNullOrEmpty(cleaned) ? $"usuario{id}" : cleaned;
     }
 
     private static async Task<HashSet<string>> ReadColumnsAsync(DbConnection connection, string table, CancellationToken cancellationToken)

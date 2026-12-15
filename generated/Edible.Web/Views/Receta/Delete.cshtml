@@ -41,7 +41,9 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="Id" />
                 <button type="submit" class="btn btn-danger">Eliminar definitivamente</button>
-                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <a asp-action="@(User.IsInRole("Administrador") ? "Index" : "Details")"
+                   asp-route-id="@(User.IsInRole("Administrador") ? (int?)null : Model.Id)"
+                   class="btn btn-outline-secondary">Cancelar</a>
             </form>
             </div>
         </div>

@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Edible.Application.Abstractions;
 using Edible.Domain.Entities;
@@ -89,10 +89,28 @@ public sealed class ChefRepository : RepositoryBase<Chef>, IChefRepository
     {
         await ExecuteRepositoryOperationInTransactionAsync(
             "Delete",
-            dbContext =>
+            async dbContext =>
             {
+                var recetaIds = await dbContext.Set<Receta>()
+                    .Where(receta => receta.Chef.Id == entity.Id)
+                    .Select(receta => receta.Id)
+                    .ToListAsync();
+                if (recetaIds.Count > 0)
+                {
+                    var ingredientesVinculados = await dbContext.Set<IngredienteNevera>()
+                        .Where(item => item.Receta != null && recetaIds.Contains(item.Receta.Id))
+                        .ToListAsync();
+                    if (ingredientesVinculados.Count > 0)
+                    {
+                        foreach (var item in ingredientesVinculados)
+                        {
+                            item.Receta = null!;
+                        }
+                        await dbContext.SaveChangesAsync();
+                    }
+                }
+
                 dbContext.Set<Chef>().Remove(entity);
-                return Task.CompletedTask;
             },
             $"Error deleting {EntityName} entity.");
     }

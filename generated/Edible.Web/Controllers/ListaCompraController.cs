@@ -12,7 +12,7 @@ using Edible.Domain.Enums;
 namespace Edible.Web.Controllers;
 
 /*PROTECTED REGION ID(ListaCompraController_class_attributes) ENABLED START*/
-[Authorize(Roles = "Usuario,Chef,Administrador")]
+[Authorize(Roles = "Administrador")]
 /*PROTECTED REGION END*/
 public partial class ListaCompraController : Controller
 {
@@ -261,10 +261,19 @@ public partial class ListaCompraController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(ListaCompraController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(ListaCompraController_DeleteConfirmed_POST_body) ENABLED START*/
 
         if (!ModelState.IsValid) return View("Delete", new Edible.Web.ViewModels.ListaCompraViewModel());
-        await _listaCompraService.DestroyAsync(id);
+        try
+        {
+            await _listaCompraService.DestroyAsync(id);
+            TempData["Success"] = "Lista de la compra eliminada.";
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete ListaCompra {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar la lista de la compra porque tiene datos relacionados.";
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

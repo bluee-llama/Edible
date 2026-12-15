@@ -12,7 +12,7 @@ using Edible.Domain.Enums;
 namespace Edible.Web.Controllers;
 
 /*PROTECTED REGION ID(LineaRecetaController_class_attributes) ENABLED START*/
-[Authorize]
+[Authorize(Roles = "Administrador")]
 /*PROTECTED REGION END*/
 public partial class LineaRecetaController : Controller
 {
@@ -224,10 +224,19 @@ public partial class LineaRecetaController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(LineaRecetaController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(LineaRecetaController_DeleteConfirmed_POST_body) ENABLED START*/
 
         if (!ModelState.IsValid) return View("Delete", new Edible.Web.ViewModels.LineaRecetaViewModel());
-        await _recetaService.DestroyLineaRecetaAsync(id);
+        try
+        {
+            await _recetaService.DestroyLineaRecetaAsync(id);
+            TempData["Success"] = "Línea de receta eliminada.";
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete LineaReceta {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar la línea de receta.";
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

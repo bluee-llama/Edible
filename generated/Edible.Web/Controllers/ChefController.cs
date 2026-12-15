@@ -13,7 +13,7 @@ using Edible.Domain.Enums;
 namespace Edible.Web.Controllers;
 
 /*PROTECTED REGION ID(ChefController_class_attributes) ENABLED START*/
-[Authorize(Roles = "Chef,Administrador")]
+[Authorize(Roles = "Administrador")]
 /*PROTECTED REGION END*/
 public partial class ChefController : Controller
 {
@@ -236,10 +236,19 @@ public partial class ChefController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(ChefController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(ChefController_DeleteConfirmed_POST_body) ENABLED START*/
 
         if (!ModelState.IsValid) return View("Delete", new Edible.Web.ViewModels.ChefViewModel());
-        await _chefService.DestroyAsync(id);
+        try
+        {
+            await _chefService.DestroyAsync(id);
+            TempData["Success"] = "Chef eliminado.";
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete Chef {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar el chef porque tiene datos relacionados.";
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

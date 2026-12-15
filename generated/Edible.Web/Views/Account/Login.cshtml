@@ -18,10 +18,9 @@
             <input asp-for="ReturnUrl" type="hidden" />
             <div class="mb-3">
                 <label asp-for="Email" class="form-label edible-login-label"></label>
-                <input asp-for="Email" type="text" inputmode="email" autocomplete="username"
+                <input asp-for="Email" type="email" inputmode="email" autocomplete="email"
                        placeholder="nombre@ejemplo.com" class="form-control edible-login-input" />
                 <span asp-validation-for="Email" class="text-danger small"></span>
-                <div class="form-text edible-login-hint">Si todavía no has añadido un email a tu cuenta, puedes usar tu identificador numérico.</div>
             </div>
             <div class="mb-4">
                 <label asp-for="Password" class="form-label edible-login-label">Contraseña</label>

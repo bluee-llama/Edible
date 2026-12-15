@@ -12,7 +12,7 @@ using Edible.Domain.Enums;
 namespace Edible.Web.Controllers;
 
 /*PROTECTED REGION ID(IngredienteController_class_attributes) ENABLED START*/
-[Authorize]
+[Authorize(Roles = "Administrador")]
 /*PROTECTED REGION END*/
 public partial class IngredienteController : Controller
 {
@@ -159,10 +159,19 @@ public partial class IngredienteController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(IngredienteController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(IngredienteController_DeleteConfirmed_POST_body) ENABLED START*/
 
         if (!ModelState.IsValid) return View("Delete", new Edible.Web.ViewModels.IngredienteViewModel());
-        await _ingredienteService.DestroyAsync(id);
+        try
+        {
+            await _ingredienteService.DestroyAsync(id);
+            TempData["Success"] = "Ingrediente eliminado.";
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete Ingrediente {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar el ingrediente porque está en uso.";
+        }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

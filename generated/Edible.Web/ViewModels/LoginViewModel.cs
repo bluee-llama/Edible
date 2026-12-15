@@ -8,9 +8,10 @@ public sealed class LoginViewModel
     public string UserClass { get; set; } = "Usuario";
     public string? Identifier { get; set; }
 
-    [Required(ErrorMessage = "Debes indicar {0}.")]
+    [Required(ErrorMessage = "Debes indicar tu correo electrónico.")]
+    [EmailAddress(ErrorMessage = "Introduce un correo electrónico válido.")]
     [StringLength(254)]
-    [Display(Name = "Email")]
+    [Display(Name = "Correo electrónico")]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Debes indicar {0}.")]

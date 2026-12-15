@@ -34,7 +34,8 @@ public partial class RecetaController : Controller
     }
     /*PROTECTED REGION END*/
     [HttpGet]
-    /*PROTECTED REGION ID(RecetaController_Index_GET_attributes) START*/
+    /*PROTECTED REGION ID(RecetaController_Index_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Administrador")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Index()
     {
@@ -104,7 +105,7 @@ public partial class RecetaController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create(Edible.Web.ViewModels.RecetaViewModel model)
     {
-    /*PROTECTED REGION ID(RecetaController_Create_POST_body) START*/
+    /*PROTECTED REGION ID(RecetaController_Create_POST_body) ENABLED START*/
 
 
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
@@ -158,6 +159,7 @@ public partial class RecetaController : Controller
 
 
         var savedUploads = new List<string>();
+        int createdId;
         try
         {
             await unitOfWork.BeginTransactionAsync("MVC.Receta.Create");
@@ -171,6 +173,7 @@ public partial class RecetaController : Controller
                 submittedLineas[index].UnidadMedida = model.Lineas[index].UnidadMedida;
 
             var entity = await service.NewAsync(model.Nombre, model.Descripcion, model.DietaEspecial, model.ValoracionMedia, model.TiempoRealizacion, model.Dificultad, model.ChefId.GetValueOrDefault(), submittedLineas);
+            createdId = entity.Id;
             entity.Raciones = model.Raciones;
 
             await service.ApplyRecetaRelationsAsync(entity, p_chef_id: model.ChefId, p_pasos: submittedPasos, p_lineas: submittedLineas);
@@ -201,8 +204,8 @@ public partial class RecetaController : Controller
             return View(model);
         }
 
-
-        return RedirectToAction(nameof(Index));
+        TempData["Success"] = "Receta publicada.";
+        return RedirectToAction(nameof(Details), new { id = createdId });
     /*PROTECTED REGION END*/
     }
 
@@ -230,7 +233,7 @@ public partial class RecetaController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id, Edible.Web.ViewModels.RecetaViewModel model)
     {
-    /*PROTECTED REGION ID(RecetaController_Edit_POST_body) START*/
+    /*PROTECTED REGION ID(RecetaController_Edit_POST_body) ENABLED START*/
 
 
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
@@ -356,7 +359,8 @@ public partial class RecetaController : Controller
             await _files.DeleteReplacedAsync(oldPath);
         }
 
-        return RedirectToAction(nameof(Index));
+        TempData["Success"] = "Receta actualizada.";
+        return RedirectToAction(nameof(Details), new { id });
     /*PROTECTED REGION END*/
     }
 
@@ -383,14 +387,40 @@ public partial class RecetaController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(RecetaController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(RecetaController_DeleteConfirmed_POST_body) ENABLED START*/
 
         var entity = await _recetaService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
         if (!RecetaWebSupport.CanManageReceta(User, entity.Chef?.Id)) return Forbid();
         if (!ModelState.IsValid) return View("Delete", RecetaAssembler.ToViewModel(entity));
-        await _recetaService.DestroyAsync(id);
-        return RedirectToAction(nameof(Index));
+
+        var imagePaths = new[] { entity.Foto1, entity.Foto2, entity.Foto3 }
+            .Concat(entity.Pasos.Select(paso => paso.Imagen))
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .Select(path => path!)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        try
+        {
+            await _recetaService.DestroyAsync(id);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            _logger.LogError(error, "Could not delete Receta {Id}.", id);
+            TempData["Error"] = "No se ha podido eliminar la receta porque tiene datos relacionados.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        foreach (var imagePath in imagePaths)
+        {
+            await _files.DeleteEntityFileAsync(imagePath);
+        }
+
+        TempData["Success"] = "Receta eliminada.";
+        return RecetaWebSupport.IsAdmin(User)
+            ? RedirectToAction(nameof(Index))
+            : RedirectToAction(nameof(MisRecetas));
     /*PROTECTED REGION END*/
     }
 

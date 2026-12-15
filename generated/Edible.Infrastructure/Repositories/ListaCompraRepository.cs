@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Edible.Application.Abstractions;
 using Edible.Domain.Entities;
@@ -39,10 +39,10 @@ public sealed class ListaCompraRepository : RepositoryBase<ListaCompra>, IListaC
         try
         {
             var entity = await DbContext.Set<ListaCompra>().FindAsync([id]);
-                if (entity is not null) await DbContext.Entry(entity).Reference(item => item.Usuario).LoadAsync();
-                if (entity is not null) await DbContext.Entry(entity).Collection(item => item.IngredienteEnLaLista).LoadAsync();
-                if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.Nevera).LoadAsync();
-                if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.IngredienteCatalogo).LoadAsync();
+            if (entity is not null) await DbContext.Entry(entity).Reference(item => item.Usuario).LoadAsync();
+            if (entity is not null) await DbContext.Entry(entity).Collection(item => item.IngredienteEnLaLista).LoadAsync();
+            if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.Nevera).LoadAsync();
+            if (entity is not null) foreach (var child in entity.IngredienteEnLaLista) await DbContext.Entry(child).Reference(item => item.IngredienteCatalogo).LoadAsync();
             return entity;
         }
         catch (Exception ex)
@@ -91,10 +91,35 @@ public sealed class ListaCompraRepository : RepositoryBase<ListaCompra>, IListaC
     {
         await ExecuteRepositoryOperationInTransactionAsync(
             "Delete",
-            dbContext =>
+            async dbContext =>
             {
+                var ownerId = await dbContext.Set<Usuario>()
+                    .Where(usuario => usuario.ListaCompra.Id == entity.Id)
+                    .Select(usuario => (int?)usuario.Id)
+                    .FirstOrDefaultAsync();
+                if (ownerId is int chefId)
+                {
+                    var recetaIds = await dbContext.Set<Receta>()
+                        .Where(receta => receta.Chef.Id == chefId)
+                        .Select(receta => receta.Id)
+                        .ToListAsync();
+                    if (recetaIds.Count > 0)
+                    {
+                        var ingredientesVinculados = await dbContext.Set<IngredienteNevera>()
+                            .Where(item => item.Receta != null && recetaIds.Contains(item.Receta.Id))
+                            .ToListAsync();
+                        if (ingredientesVinculados.Count > 0)
+                        {
+                            foreach (var item in ingredientesVinculados)
+                            {
+                                item.Receta = null!;
+                            }
+                            await dbContext.SaveChangesAsync();
+                        }
+                    }
+                }
+
                 dbContext.Set<ListaCompra>().Remove(entity);
-                return Task.CompletedTask;
             },
             $"Error deleting {EntityName} entity.");
     }
