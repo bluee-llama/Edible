@@ -1853,6 +1853,20 @@ input:focus-visible {
   font-weight: 600;
 }
 
+.edible-login-options {
+  display: grid;
+  gap: .75rem;
+}
+
+.edible-login-checkbox {
+  border-color: var(--edible-border);
+}
+
+.edible-login-checkbox:checked {
+  border-color: var(--edible-primary);
+  background-color: var(--edible-primary);
+}
+
 .edible-login-input {
   min-height: 52px;
   border-color: var(--edible-border);

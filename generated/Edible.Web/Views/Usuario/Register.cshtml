@@ -2,63 +2,86 @@
 @model Edible.Web.ViewModels.UsuarioViewModel
 
 @{
-    ViewData["Title"] = "Crear";
+    ViewData["Title"] = "Crear cuenta";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Crear</span>
-                <h1 class="h3 mb-1">Usuario</h1>
-                <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios. Tu nevera y tu lista de la compra se crean automáticamente.</p>
+<section class="edible-login-page">
+    <div class="edible-login-card">
+        <div class="text-center mb-4">
+            <h1>Crea tu cuenta</h1>
+            <p class="edible-login-intro mb-0">Únete a Edible y descubre nuevas recetas.</p>
+        </div>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
+            }
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label edible-login-label">Nombre</label>
+                <input asp-for="Name" autocomplete="name" placeholder="Tu nombre"
+                       class="form-control edible-login-input" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
             </div>
-            <form asp-action="Register" method="post">
-                @Html.AntiForgeryToken()
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
-        <div class="mb-3">
-            <label asp-for="Name" class="form-label"></label>
-            <input asp-for="Name" class="form-control" />
-            <span asp-validation-for="Name" class="text-danger"></span>
-        </div>
-        <div class="form-check mb-1">
-            <input asp-for="EsChef" class="form-check-input" />
-            <label asp-for="EsChef" class="form-check-label"></label>
-        </div>
-        <p class="form-text mb-3">Puedes cambiar esta opción más adelante desde la edición de tu perfil.</p>
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label"></label>
-            <input asp-for="Email" type="email" autocomplete="email" class="form-control" />
-            <span asp-validation-for="Email" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label"></label>
-            <input asp-for="Password" type="password" value="" autocomplete="new-password" required class="form-control" />
-            <span asp-validation-for="Password" class="text-danger"></span>
-        </div>
-        <div class="form-check mb-3">
-            <input asp-for="Publico" class="form-check-input" />
-            <label asp-for="Publico" class="form-check-label"></label>
-            <span asp-validation-for="Publico" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Dieta" class="form-label"></label>
-            <select asp-for="Dieta" asp-items="Html.GetEnumSelectList<Edible.Domain.Enums.DietaEspecial>()" class="form-select"></select>
-            <span asp-validation-for="Dieta" class="text-danger"></span>
-        </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label edible-login-label"></label>
+                <input asp-for="Email" type="email" autocomplete="email" inputmode="email"
+                       placeholder="nombre@ejemplo.com" class="form-control edible-login-input" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label edible-login-label">Contraseña</label>
+                <input asp-for="Password" type="password" autocomplete="new-password"
+                       placeholder="Crea una contraseña" class="form-control edible-login-input" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="edible-login-options mb-3">
+                <div class="form-check">
+                    <input asp-for="EsChef" class="form-check-input edible-login-checkbox" />
+                    <label asp-for="EsChef" class="form-check-label edible-login-label">
+                        <i class="bi bi-egg-fried me-1" aria-hidden="true"></i>Quiero ser chef
+                    </label>
                 </div>
-                <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                <div class="form-check">
+                    <input asp-for="Publico" class="form-check-input edible-login-checkbox" />
+                    <label asp-for="Publico" class="form-check-label edible-login-label">Quiero que mi perfil sea público</label>
+                    <span asp-validation-for="Publico" class="text-danger small"></span>
                 </div>
-            </form>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Dieta" class="form-label edible-login-label">Dieta especial</label>
+                <select asp-for="Dieta" asp-items="Html.GetEnumSelectList<Edible.Domain.Enums.DietaEspecial>()"
+                        class="form-select edible-login-input"></select>
+                <span asp-validation-for="Dieta" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn edible-login-submit w-100">Crear cuenta</button>
+        </form>
+
+        <div class="edible-login-divider" aria-hidden="true"><span>o</span></div>
+
+        <div class="edible-login-social" aria-label="Otras opciones para crear una cuenta">
+            <button type="button" class="edible-login-social-button" disabled
+                    aria-label="Registrarse con Google, próximamente" title="Próximamente">
+                <i class="bi bi-google edible-login-google" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="edible-login-social-button" disabled
+                    aria-label="Registrarse con Facebook, próximamente" title="Próximamente">
+                <i class="bi bi-facebook edible-login-facebook" aria-hidden="true"></i>
+            </button>
         </div>
+        <p class="edible-login-social-note">El registro con Google y Facebook estará disponible próximamente.</p>
+        <p class="edible-login-register mb-0">
+            ¿Ya tienes cuenta? <a asp-controller="Account" asp-action="Login">Inicia sesión aquí</a>
+        </p>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
-
 }
