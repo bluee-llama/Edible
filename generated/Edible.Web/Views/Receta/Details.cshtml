@@ -50,13 +50,16 @@
     </p>
     @if (!string.IsNullOrWhiteSpace(Model.Descripcion))
     {
-        <div class="recipe-description-block">
+        <section class="recipe-description-block" aria-labelledby="recipe-description-heading">
+            <h2 class="recipe-description-heading" id="recipe-description-heading">
+                <i class="bi bi-card-text" aria-hidden="true"></i> Sobre esta receta
+            </h2>
             <p class="recipe-description" id="recipe-description" data-recipe-description>@Model.Descripcion</p>
             <button type="button" class="recipe-description-toggle" data-description-toggle
                     aria-controls="recipe-description" aria-expanded="false" hidden>
                 Ver más <i class="bi bi-chevron-down" aria-hidden="true"></i>
             </button>
-        </div>
+        </section>
     }
 
     @if (fotos.Count > 0)

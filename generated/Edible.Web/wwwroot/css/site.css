@@ -836,15 +836,24 @@ code { color: var(--bs-code-color); }
   margin: 1.25rem 0 1.5rem;
 }
 
+.recipe-description-heading {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .45rem;
+  color: var(--recipe-wine);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.recipe-description-heading i {
+  color: var(--recipe-primary);
+}
+
 .recipe-description {
   margin: 0;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--recipe-border);
-  border-left: 4px solid var(--recipe-accent);
-  border-radius: .75rem;
-  background: #faf6f0;
   color: var(--recipe-wine);
-  line-height: 1.65;
+  line-height: 1.7;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -2429,17 +2438,11 @@ input[type="number"]::-webkit-outer-spin-button {
 [data-bs-theme="dark"] .edible-recipe-avatar,
 [data-bs-theme="dark"] .edible-comment-avatar,
 [data-bs-theme="dark"] .recipe-photo-placeholder,
-[data-bs-theme="dark"] .recipe-description,
 [data-bs-theme="dark"] .recipe-step-image-placeholder,
 [data-bs-theme="dark"] .recipe-step-description,
 [data-bs-theme="dark"] .recipe-like-button {
   background: #35171c;
   color: var(--recipe-text, var(--edible-text));
-}
-
-[data-bs-theme="dark"] .recipe-description {
-  border-color: var(--recipe-border);
-  border-left-color: var(--recipe-primary);
 }
 
 [data-bs-theme="dark"] .recipe-description-toggle {
