@@ -136,11 +136,18 @@ public partial class IngredienteNeveraController
         try
         {
             await _ingredienteNeveraService.ModifyAsync(p_oid, nuevaCantidad, entity.FechaCaducidad);
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                return Json(new { cantidad = nuevaCantidad });
+
             TempData["Success"] = $"Cantidad de «{nombre}» actualizada a {nuevaCantidad}.";
         }
         catch (ModelException error)
         {
-            TempData["Error"] = error.InnerException?.Message ?? error.Message;
+            var message = error.InnerException?.Message ?? error.Message;
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                return BadRequest(new { message });
+
+            TempData["Error"] = message;
         }
 
         return RedirectToIndexPreservingFilters();

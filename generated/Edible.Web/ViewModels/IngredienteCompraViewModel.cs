@@ -40,6 +40,12 @@ public sealed class IngredienteCompraViewModel : IValidatableObject
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, UIHint("HariaAssociationLabel"), Display(Name = "IngredienteCatalogo")]
     public string? IngredienteCatalogoLabel { get; set; }
 
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public string UnidadMedida { get; set; } = Edible.Domain.UnidadMedidaIngrediente.Gramos;
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public Dictionary<string, string> IngredienteUnidades { get; set; } = new(StringComparer.Ordinal);
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         foreach (var result in ValidateAdditional(validationContext)) yield return result;

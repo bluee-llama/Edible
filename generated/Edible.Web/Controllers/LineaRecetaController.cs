@@ -108,6 +108,7 @@ public partial class LineaRecetaController : Controller
             var entity = await service.NewLineaRecetaAsync(model.CantidadNecesaria, model.RecetaId.GetValueOrDefault(), p_ingrediente_oid);
 
             await service.ApplyLineaRecetaRelationsAsync(entity, p_receta_id: model.RecetaId, p_ingredienteCatalogo_id: model.IngredienteCatalogoId);
+            entity.UnidadMedida = model.UnidadMedida;
 
             await unitOfWork.LineaRecetaRepository.SaveAsync(entity);
 
@@ -184,6 +185,7 @@ public partial class LineaRecetaController : Controller
             await service.ModifyLineaRecetaAsync(id, model.CantidadNecesaria, model.RecetaId.GetValueOrDefault(), p_ingrediente_oid);
             entity = await unitOfWork.LineaRecetaRepository.ReadAsync(id) ?? throw new InvalidOperationException("Entity disappeared during update.");
             await service.ApplyLineaRecetaRelationsAsync(entity, p_receta_id: model.RecetaId, p_ingredienteCatalogo_id: model.IngredienteCatalogoId);
+            entity.UnidadMedida = model.UnidadMedida;
 
             await unitOfWork.LineaRecetaRepository.SaveAsync(entity);
 
@@ -254,7 +256,8 @@ public partial class LineaRecetaController : Controller
     {
 
         var options0 = (await unitOfWork.RecetaRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
-        var options1 = (await unitOfWork.IngredienteRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
+        var ingredientes = (await unitOfWork.IngredienteRepository.ReadAllAsync()).ToList();
+        var options1 = ingredientes.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         model.RecetaOptions = options0.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
         {
             Value = item.Value,
@@ -265,6 +268,16 @@ public partial class LineaRecetaController : Controller
             Value = item.Value,
             Text = item.Text
         }).ToList();
+        model.IngredienteUnidades = ingredientes.ToDictionary(
+            item => item.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            item => item.UnidadMedida,
+            StringComparer.Ordinal);
+        if (model.IngredienteCatalogoId is int ingredientId)
+        {
+            model.UnidadMedida = ingredientes.FirstOrDefault(item => item.Id == ingredientId)?.UnidadMedida
+                ?? Edible.Domain.UnidadMedidaIngrediente.Gramos;
+            ModelState.Remove(nameof(model.UnidadMedida));
+        }
 
     }
     /*PROTECTED REGION END*/

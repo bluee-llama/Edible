@@ -93,6 +93,8 @@
         </div>
     </header>
 
+    <div class="visually-hidden" data-qty-feedback role="status" aria-live="polite"></div>
+
     @* Panel de filtros plegable (Mockup Filtros Nevera + Guía págs. 22 y 26) *@
     <div id="nevera-filter-panel" class="pantry-filter-panel" hidden="@(!hayFiltro)">
         <form method="get" asp-action="Index">
@@ -239,8 +241,8 @@
                             </div>
                         </div>
 
-                        <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre">
-                            <form asp-action="CambiarCantidad" method="post">
+                        <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre" data-qty-min="0">
+                            <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="p_oid" value="@item.Id" />
                                 <input type="hidden" name="delta" value="-1" />
@@ -251,8 +253,8 @@
                                     <i class="bi bi-dash-lg" aria-hidden="true"></i>
                                 </button>
                             </form>
-                            <span class="pantry-stepper-value">@item.Cantidad</span>
-                            <form asp-action="CambiarCantidad" method="post">
+                            <span class="pantry-stepper-value"><span data-qty-value>@item.Cantidad</span><small>@item.UnidadMedida</small></span>
+                            <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="p_oid" value="@item.Id" />
                                 <input type="hidden" name="delta" value="1" />
@@ -391,6 +393,7 @@
 }
 
 @section Scripts {
+    <script src="~/js/pantry-stepper.js" asp-append-version="true"></script>
     <script>
         (() => {
             // Panel plegable de filtros

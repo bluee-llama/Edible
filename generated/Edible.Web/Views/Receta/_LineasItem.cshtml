@@ -12,17 +12,33 @@
             <span asp-validation-for="CantidadNecesaria" class="text-danger"></span>
         </div>
         <div class="mb-3">
-            <label asp-for="UnidadMedida" class="form-label">Unidad</label>
-            <select asp-for="UnidadMedida" class="form-select">
-                <option value="g">g</option>
-                <option value="ml">ml</option>
-                <option value="ud">ud</option>
-            </select>
-            <span asp-validation-for="UnidadMedida" class="text-danger"></span>
+            <label class="form-label">Unidad</label>
+            <span class="form-control" data-unit-label>@Model.UnidadMedida</span>
+            <input type="hidden" name="UnidadMedida" value="@Model.UnidadMedida" data-line-unit />
         </div>
         <div class="mb-3">
             <label asp-for="IngredienteCatalogoId" class="form-label"></label>
-            <select asp-for="IngredienteCatalogoId" asp-items="Model.IngredienteCatalogoOptions" class="form-select"><option value="">Selecciona...</option></select>
+            <select asp-for="IngredienteCatalogoId" class="form-select" data-line-ingredient>
+                <option value="">Selecciona...</option>
+                @foreach (var option in Model.IngredienteCatalogoOptions)
+                {
+                    <option value="@option.Value" data-unit="@Model.IngredienteUnidades.GetValueOrDefault(option.Value, "g")">@option.Text</option>
+                }
+            </select>
             <span asp-validation-for="IngredienteCatalogoId" class="text-danger"></span>
         </div>
+        <script>
+            document.querySelectorAll("[data-line-ingredient]").forEach((select) => {
+                const form = select.closest("form");
+                const unitInput = form?.querySelector("[data-line-unit]");
+                const unitLabel = form?.querySelector("[data-unit-label]");
+                const updateUnit = () => {
+                    const unit = select.selectedOptions[0]?.dataset.unit || "g";
+                    if (unitInput) unitInput.value = unit;
+                    if (unitLabel) unitLabel.textContent = unit;
+                };
+                select.addEventListener("change", updateUnit);
+                updateUnit();
+            });
+        </script>
 

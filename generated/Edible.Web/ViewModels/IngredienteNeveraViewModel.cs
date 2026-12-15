@@ -50,6 +50,12 @@ public sealed class IngredienteNeveraViewModel : IValidatableObject
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
     public Edible.Domain.Enums.TipoIngrediente IngredienteTipo { get; set; } = Edible.Domain.Enums.TipoIngrediente.ninguno;
 
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public string UnidadMedida { get; set; } = Edible.Domain.UnidadMedidaIngrediente.Gramos;
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public Dictionary<string, string> IngredienteUnidades { get; set; } = new(StringComparer.Ordinal);
+
     private IEnumerable<ValidationResult> ValidateAdditional(ValidationContext validationContext)
     {
         yield break;

@@ -29,6 +29,8 @@ public sealed class LineaRecetaViewModel : IValidatableObject
     public int? IngredienteCatalogoId { get; set; }
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
     public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> IngredienteCatalogoOptions { get; set; } = new();
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public Dictionary<string, string> IngredienteUnidades { get; set; } = new(StringComparer.Ordinal);
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, UIHint("HariaAssociationLabel"), Display(Name = "IngredienteCatalogo")]
     public string? IngredienteCatalogoLabel { get; set; }
 

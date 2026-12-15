@@ -53,7 +53,7 @@
                             <div hidden data-ac-options>
                                 @foreach (var opt in Model.IngredienteCatalogoOptions)
                                 {
-                                    <span data-id="@opt.Value" data-label="@opt.Text"></span>
+                                    <span data-id="@opt.Value" data-label="@opt.Text" data-unit="@Model.IngredienteUnidades.GetValueOrDefault(opt.Value, "g")"></span>
                                 }
                             </div>
                         </div>
@@ -63,7 +63,7 @@
 
                     @* Campo numérico con − y + (Guía pág. 22) *@
                     <div>
-                        <label asp-for="Cantidad" class="pantry-field-label">Cantidad</label>
+                        <label asp-for="Cantidad" class="pantry-field-label">Cantidad <span data-ac-unit>@(Model.IngredienteCatalogoId is null ? "—" : Model.UnidadMedida)</span></label>
                         <div class="pantry-qty-control" data-qty-stepper>
                             <button type="button" data-qty-minus aria-label="Restar 1"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
                             <input asp-for="Cantidad" type="number" min="1" step="1" class="form-control" />
@@ -132,12 +132,15 @@
                 const hidden = root.querySelector("[data-ac-hidden]");
                 const list = root.querySelector("[data-ac-list]");
                 const clearBtn = root.querySelector("[data-ac-clear]");
+                const unitLabel = root.parentElement.querySelector("[data-ac-unit]");
                 const options = Array.from(root.querySelectorAll("[data-ac-options] span")).map((el) => ({
                     id: el.dataset.id || "",
-                    label: el.dataset.label || ""
+                    label: el.dataset.label || "",
+                    unit: el.dataset.unit || "g"
                 }));
 
                 const normalize = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                const setUnit = (option) => { if (unitLabel) unitLabel.textContent = option ? option.unit : "—"; };
 
                 const close = () => {
                     list.hidden = true;
@@ -147,6 +150,7 @@
                 const selectOption = (opt) => {
                     hidden.value = opt.id;
                     input.value = opt.label;
+                    setUnit(opt);
                     if (clearBtn) clearBtn.hidden = false;
                     close();
                 };
@@ -188,6 +192,7 @@
                 input.addEventListener("input", () => {
                     const exact = options.find((o) => normalize(o.label) === normalize(input.value.trim()));
                     hidden.value = exact ? exact.id : "";
+                    setUnit(exact);
                     if (clearBtn) clearBtn.hidden = input.value.length === 0;
                     render(false);
                 });
@@ -204,6 +209,7 @@
                     clearBtn.addEventListener("click", () => {
                         input.value = "";
                         hidden.value = "";
+                        setUnit(null);
                         clearBtn.hidden = true;
                         input.focus();
                         render(true);

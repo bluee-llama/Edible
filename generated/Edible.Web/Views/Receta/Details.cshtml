@@ -50,7 +50,13 @@
     </p>
     @if (!string.IsNullOrWhiteSpace(Model.Descripcion))
     {
-        <p class="recipe-description">@Model.Descripcion</p>
+        <div class="recipe-description-block">
+            <p class="recipe-description" id="recipe-description" data-recipe-description>@Model.Descripcion</p>
+            <button type="button" class="recipe-description-toggle" data-description-toggle
+                    aria-controls="recipe-description" aria-expanded="false" hidden>
+                Ver más <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+        </div>
     }
 
     @if (fotos.Count > 0)
@@ -286,6 +292,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/recipe-description.js" asp-append-version="true"></script>
     <script>
         (() => {
             const shareForm = document.getElementById("recipe-share-form");

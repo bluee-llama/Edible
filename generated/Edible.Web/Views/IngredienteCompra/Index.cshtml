@@ -30,6 +30,8 @@
         </div>
     </header>
 
+    <div class="visually-hidden" data-qty-feedback role="status" aria-live="polite"></div>
+
     @* Banner de volcado rápido cuando hay productos marcados como comprados (CU-07 / REQ-12) *@
     @if (!esAdmin && comprados.Count > 0 && currentUserId > 0)
     {
@@ -114,8 +116,8 @@
                                 }
                             </div>
 
-                            <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre">
-                                <form asp-action="CambiarCantidad" method="post">
+                            <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre" data-qty-min="1">
+                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@item.Id" />
                                     <input type="hidden" name="delta" value="-1" />
@@ -124,8 +126,8 @@
                                         <i class="bi bi-dash-lg" aria-hidden="true"></i>
                                     </button>
                                 </form>
-                                <span class="pantry-stepper-value">@item.Cantidad</span>
-                                <form asp-action="CambiarCantidad" method="post">
+                                <span class="pantry-stepper-value"><span data-qty-value>@item.Cantidad</span><small>@item.UnidadMedida</small></span>
+                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@item.Id" />
                                     <input type="hidden" name="delta" value="1" />
@@ -193,16 +195,16 @@
                                 }
                             </div>
 
-                            <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre">
-                                <form asp-action="CambiarCantidad" method="post">
+                            <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre" data-qty-min="1">
+                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@item.Id" />
                                     <input type="hidden" name="delta" value="-1" />
                                     <button type="submit" class="pantry-stepper-btn" title="Restar 1"
                                             aria-label="Restar 1 a @nombre" disabled="@(item.Cantidad <= 1)">−</button>
                                 </form>
-                                <span class="pantry-stepper-value">@item.Cantidad</span>
-                                <form asp-action="CambiarCantidad" method="post">
+                                <span class="pantry-stepper-value"><span data-qty-value>@item.Cantidad</span><small>@item.UnidadMedida</small></span>
+                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@item.Id" />
                                     <input type="hidden" name="delta" value="1" />
@@ -310,6 +312,7 @@
 }
 
 @section Scripts {
+    <script src="~/js/pantry-stepper.js" asp-append-version="true"></script>
     <script>
         (() => {
             // Modal eliminación individual

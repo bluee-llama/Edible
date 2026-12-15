@@ -11,6 +11,7 @@ public static class IngredienteAssembler
         {
             Id = entity.Id,
             Nombre = entity.Nombre,
+            UnidadMedida = entity.UnidadMedida,
             Tipo = entity.Tipo,
             Calorias = entity.Calorias,
             G_proteinas = entity.G_proteinas,

@@ -63,6 +63,8 @@ public sealed class RecetaViewModel : IValidatableObject
     public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ChefOptions { get; set; } = new();
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
     public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> IngredienteOptions { get; set; } = new();
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public Dictionary<int, string> IngredienteUnidades { get; set; } = new();
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, UIHint("HariaAssociationLabel"), Display(Name = "Chef")]
     public string? ChefLabel { get; set; }
 

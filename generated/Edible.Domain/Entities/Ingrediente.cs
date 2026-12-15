@@ -8,6 +8,7 @@ public partial class Ingrediente
 {
     public int Id { get; set; }
     public string Nombre { get; set; } = string.Empty;
+    public string UnidadMedida { get; set; } = "g";
     public TipoIngrediente Tipo { get; set; }
     public int? Calorias { get; set; }
     public float? G_proteinas { get; set; }

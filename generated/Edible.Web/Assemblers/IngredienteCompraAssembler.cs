@@ -11,6 +11,7 @@ public static class IngredienteCompraAssembler
         {
             Id = entity.Id,
             Cantidad = entity.Cantidad,
+            UnidadMedida = entity.IngredienteCatalogo?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos,
             Comprado = entity.Comprado,
             NeveraId = entity.Nevera?.Id,
             NeveraLabel = entity.Nevera is null ? null : Convert.ToString(entity.Nevera.Id, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,

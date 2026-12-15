@@ -44,7 +44,9 @@
                     <tr>
                             <td>@Html.DisplayFor(modelItem => item.Id)</td>
                             <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Descripcion)</td>
+                            <td class="recipe-admin-description-cell">
+                                <span class="recipe-admin-description-text" title="@item.Descripcion">@item.Descripcion</span>
+                            </td>
                             <td>@Html.DisplayFor(modelItem => item.DietaEspecial)</td>
                             <td>@Html.DisplayFor(modelItem => item.ValoracionMedia)</td>
                             <td>@Html.DisplayFor(modelItem => item.TiempoRealizacion)</td>

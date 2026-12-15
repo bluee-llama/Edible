@@ -674,8 +674,10 @@
     color: var(--bs-secondary-color);
     font-size: .82rem;
     line-height: 1.4;
+    overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
 .edible-result-facts {
@@ -830,6 +832,7 @@
     .edible-result-description {
         margin: .75rem 0 .9rem;
         -webkit-line-clamp: 3;
+        line-clamp: 3;
     }
 
     .edible-result-allergens {

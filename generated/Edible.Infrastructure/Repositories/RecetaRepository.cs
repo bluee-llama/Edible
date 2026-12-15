@@ -224,7 +224,9 @@ public sealed class RecetaRepository : RepositoryBase<Receta>, IRecetaRepository
             return await DbContext.Set<Receta>()
                 .Include(entity => entity.Chef)
                 .Where(entity => entity.Lineas.All(linea => linea.IngredienteCatalogo.IngredienteEnNevera.Any(nev =>
-                    nev.Nevera.Id == p_nevera_oid && nev.Cantidad >= linea.CantidadNecesaria)))
+                    nev.Nevera.Id == p_nevera_oid &&
+                    linea.UnidadMedida == linea.IngredienteCatalogo.UnidadMedida &&
+                    nev.Cantidad >= linea.CantidadNecesaria)))
                 .ToListAsync();
         }
         catch (DataException)

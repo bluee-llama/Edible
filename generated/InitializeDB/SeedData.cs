@@ -198,7 +198,8 @@ public static class SeedData
                 {
                     if (hgExistentes.Any(i => string.Equals(i.Nombre, hgItem.Nombre, StringComparison.OrdinalIgnoreCase))) continue;
                     var hgCreado = await ingredienteService.NewAsync(hgItem.Nombre, hgItem.Tipo, hgItem.Kcal, hgItem.Prot, hgItem.Carb, hgItem.Grasa, hgItem.Racion,
-                        hgItem.Alergenos.ToList(), hgItem.Dietas.ToList());
+                        hgItem.Alergenos.ToList(), hgItem.Dietas.ToList(),
+                        Edible.Domain.UnidadMedidaIngrediente.Inferir(hgItem.Nombre, hgItem.Tipo));
                     hgExistentes.Add(hgCreado);
                     hgIngredientesNuevos++;
                 }
@@ -300,7 +301,8 @@ public static class SeedData
                             : new List<DietaEspecial> { dieta };
 
                         var creado = await ingredienteService.NewAsync(
-                            nombre, tipo, calorias, 5f, 10f, 3f, 100f, alergenos, dietas);
+                            nombre, tipo, calorias, 5f, 10f, 3f, 100f, alergenos, dietas,
+                            Edible.Domain.UnidadMedidaIngrediente.Inferir(nombre, tipo));
                         nvExistentes.Add(creado);
                         return creado;
                     }
@@ -328,7 +330,7 @@ public static class SeedData
                         // 1. Ingrediente CADUCADO (hace 3 días) -> para probar FiltrarNevera(caducado) y ComprobarCaducidad
                         await ingredienteNeveraService.AddIngredienteNeveraDefaultAsync(new IngredienteNevera
                         {
-                            Cantidad = 2,
+                            Cantidad = 2000,
                             FechaCaducidad = hoy.AddDays(-3),
                             IngredienteCatalogo = ingLeche,
                             Nevera = nevera
@@ -353,10 +355,10 @@ public static class SeedData
                         });
                         totalNeveraSembrados += 3;
 
-                        // Lista de la compra: 2 comprados (Leche para probar fusión de stock y Arroz para alta nueva) y 1 pendiente (Pollo)
-                        await ingredienteCompraService.NewAsync(3, hoy.AddDays(7), true, nevera.Id, listaCompra.Id, ingLeche.Id);
-                        await ingredienteCompraService.NewAsync(2, hoy.AddDays(30), true, nevera.Id, listaCompra.Id, ingArroz.Id);
-                        await ingredienteCompraService.NewAsync(1, hoy.AddDays(5), false, nevera.Id, listaCompra.Id, ingPollo.Id);
+                        // Cantidades de ejemplo expresadas en la unidad canónica de cada ingrediente.
+                        await ingredienteCompraService.NewAsync(3000, hoy.AddDays(7), true, nevera.Id, listaCompra.Id, ingLeche.Id);
+                        await ingredienteCompraService.NewAsync(2000, hoy.AddDays(30), true, nevera.Id, listaCompra.Id, ingArroz.Id);
+                        await ingredienteCompraService.NewAsync(300, hoy.AddDays(5), false, nevera.Id, listaCompra.Id, ingPollo.Id);
                         totalCompraSembrados += 3;
                     }
 
@@ -425,13 +427,21 @@ public static class SeedData
                         string.Equals(item.Name, definicion.Chef, StringComparison.OrdinalIgnoreCase))
                         ?? throw new InvalidOperationException($"No se encuentra el chef '{definicion.Chef}' para sembrar recetas.");
                     var lineas = definicion.Ingredientes.Select(item =>
-                        new LineaReceta
+                    {
+                        if (!orIngredientes.TryGetValue(item.Nombre, out var ingrediente))
+                            throw new InvalidOperationException($"No se encuentra el ingrediente '{item.Nombre}' para sembrar recetas.");
+
+                        return new LineaReceta
                         {
-                            CantidadNecesaria = item.Cantidad,
-                            IngredienteCatalogo = orIngredientes.TryGetValue(item.Nombre, out var ingrediente)
-                                ? ingrediente
-                                : throw new InvalidOperationException($"No se encuentra el ingrediente '{item.Nombre}' para sembrar recetas.")
-                        }).ToList();
+                            CantidadNecesaria = Edible.Domain.UnidadMedidaIngrediente.ConvertirCantidad(
+                                item.Cantidad,
+                                Edible.Domain.UnidadMedidaIngrediente.Gramos,
+                                ingrediente.UnidadMedida,
+                                ingrediente.G_racion),
+                            UnidadMedida = ingrediente.UnidadMedida,
+                            IngredienteCatalogo = ingrediente
+                        };
+                    }).ToList();
 
                     var receta = await recetaService.NewAsync(
                         definicion.Nombre, definicion.Descripcion, definicion.Dieta, 0f,

@@ -85,7 +85,7 @@
                         <li class="pantry-compare-row @(item.Comprado ? "is-ready" : "")">
                             <span class="fw-semibold">@item.IngredienteNombre</span>
                             <span class="pantry-compare-row-right">
-                                <span class="pantry-count-pill">× @item.Cantidad</span>
+                                <span class="pantry-count-pill">× @item.Cantidad @item.UnidadMedida</span>
                                 @if (item.Comprado)
                                 {
                                     <span class="pantry-status-pill is-ok">Se volcará</span>
@@ -121,7 +121,7 @@
                         <li class="pantry-compare-row">
                             <span class="fw-semibold">@item.IngredienteNombre</span>
                             <span class="pantry-compare-row-right">
-                                <span class="pantry-count-pill">@item.Cantidad</span>
+                                <span class="pantry-count-pill">@item.Cantidad @item.UnidadMedida</span>
                                 <span class="small text-body-secondary">@item.FechaCaducidad.ToString("dd/MM/yyyy", culturaEs)</span>
                             </span>
                         </li>

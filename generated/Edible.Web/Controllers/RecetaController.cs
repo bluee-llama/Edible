@@ -152,6 +152,7 @@ public partial class RecetaController : Controller
                 ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Selecciona un registro existente de Ingrediente.");
             if (row.IngredienteCatalogoId is null) ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Debes seleccionar una opción.");
         }
+        ValidateCanonicalIngredientUnits(model);
 
         await ValidateRecipeUploadsAsync(model);
 
@@ -287,6 +288,7 @@ public partial class RecetaController : Controller
             ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Selecciona un registro existente de Ingrediente.");
         if (row.IngredienteCatalogoId is null) ModelState.AddModelError($"Lineas[{index}].IngredienteCatalogoId", "Debes seleccionar una opción.");
         }
+        ValidateCanonicalIngredientUnits(model);
 
         await ValidateRecipeUploadsAsync(model);
         model.Foto1 = entity.Foto1;
@@ -496,7 +498,8 @@ public partial class RecetaController : Controller
         if (model.Pasos.Count > 500) { ModelState.AddModelError(nameof(model.Pasos), "Máximo 500 líneas."); return; }
         if (model.Lineas.Count > 500) { ModelState.AddModelError(nameof(model.Lineas), "Máximo 500 líneas."); return; }
         var options0 = (await unitOfWork.ChefRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Name, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
-        var options1 = (await unitOfWork.IngredienteRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
+        var ingredientes = (await unitOfWork.IngredienteRepository.ReadAllAsync()).ToList();
+        var options1 = ingredientes.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         model.ChefOptions = options0.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
         {
             Value = item.Value,
@@ -507,6 +510,7 @@ public partial class RecetaController : Controller
             Value = item.Value,
             Text = item.Text
         }).ToList();
+        model.IngredienteUnidades = ingredientes.ToDictionary(item => item.Id, item => item.UnidadMedida);
         foreach (var row in model.Pasos)
         {
 
@@ -527,5 +531,21 @@ public partial class RecetaController : Controller
         }).ToList();
     }
     /*PROTECTED REGION END*/
+
+    private void ValidateCanonicalIngredientUnits(Edible.Web.ViewModels.RecetaViewModel model)
+    {
+        for (var index = 0; index < model.Lineas.Count; index++)
+        {
+            var line = model.Lineas[index];
+            if (line.IngredienteCatalogoId is int ingredientId &&
+                model.IngredienteUnidades.TryGetValue(ingredientId, out var canonicalUnit) &&
+                !string.Equals(line.UnidadMedida, canonicalUnit, StringComparison.Ordinal))
+            {
+                ModelState.AddModelError(
+                    $"Lineas[{index}].UnidadMedida",
+                    $"Este ingrediente se mide en {canonicalUnit}.");
+            }
+        }
+    }
 
 }

@@ -143,6 +143,7 @@ public partial class NeveraController
                         i.Id,
                         i.IngredienteCatalogo?.Nombre ?? $"#{i.Id}",
                         i.Cantidad,
+                        i.IngredienteCatalogo?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos,
                         i.Comprado))
                     .ToList();
             }
@@ -157,6 +158,7 @@ public partial class NeveraController
                         i.Id,
                         i.IngredienteCatalogo?.Nombre ?? $"#{i.Id}",
                         i.Cantidad,
+                        i.IngredienteCatalogo?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos,
                         i.FechaCaducidad))
                     .ToList();
             }

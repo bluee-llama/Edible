@@ -148,6 +148,10 @@ public sealed class EdibleDbContext : DbContext
             entity.Property(e => e.Nombre)
                 .HasColumnName("nombre")
                 .IsRequired();
+            entity.Property(e => e.UnidadMedida)
+                .HasColumnName("unidadMedida")
+                .HasDefaultValue("g")
+                .IsRequired();
             entity.Property(e => e.Tipo)
                 .HasColumnName("tipo")
                 .HasConversion<int>()

@@ -44,6 +44,50 @@ public partial class RecetaController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DescontarIngredientesNevera(int id)
+    {
+        if (RecetaWebSupport.CurrentUserId(User) is not int usuarioId) return Challenge();
+        if (await _recetaService.ReadOIDAsync(id) is null) return NotFound();
+
+        try
+        {
+            await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
+            var useCase = new Edible.Application.UseCases.Receta.RecetaUseCase(unitOfWork);
+            var result = await useCase.DescontarIngredientesNeveraAsync(id, usuarioId);
+
+            var mensaje = result.Descontados.Count > 0
+                ? $"Se descontó: {string.Join(", ", result.Descontados.Select(item => $"{item.Nombre}: {item.Cantidad} {item.UnidadMedida}"))}."
+                : "No había stock para descontar.";
+            if (result.EliminadosPorAgotarse > 0)
+                mensaje += $" Se retiraron {result.EliminadosPorAgotarse} lotes agotados.";
+
+            if (result.SinStock.Count > 0)
+            {
+                var faltantes = string.Join(", ", result.SinStock.Select(item =>
+                    $"{item.Nombre}: faltan {item.CantidadFaltante} {item.UnidadMedida}"));
+                TempData["Warning"] = $"{mensaje} Stock insuficiente: {faltantes}.";
+            }
+            else if (result.Descontados.Count == 0)
+            {
+                TempData["Warning"] = "La receta no tiene ingredientes para descontar.";
+            }
+            else
+            {
+                TempData["Success"] = mensaje;
+            }
+        }
+        catch (ModelException error)
+        {
+            TempData["Error"] = error.InnerException is ModelException detail
+                ? detail.Message
+                : "No se han podido descontar los ingredientes de la nevera.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     /*PROTECTED REGION ID(RecetaController_Compartir_POST_attributes) START*/
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Compartir(int p_oid)

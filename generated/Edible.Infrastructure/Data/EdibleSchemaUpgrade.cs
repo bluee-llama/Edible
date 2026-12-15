@@ -1,4 +1,6 @@
 using System.Data.Common;
+using Edible.Domain;
+using Edible.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Edible.Infrastructure.Data;
@@ -23,6 +25,10 @@ public static class EdibleSchemaUpgrade
             if (lineColumns.Count == 0)
                 throw new InvalidOperationException("The LineaReceta table is missing; initialize the Edible database before starting the web app.");
 
+            var ingredientColumns = await ReadColumnsAsync(connection, "Ingrediente", cancellationToken);
+            if (ingredientColumns.Count == 0)
+                throw new InvalidOperationException("The Ingrediente table is missing; initialize the Edible database before starting the web app.");
+
             var userColumns = await ReadColumnsAsync(connection, "Usuario", cancellationToken);
             if (userColumns.Count == 0)
                 throw new InvalidOperationException("The Usuario table is missing; initialize the Edible database before starting the web app.");
@@ -34,9 +40,16 @@ public static class EdibleSchemaUpgrade
             var addedOrder = await AddColumnIfMissingAsync(connection, "Paso", stepColumns, "orden", "INTEGER NOT NULL DEFAULT 0", cancellationToken);
             await AddColumnIfMissingAsync(connection, "Paso", stepColumns, "imagen", "TEXT NULL", cancellationToken);
             await AddColumnIfMissingAsync(connection, "LineaReceta", lineColumns, "unidadMedida", "TEXT NOT NULL DEFAULT 'g'", cancellationToken);
+            var addedIngredientUnit = await AddColumnIfMissingAsync(connection, "Ingrediente", ingredientColumns, "unidadMedida", "TEXT NOT NULL DEFAULT 'g'", cancellationToken);
             await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "email", "TEXT NULL", cancellationToken);
             await CreateEmailIndexIfMissingAsync(connection, cancellationToken);
             await BackfillMissingUserEmailsAsync(connection, userColumns.Contains("name"), cancellationToken);
+
+            if (addedIngredientUnit)
+            {
+                await BackfillIngredientUnitsAsync(connection, ingredientColumns, cancellationToken);
+                await NormalizeRecipeLineUnitsAsync(connection, lineColumns, ingredientColumns, cancellationToken);
+            }
 
             if (addedOrder)
             {
@@ -91,9 +104,7 @@ public static class EdibleSchemaUpgrade
             while (await reader.ReadAsync(cancellationToken))
             {
                 if (!reader.IsDBNull(0))
-                {
                     existingEmails.Add(reader.GetString(0).Trim());
-                }
             }
         }
 
@@ -136,6 +147,109 @@ public static class EdibleSchemaUpgrade
             updateCmd.Parameters.Add(idParam);
 
             await updateCmd.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
+    private static async Task BackfillIngredientUnitsAsync(
+        DbConnection connection,
+        HashSet<string> ingredientColumns,
+        CancellationToken cancellationToken)
+    {
+        var tipoColumn = ingredientColumns.Contains("tipo") ? "\"tipo\"" : "NULL";
+        var ingredientes = new List<(long Id, string Nombre, TipoIngrediente? Tipo)>();
+
+        await using (var readCommand = connection.CreateCommand())
+        {
+            readCommand.CommandText = $"SELECT \"id\", \"nombre\", {tipoColumn} FROM \"Ingrediente\";";
+            await using var reader = await readCommand.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                TipoIngrediente? tipo = null;
+                if (!reader.IsDBNull(2))
+                {
+                    var rawTipo = Convert.ToInt32(reader.GetValue(2), System.Globalization.CultureInfo.InvariantCulture);
+                    if (Enum.IsDefined(typeof(TipoIngrediente), rawTipo))
+                        tipo = (TipoIngrediente)rawTipo;
+                }
+                ingredientes.Add((reader.GetInt64(0), reader.IsDBNull(1) ? string.Empty : reader.GetString(1), tipo));
+            }
+        }
+
+        foreach (var (id, nombre, tipo) in ingredientes)
+        {
+            await using var updateCommand = connection.CreateCommand();
+            updateCommand.CommandText = "UPDATE \"Ingrediente\" SET \"unidadMedida\" = @unidad WHERE \"id\" = @id;";
+            var unitParameter = updateCommand.CreateParameter();
+            unitParameter.ParameterName = "@unidad";
+            unitParameter.Value = UnidadMedidaIngrediente.Inferir(nombre, tipo);
+            updateCommand.Parameters.Add(unitParameter);
+            var idParameter = updateCommand.CreateParameter();
+            idParameter.ParameterName = "@id";
+            idParameter.Value = id;
+            updateCommand.Parameters.Add(idParameter);
+            await updateCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
+    private static async Task NormalizeRecipeLineUnitsAsync(
+        DbConnection connection,
+        HashSet<string> lineColumns,
+        HashSet<string> ingredientColumns,
+        CancellationToken cancellationToken)
+    {
+        if (!lineColumns.Contains("IngredienteCatalogoId") || !lineColumns.Contains("cantidadNecesaria"))
+            return;
+
+        var rationColumn = ingredientColumns.Contains("g_racion") ? "ingredient.\"g_racion\"" : "NULL";
+        var lines = new List<(long Id, int Quantity, string OldUnit, string NewUnit, float? GramsPerUnit)>();
+        await using (var readCommand = connection.CreateCommand())
+        {
+            readCommand.CommandText = $"""
+                SELECT line."id", line."cantidadNecesaria", line."unidadMedida",
+                       ingredient."unidadMedida", {rationColumn}
+                FROM "LineaReceta" AS line
+                INNER JOIN "Ingrediente" AS ingredient
+                    ON ingredient."id" = line."IngredienteCatalogoId";
+                """;
+            await using var reader = await readCommand.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var gramsPerUnit = reader.IsDBNull(4)
+                    ? (float?)null
+                    : Convert.ToSingle(reader.GetValue(4), System.Globalization.CultureInfo.InvariantCulture);
+                lines.Add((
+                    reader.GetInt64(0),
+                    Convert.ToInt32(reader.GetValue(1), System.Globalization.CultureInfo.InvariantCulture),
+                    reader.IsDBNull(2) ? UnidadMedidaIngrediente.Gramos : reader.GetString(2),
+                    reader.IsDBNull(3) ? UnidadMedidaIngrediente.Gramos : reader.GetString(3),
+                    gramsPerUnit));
+            }
+        }
+
+        foreach (var (id, quantity, oldUnit, newUnit, gramsPerUnit) in lines)
+        {
+            if (oldUnit == newUnit) continue;
+
+            var normalizedQuantity = UnidadMedidaIngrediente.ConvertirCantidad(quantity, oldUnit, newUnit, gramsPerUnit);
+            await using var updateCommand = connection.CreateCommand();
+            updateCommand.CommandText = """
+                UPDATE "LineaReceta"
+                SET "cantidadNecesaria" = @cantidad, "unidadMedida" = @unidad
+                WHERE "id" = @id;
+                """;
+            var quantityParameter = updateCommand.CreateParameter();
+            quantityParameter.ParameterName = "@cantidad";
+            quantityParameter.Value = normalizedQuantity;
+            updateCommand.Parameters.Add(quantityParameter);
+            var unitParameter = updateCommand.CreateParameter();
+            unitParameter.ParameterName = "@unidad";
+            unitParameter.Value = newUnit;
+            updateCommand.Parameters.Add(unitParameter);
+            var idParameter = updateCommand.CreateParameter();
+            idParameter.ParameterName = "@id";
+            idParameter.Value = id;
+            updateCommand.Parameters.Add(idParameter);
+            await updateCommand.ExecuteNonQueryAsync(cancellationToken);
         }
     }
 

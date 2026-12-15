@@ -17,7 +17,7 @@ Informe técnico elaborado tras inspeccionar el código actual del repositorio (
 | :--- | :--- | :--- |
 | **Bugs críticos y seguridad** | `#15` ✅, `#16` ✅, `#17` ✅, `#18` ✅, `#10`✅ | `#15`, `#16`, `#17` y `#18` resueltos; queda `#10` (ya está resuelto ✅) |
 | **Tema oscuro, iconos y UI global** | `#1`, `#7`, `#11`, `#21`, `#22`, `#23` | Falta de contraste en modo oscuro, emojis inconsistentes, spinners duplicados, tarjetas apretadas en móvil |
-| **Recetas e ingredientes** | `#2`, `#3`, `#4`, `#5`, `#6`, `#19` | Unidades sin unificar, salto de scroll al añadir, pasos apretados, cierre de receta sin descuento en nevera |
+| **Recetas e ingredientes** | `#2` ✅, `#3` ✅, `#4`, `#5` ✅, `#6` ✅, `#19` ✅ | `#2`, `#3`, `#5`, `#6` y `#19` resueltos; queda evitar el salto de scroll al añadir ingredientes |
 | **Lista de la compra y nevera** | `#8`, `#9`, `#10` | Recargas completas al marcar comprado, lista dividida en 2 bloques, volcado mejorable |
 | **Usuario, perfil y Admin** | `#12`, `#13`, `#14`, `#20` | Pantallas de perfil y backoffice aún en Bootstrap azul genérico de HARIA |
 
@@ -63,6 +63,8 @@ El modo oscuro falla en **cuatro frentes** simultáneos:
 
 ## 2. Asignar a cada ingrediente un tipo de medida
 
+**Estado: Resuelto.** Cada ingrediente tiene una unidad canónica (`g`, `ml` o `ud`); la migración asigna unidades a los registros existentes y normaliza sus líneas de receta. Los formularios y las cantidades de nevera/compra muestran y validan esa unidad.
+
 ### Qué ocurre exactamente (causa raíz)
 - [Ingrediente.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Domain/Entities/Ingrediente.cs#L7-L27) **no tiene propiedad `UnidadMedida`**.
 - [LineaReceta.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Domain/Entities/LineaReceta.cs#L10) sí tiene `UnidadMedida` (por defecto `"g"`), pero al crear una receta ([_RecipeForm.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Receta/_RecipeForm.cshtml#L124-L128) y [create-recipe.js](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L88-L102)) el usuario puede elegir libremente `g`, `ml` o `ud` con defecto siempre `"g"`, mientras que [IngredienteNevera.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Domain/Entities/IngredienteNevera.cs#L9) e [IngredienteCompra.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Domain/Entities/IngredienteCompra.cs#L9) solo guardan `int Cantidad` sin unidad visible.
@@ -81,6 +83,8 @@ El modo oscuro falla en **cuatro frentes** simultáneos:
 ---
 
 ## 3. Quitar el menú numérico cuando añades un ingrediente
+
+**Estado: Resuelto.** Se ocultan globalmente los spinners nativos de los campos numéricos y se eliminó el foco automático de la cantidad al añadir un ingrediente a una receta.
 
 ### Qué ocurre exactamente (causa raíz)
 1. **Ningún CSS del proyecto oculta los spinners nativos del navegador (`▲▼`)** en `<input type="number">`:
@@ -108,21 +112,24 @@ El modo oscuro falla en **cuatro frentes** simultáneos:
 
 ## 4. Al pulsar `+` ingrediente que no suba para arriba
 
+**Estado: Parcial.** Los botones de sumar/restar en Nevera y Lista de la compra ya actualizan la cantidad sin recargar la página. Queda evitar el salto de scroll al volver el foco al buscador de ingredientes en Receta.
+
 ### Qué ocurre exactamente (causa raíz — 2 sitios distintos)
 1. **En Crear/Editar Receta ([create-recipe.js](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L107-L146))**:
-   - Al elegir un ingrediente de la lista de sugerencias, `createIngredientRow` inserta la nueva fila abajo y llama a `quantity.focus()` ([L107](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L107)), y justo después [L145](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L145) llama a `ingredientSearch.focus()` **sin `{ preventScroll: true }`**, lo que arrastra la página bruscamente hacia arriba de vuelta al buscador.
-2. **En Nevera y Lista de la compra ([Views/IngredienteNevera/Index.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/IngredienteNevera/Index.cshtml#L283-L303) y [Views/IngredienteCompra/Index.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/IngredienteCompra/Index.cshtml#L117-L133))**:
-   - Los botones `−` y `+` envían un `<form method="post">` tradicional a `CambiarCantidad`, que devuelve un `RedirectToAction(nameof(Index))` ([IngredienteNeveraController.Manual.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Controllers/manual/IngredienteNeveraController.Manual.cs#L146), [IngredienteCompraController.Manual.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Controllers/manual/IngredienteCompraController.Manual.cs#L157)). La recarga completa reinicia el scroll a `0`.
+   - Al elegir un ingrediente de la lista de sugerencias, `createIngredientRow` inserta la nueva fila abajo y [L145](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L145) llama a `ingredientSearch.focus()` **sin `{ preventScroll: true }`**, lo que puede arrastrar la página hacia arriba de vuelta al buscador.
+2. **En Nevera y Lista de la compra**:
+   - **Resuelto:** los botones `−` y `+` envían la cantidad en segundo plano a `CambiarCantidad`, que responde con JSON para estas solicitudes; el contador se actualiza sin recargar la página y conserva el scroll y los filtros.
 
 ### Cómo solucionarlo
-1. **En `create-recipe.js`**: eliminar `quantity.focus()` en [L107](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L107) y cambiar [L145](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L145) a `ingredientSearch.focus({ preventScroll: true });`.
-2. **En Nevera y Lista de la compra**: convertir `CambiarCantidad` en envío AJAX con `fetch()` (igual que `ToggleMeGusta` en [Views/Receta/Details.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Receta/Details.cshtml#L363-L405)):
-   - En ambos controladores, si `Request.Headers["X-Requested-With"] == "XMLHttpRequest"`, devolver `Json(new { ok = true, id = p_oid, cantidad = nuevaCantidad })` sin rellenar `TempData` ni redirigir (manteniendo el redirect como fallback sin JS).
-   - En JS, interceptar el `submit` de `.pantry-stepper form`, enviar `new FormData(form)` (lleva el `__RequestVerificationToken`), actualizar el número `.pantry-stepper-value` y el estado `disabled` del botón `−` en el sitio, sin recargar ni mover el scroll.
+1. **En `create-recipe.js`**: cambiar [L145](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/js/create-recipe.js#L145) a `ingredientSearch.focus({ preventScroll: true });`.
+2. **En Nevera y Lista de la compra**: ✅ Implementado con `fetch()` y un fallback de formulario normal cuando JavaScript no está disponible.
+   - El script intercepta el `submit` de `.pantry-stepper form`, envía `new FormData(form)` (incluido el `__RequestVerificationToken`) y actualiza la cantidad y el estado `disabled` del botón `−` sin recargar ni mover el scroll.
 
 ---
 
 ## 5. Margin en los pasos
+
+**Estado: Resuelto.** Se añadió separación alrededor de los pasos de preparación y se mejoró el espaciado de la lista y el editor de pasos, incluido el diseño móvil.
 
 ### Qué ocurre exactamente (causa raíz)
 Faltan márgenes y separaciones en **las dos vistas de pasos**:
@@ -135,31 +142,24 @@ Faltan márgenes y separaciones en **las dos vistas de pasos**:
    - En móvil ([L844-L848](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/css/create-recipe.css#L844-L848)), `.create-recipe-step` se comprime a `padding: 9px 7px; gap: 5px;`, dejando los botones pegados al texto, y `.create-recipe-page` ([L785](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/css/create-recipe.css#L785)) usa márgenes negativos `margin: -4px -2px 0;`.
    - `.create-recipe-step-editor-actions` ([L639](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/css/create-recipe.css#L639)) no tiene `margin-top`.
 
-### Cómo solucionarlo
-- En **site.css**: añadir `margin: 1rem auto 2rem;` en `.recipe-step-page`, `margin: 1.25rem auto 1.5rem;` en `.recipe-step-hero-image` y `.recipe-step-image-placeholder`, ampliar padding de `.recipe-step-description` a `1.25rem 1.5rem` con `margin: 1.5rem 0 1.75rem`, y añadir `margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--recipe-border);` en `.recipe-step-navigation`.
-- En **create-recipe.css**: añadir `margin: 12px 0 16px; gap: 12px;` a `.create-recipe-step-list`, aumentar `.create-recipe-step` a `padding: 14px 16px; gap: 12px;` (`12px 10px; gap: 8px;` en móvil), añadir `margin-top: 16px;` a `.create-recipe-step-editor-actions` y eliminar el margen negativo de `.create-recipe-page` en móvil.
+### Solución aplicada
+- En **site.css** se añadieron márgenes al contenedor, imagen/placeholder y navegación de pasos, y más padding y separación a la descripción.
+- En **create-recipe.css** se aumentaron el margen y el gap de la lista, el padding/gap de cada paso y el margen superior de las acciones del editor; en móvil se eliminaron los márgenes negativos y se amplió el espacio entre controles.
 
 ---
 
 ## 6. Al terminar la receta, botón de «¿Quieres quitar los ingredientes de la nevera?»
 
-### Qué ocurre exactamente (causa raíz)
-- En [Preparacion.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Receta/Preparacion.cshtml#L52-L57), al llegar al último paso (`!tieneSiguiente`), el botón **Terminar** es un simple enlace `<a>` de vuelta a `Receta/Details`.
-- No existe ningún caso de uso ni acción de controlador que descuente ingredientes de la nevera del usuario (los existentes `ComprobarIngredientesDisponibles` y `ComprobarMiNevera` son de solo lectura).
+**Estado: Resuelto.** Al terminar se pregunta antes de descontar. La operación usa una transacción, consume primero los lotes que caducan antes, elimina los agotados y comunica cualquier falta de stock sin cancelar los descuentos parciales.
 
-### Cómo solucionarlo
-1. **Caso de uso transaccional** (`Edible.Application/UseCases/manual/Receta/RecetaUseCase_DescontarIngredientesNevera.cs`, en `public sealed partial class RecetaUseCase`, siguiendo el patrón de [NeveraUseCase_RecorrerListaCompra.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Application/UseCases/manual/Nevera/NeveraUseCase_RecorrerListaCompra.cs#L16-L88)):
-   - Dentro de `BeginTransactionAsync` / `CommitAsync` / `RollbackAsync`, leer la `Receta` con sus `Lineas` y la `Nevera` del usuario.
-   - Para cada línea de la receta, buscar los lotes de `IngredienteNevera` coincidentes con `Cantidad > 0`, ordenados por `FechaCaducidad` ascendente (**FEFO**: primero lo que antes caduca).
-   - Restar de forma segura sin permitir negativos (`Math.Min(item.Cantidad, pendiente)`): si un lote queda en `0`, eliminarlo con `DeleteAsync(item)`; si sobra, guardar la nueva cantidad con `SaveAsync(item)`. Si falta algún ingrediente en la nevera, no lanzar error: descontar lo que haya y devolver un resumen (`Descontados`, `EliminadosPorAgotarse`, `SinStock`).
-2. **Controlador** ([RecetaController.Manual.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Controllers/manual/RecetaController.Manual.cs)):
-   - Añadir `[HttpPost][ValidateAntiForgeryToken] public async Task<IActionResult> DescontarIngredientesNevera(int id)` que invoque el caso de uso para `RecetaWebSupport.CurrentUserId(User)`, muestre `TempData["Success"]` (o `TempData["Warning"]` si no había existencias) y redirija a `Details(id)`.
-3. **Vista ([Preparacion.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Receta/Preparacion.cshtml#L52-L57))**:
-   - En el último paso, cambiar el enlace **Terminar** por un `<button data-bs-toggle="modal" data-bs-target="#finishRecipeModal">Terminar</button>` que abra un modal con:
-     - Título: *«¡Receta terminada!»*
-     - Cuerpo: *«¿Quieres quitar los ingredientes usados de tu nevera?»* (con el listado breve de ingredientes y cantidades de la receta).
-     - Botones: primario (`POST DescontarIngredientesNevera`) **«Sí, quitar de la nevera»** a la izquierda y secundario (`<a asp-action="Details">`) **«No, volver a la receta»** a la derecha.
-4. **Tests**: añadir pruebas en [RecetaTests.cs](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Tests/manual/RecetaTests.cs) para descuento completo, eliminación al llegar a 0, varios lotes FEFO y stock parcial.
+### Qué ocurre exactamente (causa raíz)
+- Antes, al llegar al último paso, **Terminar** era un enlace a `Receta/Details` y no había una operación para descontar los ingredientes de la nevera.
+
+### Solución aplicada
+1. El caso de uso transaccional descuenta la nevera del usuario autenticado, agrega líneas repetidas del mismo ingrediente y consume lotes por fecha de caducidad; devuelve cantidades descontadas, lotes agotados y faltantes.
+2. La acción POST protegida con antiforgery comunica el resultado y vuelve a la receta.
+3. El último paso abre un modal con el resumen de ingredientes y permite confirmar el descuento o regresar sin modificar la nevera.
+4. Las pruebas cubren lotes FEFO, líneas repetidas, eliminación de lotes agotados, aislamiento entre neveras y stock parcial.
 
 ---
 
@@ -391,6 +391,8 @@ Actualmente cualquier usuario autenticado puede entrar por URL a listados y form
 
 ## 19. Cambiar la forma de ver las descripciones
 
+**Estado: Resuelto.** Las descripciones conservan sus saltos de línea, se ajustan a pantallas estrechas y se limitan donde hace falta, con una opción para expandir el texto completo.
+
 ### Qué ocurre exactamente (causa raíz)
 1. **Detalle de receta ([Views/Receta/Details.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Receta/Details.cshtml#L51-L54) y [site.css](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/css/site.css#L818-L822))**: `.recipe-description` es un `<p>` suelto sin `white-space: pre-line` (se pierden los saltos de línea del `<textarea>` de 2000 caracteres), sin `overflow-wrap: anywhere`, sin enmarcado ni recorte; una descripción larga empuja toda la foto y ficha fuera de pantalla.
 2. **Pasos de preparación ([Preparacion.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Receta/Preparacion.cshtml#L32) y [site.css](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/css/site.css#L1474-L1483))**: falta `overflow-wrap: anywhere` y colores adaptados a modo oscuro.
@@ -398,9 +400,10 @@ Actualmente cualquier usuario autenticado puede entrar por URL a listados y form
 4. **Editor de pasos ([create-recipe.css](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/wwwroot/css/create-recipe.css#L449-L464))**: `white-space: nowrap` corta las descripciones de los pasos en una sola línea.
 5. **Tablas Admin ([Views/Receta/Index.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Receta/Index.cshtml#L47) y [Views/Paso/Index.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/Paso/Index.cshtml#L36))**: pintan la descripción completa de hasta 2000 caracteres sin límite en `<td>`, rompiendo el ancho de la tabla.
 
-### Cómo solucionarlo
-- **En `Receta/Details.cshtml` + `site.css`**: presentar la descripción en un bloque visual diferenciado (tarjeta suave con borde lateral de acento, `white-space: pre-line; overflow-wrap: anywhere; line-height: 1.65;`), truncado inicialmente a 3–4 líneas con un botón **«Ver más / Ver menos»** en JS que solo aparece si el texto desborda (`scrollHeight > clientHeight`).
-- **En `Preparacion.cshtml`, `BusquedaAvanzada.cshtml` y `create-recipe.css`**: añadir `overflow-wrap: anywhere;`, cambiar `.create-recipe-step-summary span` a clamp de 2 líneas (`-webkit-line-clamp: 2; white-space: normal;`) y limitar la columna de descripción en las tablas admin con `max-width: 22rem` + clamp de 2 líneas + `title`.
+### Solución aplicada
+- En el detalle de receta, la descripción se presenta en un bloque con saltos de línea y botón **«Ver más / Ver menos»**, que solo aparece cuando el texto desborda.
+- En preparación y resultados de búsqueda se añaden ajuste de palabras largas y límites de líneas; el editor muestra hasta dos líneas por descripción de paso.
+- Las tablas Admin limitan la descripción a dos líneas y conservan el texto completo en el atributo `title`.
 
 ---
 

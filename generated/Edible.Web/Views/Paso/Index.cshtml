@@ -33,7 +33,9 @@
                     <tr>
                             <td>@Html.DisplayFor(modelItem => item.Id)</td>
                             <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Descripcion)</td>
+                            <td class="recipe-admin-description-cell">
+                                <span class="recipe-admin-description-text" title="@item.Descripcion">@item.Descripcion</span>
+                            </td>
                             <td>@Html.DisplayFor(modelItem => item.RecetaLabel)</td>
                             <td class="text-end text-nowrap">
                                 <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>

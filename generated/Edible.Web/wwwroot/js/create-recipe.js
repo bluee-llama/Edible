@@ -86,7 +86,7 @@
         quantity.type = "number";
         quantity.min = "1";
         quantity.max = "100000";
-        quantity.value = "100";
+        quantity.value = ingredient.unit === "ud" ? "1" : "100";
         quantity.className = "create-recipe-quantity";
         quantity.dataset.ingredientQuantity = "";
         quantity.setAttribute("aria-label", `Cantidad de ${ingredient.name}`);
@@ -97,21 +97,20 @@
         quantityStepper.innerHTML = '<button type="button" data-qty-minus aria-label="Restar una unidad"><i class="bi bi-dash-lg" aria-hidden="true"></i></button><button type="button" data-qty-plus aria-label="Sumar una unidad"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>';
         quantityStepper.insertBefore(quantity, quantityStepper.lastElementChild);
 
-        const unit = document.createElement("select");
-        unit.className = "create-recipe-unit";
-        unit.dataset.ingredientUnit = "";
-        unit.setAttribute("aria-label", `Unidad de ${ingredient.name}`);
-        [["g", "g"], ["ml", "ml"], ["ud", "ud"]].forEach(([value, label]) => {
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = label;
-            unit.append(option);
-        });
+        const unitLabel = document.createElement("span");
+        unitLabel.className = "create-recipe-unit";
+        unitLabel.dataset.unitLabel = "";
+        unitLabel.textContent = ingredient.unit;
+        unitLabel.setAttribute("aria-label", `Unidad de ${ingredient.name}`);
 
-        row.append(remove, rowId, hidden, name, quantityStepper, unit);
+        const unit = document.createElement("input");
+        unit.type = "hidden";
+        unit.dataset.ingredientUnit = "";
+        unit.value = ingredient.unit;
+
+        row.append(remove, rowId, hidden, name, quantityStepper, unitLabel, unit);
         ingredientList.append(row);
         renumberIngredients();
-        quantity.focus();
     };
 
     const hideSuggestions = () => {

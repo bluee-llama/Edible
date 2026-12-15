@@ -668,17 +668,25 @@
 }
 
 .pantry-stepper-value {
-    display: inline-grid;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     min-width: 44px;
     height: 36px;
     padding: 0 8px;
-    place-items: center;
+    white-space: nowrap;
     border-left: 1px solid var(--pantry-border);
     border-right: 1px solid var(--pantry-border);
     color: var(--pantry-text);
     font-size: .92rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+.pantry-stepper-value small {
+    font-size: .75em;
+    font-weight: 600;
 }
 
 .pantry-row-actions {

@@ -24,6 +24,15 @@
             <span asp-validation-for="Nombre" class="text-danger"></span>
         </div>
         <div class="mb-3">
+            <label asp-for="UnidadMedida" class="form-label"></label>
+            <select asp-for="UnidadMedida" class="form-select">
+                <option value="g">g — gramos</option>
+                <option value="ml">ml — mililitros</option>
+                <option value="ud">ud — unidades</option>
+            </select>
+            <span asp-validation-for="UnidadMedida" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
             <label asp-for="Tipo" class="form-label"></label>
             <select asp-for="Tipo" asp-items="Html.GetEnumSelectList<Edible.Domain.Enums.TipoIngrediente>()" class="form-select"></select>
             <span asp-validation-for="Tipo" class="text-danger"></span>

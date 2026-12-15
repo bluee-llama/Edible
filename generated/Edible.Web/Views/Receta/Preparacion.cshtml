@@ -51,9 +51,61 @@
         }
         else
         {
-            <a asp-action="Details" asp-route-id="@Model.Id" class="btn recipe-step-nav-button">
+            <button type="button" class="btn recipe-step-nav-button"
+                    data-bs-toggle="modal" data-bs-target="#finishRecipeModal">
                 Terminar <i class="bi bi-check2" aria-hidden="true"></i>
-            </a>
+            </button>
         }
     </nav>
 </div>
+
+@if (!tieneSiguiente)
+{
+    <div class="modal fade recipe-finish-modal" id="finishRecipeModal" tabindex="-1" aria-labelledby="finishRecipeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header recipe-finish-header">
+                    <div class="recipe-finish-heading">
+                        <span class="recipe-finish-icon" aria-hidden="true">
+                            <i class="bi bi-check2-circle"></i>
+                        </span>
+                        <div>
+                            <span class="recipe-finish-eyebrow">Preparación completada</span>
+                            <h2 class="modal-title recipe-finish-title" id="finishRecipeModalLabel">¡Receta terminada!</h2>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body recipe-finish-body">
+                    <p class="recipe-finish-question">¿Quieres quitar de tu nevera los ingredientes usados?</p>
+                    @if (Model.Lineas.Count > 0)
+                    {
+                        <ul class="recipe-finish-ingredients">
+                            @foreach (var linea in Model.Lineas)
+                            {
+                                <li>
+                                    <span class="recipe-finish-ingredient-name">@linea.IngredienteCatalogoLabel</span>
+                                    <strong class="recipe-finish-quantity">@linea.CantidadNecesaria @linea.UnidadMedida</strong>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="recipe-finish-empty">Esta receta no tiene ingredientes asociados.</p>
+                    }
+                </div>
+                <div class="modal-footer recipe-finish-footer">
+                    <form asp-action="DescontarIngredientesNevera" asp-route-id="@Model.Id" method="post" class="recipe-finish-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn recipe-finish-confirm">
+                            <i class="bi bi-box-arrow-in-down" aria-hidden="true"></i>
+                            Sí, quitar de la nevera
+                        </button>
+                    </form>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn recipe-finish-cancel">No, volver a la receta</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

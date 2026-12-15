@@ -44,6 +44,12 @@ public sealed partial class RecetaUseCase
            foreach (var linea in lineasReceta)
             {
                 // Usamos IngredienteCatalogo y CantidadNecesaria
+               if (linea.IngredienteCatalogo is null || linea.UnidadMedida != linea.IngredienteCatalogo.UnidadMedida)
+               {
+                   var nombreIngrediente = linea.IngredienteCatalogo?.Nombre ?? "desconocido";
+                   throw new ModelException($"La unidad de medida de «{nombreIngrediente}» en la receta no coincide con su unidad de catálogo.");
+               }
+
                 var ingredienteDisponible = ingredientesNevera.FirstOrDefault(i => 
                     i.IngredienteCatalogo != null && 
                     linea.IngredienteCatalogo != null && 

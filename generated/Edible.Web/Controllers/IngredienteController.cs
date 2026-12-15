@@ -83,7 +83,7 @@ public partial class IngredienteController : Controller
 
         try
         {
-            await _ingredienteService.NewAsync(model.Nombre, model.Tipo, model.Calorias.GetValueOrDefault(), model.G_proteinas.GetValueOrDefault(), model.G_carbohidratos.GetValueOrDefault(), model.G_grasas.GetValueOrDefault(), model.G_racion.GetValueOrDefault(), (model.Alergenos ?? new()).ToList(), (model.DietaEspecial ?? new()).ToList());
+            await _ingredienteService.NewAsync(model.Nombre, model.Tipo, model.Calorias.GetValueOrDefault(), model.G_proteinas.GetValueOrDefault(), model.G_carbohidratos.GetValueOrDefault(), model.G_grasas.GetValueOrDefault(), model.G_racion.GetValueOrDefault(), (model.Alergenos ?? new()).ToList(), (model.DietaEspecial ?? new()).ToList(), model.UnidadMedida);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -127,7 +127,7 @@ public partial class IngredienteController : Controller
 
         try
         {
-            await _ingredienteService.ModifyAsync(id, model.Nombre, model.Tipo, model.Calorias.GetValueOrDefault(), model.G_proteinas.GetValueOrDefault(), model.G_carbohidratos.GetValueOrDefault(), model.G_grasas.GetValueOrDefault(), model.G_racion.GetValueOrDefault(), (model.Alergenos ?? new()).ToList(), (model.DietaEspecial ?? new()).ToList());
+            await _ingredienteService.ModifyAsync(id, model.Nombre, model.Tipo, model.Calorias.GetValueOrDefault(), model.G_proteinas.GetValueOrDefault(), model.G_carbohidratos.GetValueOrDefault(), model.G_grasas.GetValueOrDefault(), model.G_racion.GetValueOrDefault(), (model.Alergenos ?? new()).ToList(), (model.DietaEspecial ?? new()).ToList(), model.UnidadMedida);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {

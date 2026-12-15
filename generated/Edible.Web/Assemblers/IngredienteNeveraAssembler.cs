@@ -11,6 +11,7 @@ public static class IngredienteNeveraAssembler
         {
             Id = entity.Id,
             Cantidad = entity.Cantidad,
+            UnidadMedida = entity.IngredienteCatalogo?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos,
             FechaCaducidad = entity.FechaCaducidad,
             IngredienteCatalogoId = entity.IngredienteCatalogo?.Id,
             IngredienteCatalogoLabel = entity.IngredienteCatalogo is null ? null : Convert.ToString(entity.IngredienteCatalogo.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
@@ -45,6 +46,7 @@ public static class IngredienteNeveraAssembler
     {
         var vm = ToViewModel(entity);
         vm.IngredienteTipo = entity.IngredienteCatalogo?.Tipo ?? Edible.Domain.Enums.TipoIngrediente.ninguno;
+        vm.UnidadMedida = entity.IngredienteCatalogo?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos;
         return vm;
     }
     /*PROTECTED REGION END*/

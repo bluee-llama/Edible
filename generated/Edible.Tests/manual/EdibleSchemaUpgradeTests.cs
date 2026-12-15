@@ -1,4 +1,5 @@
 using Edible.Infrastructure.Data;
+using Edible.Domain.Enums;
 using System.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,7 @@ public sealed class EdibleSchemaUpgradeTests
                 CREATE TABLE "Paso" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL, "descripcion" TEXT NOT NULL);
                 INSERT INTO "Paso" ("id", "nombre", "descripcion") VALUES (7, 'Paso existente', 'Descripción');
                 CREATE TABLE "LineaReceta" ("id" INTEGER PRIMARY KEY, "cantidadNecesaria" INTEGER NOT NULL);
+                CREATE TABLE "Ingrediente" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL);
                 CREATE TABLE "Usuario" ("id" INTEGER PRIMARY KEY);
                 INSERT INTO "Usuario" ("id") VALUES (1);
                 """;
@@ -111,6 +113,7 @@ public sealed class EdibleSchemaUpgradeTests
                 CREATE TABLE "Receta" ("id" INTEGER PRIMARY KEY);
                 CREATE TABLE "Paso" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL, "descripcion" TEXT NOT NULL);
                 CREATE TABLE "LineaReceta" ("id" INTEGER PRIMARY KEY, "cantidadNecesaria" INTEGER NOT NULL);
+                CREATE TABLE "Ingrediente" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL);
                 CREATE TABLE "Usuario" ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "email" TEXT NULL);
                 INSERT INTO "Usuario" ("id", "name", "email") VALUES (1, 'Sample Usuario Name', NULL);
                 INSERT INTO "Usuario" ("id", "name", "email") VALUES (2, 'Sample Chef Name', NULL);
@@ -149,6 +152,62 @@ public sealed class EdibleSchemaUpgradeTests
         Assert.Equal("admin@edible.com", emails[5]);
         Assert.Equal("marta2@edible.com", emails[6]);
         Assert.Equal("custom@example.com", emails[7]);
+    }
+
+    [Fact]
+    public async Task UpgradeRecipeFieldsAsync_BackfillsCanonicalUnitsAndNormalizesExistingRecipeLines()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = $"""
+                CREATE TABLE "Receta" ("id" INTEGER PRIMARY KEY);
+                CREATE TABLE "Paso" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL, "descripcion" TEXT NOT NULL);
+                CREATE TABLE "LineaReceta" ("id" INTEGER PRIMARY KEY, "cantidadNecesaria" INTEGER NOT NULL, "IngredienteCatalogoId" INTEGER NOT NULL);
+                CREATE TABLE "Ingrediente" ("id" INTEGER PRIMARY KEY, "nombre" TEXT NOT NULL, "tipo" INTEGER NOT NULL, "g_racion" REAL NULL);
+                CREATE TABLE "Usuario" ("id" INTEGER PRIMARY KEY);
+                INSERT INTO "Ingrediente" ("id", "nombre", "tipo", "g_racion") VALUES
+                    (1, 'Leche Entera', {(int)TipoIngrediente.leche_y_productos_lacteos}, 200),
+                    (2, 'Huevo', {(int)TipoIngrediente.carne_y_productos_carnicos}, 60),
+                    (3, 'Manzana Fuji', {(int)TipoIngrediente.frutas_y_productos_a_base_de_fruta}, 180),
+                    (4, 'Arroz Redondo', {(int)TipoIngrediente.cereales_y_productos_a_base_de_cereales}, 80);
+                INSERT INTO "LineaReceta" ("id", "cantidadNecesaria", "IngredienteCatalogoId") VALUES
+                    (1, 200, 1),
+                    (2, 120, 2),
+                    (3, 180, 3),
+                    (4, 160, 4);
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var options = new DbContextOptionsBuilder<EdibleDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        await using var context = new EdibleDbContext(options);
+
+        await EdibleSchemaUpgrade.UpgradeRecipeFieldsAsync(context);
+        await EdibleSchemaUpgrade.UpgradeRecipeFieldsAsync(context);
+
+        await using var readCommand = connection.CreateCommand();
+        readCommand.CommandText = "SELECT \"nombre\", \"unidadMedida\" FROM \"Ingrediente\" ORDER BY \"id\";";
+        var units = new Dictionary<string, string>(StringComparer.Ordinal);
+        await using (var reader = await readCommand.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+                units[reader.GetString(0)] = reader.GetString(1);
+        }
+        Assert.Equal("ml", units["Leche Entera"]);
+        Assert.Equal("ud", units["Huevo"]);
+        Assert.Equal("ud", units["Manzana Fuji"]);
+        Assert.Equal("g", units["Arroz Redondo"]);
+
+        await using var lineCommand = connection.CreateCommand();
+        lineCommand.CommandText = "SELECT \"cantidadNecesaria\", \"unidadMedida\" FROM \"LineaReceta\" WHERE \"id\" = 2;";
+        await using var lineReader = await lineCommand.ExecuteReaderAsync();
+        Assert.True(await lineReader.ReadAsync());
+        Assert.Equal(2, lineReader.GetInt32(0));
+        Assert.Equal("ud", lineReader.GetString(1));
     }
 
     private static async Task<HashSet<string>> ReadColumnsAsync(SqliteConnection connection, string table)

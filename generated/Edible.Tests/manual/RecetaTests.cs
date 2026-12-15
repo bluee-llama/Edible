@@ -72,11 +72,110 @@ public class RecetaTests
     }
 
     [Fact]
+    public async Task DescontarIngredientesNevera_ConsumeEnOrdenFefoAgrupaLineasYEliminaLotesAgotados()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefConsumo");
+        var otroChef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefOtraNevera");
+        var ingrediente = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Harina");
+        var receta = new Receta { Nombre = "Pan", Descripcion = "Test", Chef = chef };
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 100,
+            UnidadMedida = ingrediente.UnidadMedida,
+            IngredienteCatalogo = ingrediente,
+            Receta = receta
+        });
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 50,
+            UnidadMedida = ingrediente.UnidadMedida,
+            IngredienteCatalogo = ingrediente,
+            Receta = receta
+        });
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+
+        var loteAntiguo = new IngredienteNevera
+        {
+            Cantidad = 100,
+            FechaCaducidad = DateTime.Today.AddDays(1),
+            IngredienteCatalogo = ingrediente,
+            Nevera = chef.Nevera
+        };
+        var loteReciente = new IngredienteNevera
+        {
+            Cantidad = 80,
+            FechaCaducidad = DateTime.Today.AddDays(5),
+            IngredienteCatalogo = ingrediente,
+            Nevera = chef.Nevera
+        };
+        var loteAjeno = new IngredienteNevera
+        {
+            Cantidad = 100,
+            FechaCaducidad = DateTime.Today,
+            IngredienteCatalogo = ingrediente,
+            Nevera = otroChef.Nevera
+        };
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(loteAntiguo);
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(loteReciente);
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(loteAjeno);
+
+        var useCase = new RecetaUseCase(scenario.UnitOfWork);
+        var result = await useCase.DescontarIngredientesNeveraAsync(receta.Id, chef.Id);
+
+        Assert.Equal(150, Assert.Single(result.Descontados).Cantidad);
+        Assert.Equal(1, result.EliminadosPorAgotarse);
+        Assert.Empty(result.SinStock);
+
+        await using var verify = scenario.CreateFreshUnitOfWork();
+        var remaining = (await verify.IngredienteNeveraRepository.ReadAllAsync()).ToList();
+        var loteRestante = Assert.Single(remaining, item => item.Nevera.Id == chef.Nevera.Id);
+        Assert.Equal(loteReciente.Id, loteRestante.Id);
+        Assert.Equal(30, loteRestante.Cantidad);
+        Assert.Contains(remaining, item => item.Id == loteAjeno.Id && item.Cantidad == 100);
+    }
+
+    [Fact]
+    public async Task DescontarIngredientesNevera_StockParcialDescuentaLoDisponibleYDevuelveFaltante()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefStockParcial");
+        var ingrediente = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Leche");
+        ingrediente.UnidadMedida = "ml";
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+        var receta = new Receta { Nombre = "Crema", Descripcion = "Test", Chef = chef };
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 200,
+            UnidadMedida = "ml",
+            IngredienteCatalogo = ingrediente,
+            Receta = receta
+        });
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(new IngredienteNevera
+        {
+            Cantidad = 75,
+            FechaCaducidad = DateTime.Today.AddDays(3),
+            IngredienteCatalogo = ingrediente,
+            Nevera = chef.Nevera
+        });
+
+        var useCase = new RecetaUseCase(scenario.UnitOfWork);
+        var result = await useCase.DescontarIngredientesNeveraAsync(receta.Id, chef.Id);
+
+        Assert.Equal(75, Assert.Single(result.Descontados).Cantidad);
+        var faltante = Assert.Single(result.SinStock);
+        Assert.Equal(125, faltante.CantidadFaltante);
+        Assert.Equal("ml", faltante.UnidadMedida);
+        Assert.Equal(1, result.EliminadosPorAgotarse);
+    }
+
+    [Fact]
     public async Task ComprobarIngredientesDisponibles_ComparaUnidadesDirectamenteConLaNevera()
     {
         await using var scenario = await TestFixture.CreateScenarioAsync();
         var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefUnidades");
-        var ingrediente = new Ingrediente { Nombre = "Huevos" };
+        var ingrediente = new Ingrediente { Nombre = "Huevos", UnidadMedida = "ud" };
         await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
         await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(new IngredienteNevera
         {
@@ -108,7 +207,7 @@ public class RecetaTests
     {
         await using var scenario = await TestFixture.CreateScenarioAsync();
         var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefNeveraUnidades");
-        var ingrediente = new Ingrediente { Nombre = "Huevos" };
+        var ingrediente = new Ingrediente { Nombre = "Huevos", UnidadMedida = "ud" };
         await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
         await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(new IngredienteNevera
         {
@@ -142,6 +241,36 @@ public class RecetaTests
 
         Assert.Contains(results, receta => receta.Id == recetaDisponible.Id);
         Assert.DoesNotContain(results, receta => receta.Id == recetaSinStock.Id);
+    }
+
+    [Fact]
+    public async Task RecetasPorNevera_NoIncluyeRecetasConUnidadDistintaALaDelCatalogo()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefUnidadInvalida");
+        var ingrediente = new Ingrediente { Nombre = "Huevo", UnidadMedida = "ud" };
+        await scenario.UnitOfWork.IngredienteRepository.SaveAsync(ingrediente);
+        await scenario.UnitOfWork.IngredienteNeveraRepository.SaveAsync(new IngredienteNevera
+        {
+            Cantidad = 200,
+            FechaCaducidad = DateTime.UtcNow.AddDays(5),
+            IngredienteCatalogo = ingrediente,
+            Nevera = chef.Nevera
+        });
+
+        var receta = new Receta { Nombre = "Receta unidad incorrecta", Chef = chef };
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 100,
+            UnidadMedida = "g",
+            IngredienteCatalogo = ingrediente,
+            Receta = receta
+        });
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+
+        var results = await scenario.UnitOfWork.RecetaRepository.RecetasPorNeveraAsync(chef.Nevera.Id);
+
+        Assert.DoesNotContain(results, item => item.Id == receta.Id);
     }
 
     [Fact]

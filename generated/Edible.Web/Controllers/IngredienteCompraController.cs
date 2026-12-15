@@ -276,7 +276,8 @@ public partial class IngredienteCompraController : Controller
 
         var options0 = neveras.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = item.Usuario is not null ? $"Nevera #{item.Id} ({item.Usuario.Name})" : $"Nevera #{item.Id}" }).ToList();
         var options1 = listas.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = item.Usuario is not null ? $"Lista #{item.Id} ({item.Usuario.Name})" : $"Lista #{item.Id}" }).ToList();
-        var options2 = (await unitOfWork.IngredienteRepository.ReadAllAsync()).OrderBy(item => item.Nombre).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
+        var ingredientes = (await unitOfWork.IngredienteRepository.ReadAllAsync()).OrderBy(item => item.Nombre).ToList();
+        var options2 = ingredientes.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         model.NeveraOptions = options0.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
         {
             Value = item.Value,
@@ -292,6 +293,12 @@ public partial class IngredienteCompraController : Controller
             Value = item.Value,
             Text = item.Text
         }).ToList();
+        model.IngredienteUnidades = ingredientes.ToDictionary(
+            item => item.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            item => item.UnidadMedida,
+            StringComparer.Ordinal);
+        if (model.IngredienteCatalogoId is int ingredienteId)
+            model.UnidadMedida = ingredientes.FirstOrDefault(item => item.Id == ingredienteId)?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos;
 
     }
     /*PROTECTED REGION END*/

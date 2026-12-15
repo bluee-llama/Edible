@@ -3,10 +3,11 @@
 
 @{
     var isEditing = ViewData["IsEditing"] is true;
-    var ingredientsJson = JsonSerializer.Serialize(Model.IngredienteOptions.Select(option => new
+    var ingredientsJson = JsonSerializer.Serialize(Model.IngredienteOptions.Select(option =>
     {
-        id = option.Value,
-        name = option.Text
+        var id = Convert.ToInt32(option.Value, System.Globalization.CultureInfo.InvariantCulture);
+        var unit = Model.IngredienteUnidades.TryGetValue(id, out var canonicalUnit) ? canonicalUnit : Edible.Domain.UnidadMedidaIngrediente.Gramos;
+        return new { id = option.Value, name = option.Text, unit };
     }));
 }
 
@@ -114,6 +115,9 @@
                         var line = Model.Lineas[index];
                         if (line.IngredienteCatalogoId is null) { continue; }
                         var ingredient = Model.IngredienteOptions.FirstOrDefault(option => option.Value == line.IngredienteCatalogoId.Value.ToString());
+                        var unit = Model.IngredienteUnidades.TryGetValue(line.IngredienteCatalogoId.Value, out var canonicalUnit)
+                            ? canonicalUnit
+                            : line.UnidadMedida;
                         <div class="create-recipe-ingredient-row" data-ingredient-row>
                             <button type="button" class="create-recipe-remove-ingredient" data-remove-ingredient aria-label="Eliminar ingrediente">
                                 <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -127,12 +131,8 @@
                                 <input id="ingredient-quantity-@index" type="number" name="Lineas[@index].CantidadNecesaria" value="@line.CantidadNecesaria" min="1" max="100000" step="1" class="create-recipe-quantity" aria-label="Cantidad de @(ingredient?.Text ?? "ingrediente")" data-ingredient-quantity />
                                 <button type="button" data-qty-plus aria-label="Sumar una unidad"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
                             </div>
-                            <label class="visually-hidden" for="ingredient-unit-@index">Unidad de medida</label>
-                            <select id="ingredient-unit-@index" name="Lineas[@index].UnidadMedida" class="create-recipe-unit" aria-label="Unidad de @(ingredient?.Text ?? "ingrediente")" data-ingredient-unit>
-                                <option value="g" selected="@(line.UnidadMedida == "g")">g</option>
-                                <option value="ml" selected="@(line.UnidadMedida == "ml")">ml</option>
-                                <option value="ud" selected="@(line.UnidadMedida == "ud")">ud</option>
-                            </select>
+                            <span class="create-recipe-unit" data-unit-label aria-label="Unidad de @(ingredient?.Text ?? "ingrediente")">@unit</span>
+                            <input id="ingredient-unit-@index" type="hidden" name="Lineas[@index].UnidadMedida" value="@unit" data-ingredient-unit />
                         </div>
                     }
                 </div>

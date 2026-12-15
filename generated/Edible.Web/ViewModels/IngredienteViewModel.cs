@@ -11,6 +11,11 @@ public sealed class IngredienteViewModel : IValidatableObject
     [Required(ErrorMessage = "Debes indicar {0}.")]
     public string Nombre { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Debes indicar {0}.")]
+    [RegularExpression("^(g|ml|ud)$", ErrorMessage = "Selecciona una unidad válida.")]
+    [Display(Name = "Unidad de medida")]
+    public string UnidadMedida { get; set; } = Edible.Domain.UnidadMedidaIngrediente.Gramos;
+
     [EnumDataType(typeof(Edible.Domain.Enums.TipoIngrediente), ErrorMessage = "El valor de {0} no es válido.")]
     public Edible.Domain.Enums.TipoIngrediente Tipo { get; set; }
 
