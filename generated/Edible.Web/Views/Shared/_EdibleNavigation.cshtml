@@ -7,7 +7,9 @@
     var accionActual = Convert.ToString(ViewContext.RouteData.Values["action"]);
     var inicioActivo = string.Equals(controladorActual, "Home", StringComparison.OrdinalIgnoreCase)
         && string.Equals(accionActual, "Index", StringComparison.OrdinalIgnoreCase);
-    var buscarActivo = string.Equals(controladorActual, "Receta", StringComparison.OrdinalIgnoreCase);
+    var buscarActivo = string.Equals(controladorActual, "Receta", StringComparison.OrdinalIgnoreCase)
+        || (string.Equals(controladorActual, "Usuario", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(accionActual, "BuscarPerfiles", StringComparison.OrdinalIgnoreCase));
     var neveraActiva = string.Equals(controladorActual, "IngredienteNevera", StringComparison.OrdinalIgnoreCase);
     var listaActiva = string.Equals(controladorActual, "IngredienteCompra", StringComparison.OrdinalIgnoreCase);
     var privacidadActiva = string.Equals(controladorActual, "Home", StringComparison.OrdinalIgnoreCase)
@@ -164,7 +166,7 @@
             </a>
             <a asp-controller="Receta" asp-action="BusquedaAvanzada"
                class="edible-bottom-item @(buscarActivo ? "active" : "")"
-               aria-label="Buscar recetas" aria-current="@(buscarActivo ? "page" : null)">
+               aria-label="Buscar recetas y perfiles" aria-current="@(buscarActivo ? "page" : null)">
                 <i class="bi bi-search" aria-hidden="true"></i><span class="edible-bottom-label">Buscar</span>
             </a>
             <div class="d-flex align-items-center justify-content-center">

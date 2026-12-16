@@ -33,7 +33,6 @@ public partial class UsuarioController
             incluirPrivado: User.CanManageUsuario(id),
             viewerId: User.GetUsuarioId());
         if (perfil is null) return NotFound();
-        if (!perfil.Publico && !User.CanManageUsuario(id)) return Forbid();
         return View(perfil);
     }
 

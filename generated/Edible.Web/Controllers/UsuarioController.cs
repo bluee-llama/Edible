@@ -47,23 +47,16 @@ public partial class UsuarioController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(UsuarioController_Details_GET_attributes) START*/
-    /*PROTECTED REGION END*/
+    [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
-    /*PROTECTED REGION ID(UsuarioController_Details_GET_body) ENABLED START*/
-
-        // Un usuario solo puede ver su propio perfil; el Administrador puede ver cualquiera.
-        if (!User.CanManageUsuario(id)) return Forbid();
-
         var perfil = await UsuarioWebSupport.BuildPerfilAsync(
             HttpContext.RequestServices,
             id,
-            incluirPrivado: true,
+            incluirPrivado: User.CanManageUsuario(id),
             viewerId: User.GetUsuarioId());
         if (perfil is null) return NotFound();
         return View("PerfilPublico", perfil);
-    /*PROTECTED REGION END*/
     }
 
     [HttpGet]

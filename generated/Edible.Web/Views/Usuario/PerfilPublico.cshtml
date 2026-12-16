@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Perfil de " + Model.Nombre;
     var propio = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User) == Model.UsuarioId;
+    var perfilPrivadoBloqueado = !Model.Publico && !propio && !Model.IncluyePrivado;
     var fotoSrc = string.IsNullOrWhiteSpace(Model.FotoPerfil)
         ? null
         : Url.Content(Model.FotoPerfil.StartsWith("~/", StringComparison.Ordinal)
@@ -31,62 +32,81 @@
                 <i class="bi bi-person"></i>
             }
         </div>
-        <div class="edible-profile-main">
-            <div class="edible-profile-title-row">
-                <div>
-                    <div class="edible-profile-eyebrow">Perfil @(Model.EsChef ? "de chef" : "de usuario")</div>
-                    <h1>@Model.Nombre</h1>
+        <div class="edible-profile-main @(propio ? "edible-profile-main-editable" : "")">
+            @if (perfilPrivadoBloqueado)
+            {
+                <h1>@Model.Nombre</h1>
+                <div class="edible-profile-private-notice" role="status">
+                    <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                    <div>
+                        <strong>Perfil privado</strong>
+                        <p>El resto de la información de este perfil está protegida.</p>
+                    </div>
                 </div>
-                @if (Model.EsChef)
-                {
-                    <span class="edible-profile-badge"><i class="bi bi-egg-fried" aria-hidden="true"></i> Chef</span>
-                }
-            </div>
-
-            <p class="edible-profile-description">
-                @(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Todavía no ha añadido una descripción." : Model.Descripcion)
-            </p>
-
-            <div class="edible-profile-stats" aria-label="Seguidores y seguidos">
-                <span><strong>@Model.SeguidoresCount</strong> seguidores</span>
-                <span><strong>@Model.SeguidosCount</strong> seguidos</span>
-                <span class="edible-profile-badge">@dieta</span>
-            </div>
-
-            <div class="edible-profile-actions">
-                @if (propio)
-                {
-                    <a class="edible-btn-primary" asp-controller="Usuario" asp-action="EditarPerfil">
-                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar perfil
-                    </a>
-                    @if (!Model.Publico)
+            }
+            else
+            {
+                <div class="edible-profile-title-row">
+                    <div>
+                        <div class="edible-profile-eyebrow">Perfil @(Model.EsChef ? "de chef" : "de usuario")</div>
+                        <h1>@Model.Nombre</h1>
+                    </div>
+                    @if (Model.EsChef)
                     {
-                        <span class="edible-profile-private"><i class="bi bi-lock-fill" aria-hidden="true"></i> Perfil privado</span>
+                        <span class="edible-profile-badge"><i class="bi bi-egg-fried" aria-hidden="true"></i> Chef</span>
                     }
-                }
-                else if (Model.PuedeSeguir)
-                {
-                    <form asp-controller="Usuario" asp-action="Seguir" asp-route-id="@Model.UsuarioId" method="post">
-                        @Html.AntiForgeryToken()
-                        <button class="edible-btn-primary" type="submit">
-                            <i class="bi bi-person-plus" aria-hidden="true"></i> Seguir
-                        </button>
-                    </form>
-                }
-                else if (Model.SigueAlUsuario)
-                {
-                    <form asp-controller="Usuario" asp-action="DejarDeSeguir" asp-route-id="@Model.UsuarioId" method="post">
-                        @Html.AntiForgeryToken()
-                        <button class="edible-btn-secondary" type="submit">
-                            <i class="bi bi-person-check" aria-hidden="true"></i> Dejar de seguir
-                        </button>
-                    </form>
-                }
-            </div>
+                </div>
+
+                <p class="edible-profile-description">
+                    @(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Todavía no ha añadido una descripción." : Model.Descripcion)
+                </p>
+
+                <div class="edible-profile-stats" aria-label="Seguidores y seguidos">
+                    <span><strong>@Model.SeguidoresCount</strong> seguidores</span>
+                    <span><strong>@Model.SeguidosCount</strong> seguidos</span>
+                    <span class="edible-profile-badge">@dieta</span>
+                </div>
+
+                <div class="edible-profile-actions">
+                    @if (propio)
+                    {
+                        <a class="edible-btn-primary edible-profile-edit-link" asp-controller="Usuario" asp-action="EditarPerfil"
+                           aria-label="Editar perfil" title="Editar perfil">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                            <span class="edible-profile-edit-label">Editar perfil</span>
+                        </a>
+                        @if (!Model.Publico)
+                        {
+                            <span class="edible-profile-private"><i class="bi bi-lock-fill" aria-hidden="true"></i> Perfil privado</span>
+                        }
+                    }
+                    else if (Model.PuedeSeguir)
+                    {
+                        <form asp-controller="Usuario" asp-action="Seguir" asp-route-id="@Model.UsuarioId" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="edible-btn-primary" type="submit">
+                                <i class="bi bi-person-plus" aria-hidden="true"></i> Seguir
+                            </button>
+                        </form>
+                    }
+                    else if (Model.SigueAlUsuario)
+                    {
+                        <form asp-controller="Usuario" asp-action="DejarDeSeguir" asp-route-id="@Model.UsuarioId" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="edible-btn-secondary" type="submit">
+                                <i class="bi bi-person-check" aria-hidden="true"></i> Dejar de seguir
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
         </div>
     </header>
 
-    <partial name="_PerfilExtras" model="Model" />
+    @if (!perfilPrivadoBloqueado)
+    {
+        <partial name="_PerfilExtras" model="Model" />
+    }
 </section>
 
 @section Styles {

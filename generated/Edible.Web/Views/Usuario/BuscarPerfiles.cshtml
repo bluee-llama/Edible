@@ -1,0 +1,112 @@
+@model Edible.Web.ViewModels.BuscarPerfilesViewModel
+
+@{
+    ViewData["Title"] = "Buscar perfiles";
+}
+
+<section class="edible-home-page edible-search-page edible-profile-search-page" aria-labelledby="profile-search-title">
+    <div class="edible-search-heading">
+        <nav class="edible-search-modes" aria-label="Tipo de búsqueda">
+            <a class="edible-search-mode" asp-controller="Receta" asp-action="BusquedaAvanzada">
+                <i class="bi bi-journal-text" aria-hidden="true"></i> Recetas
+            </a>
+            <a class="edible-search-mode is-active" asp-controller="Usuario" asp-action="BuscarPerfiles" aria-current="page">
+                <i class="bi bi-people" aria-hidden="true"></i> Perfiles
+            </a>
+        </nav>
+        <div>
+            <p class="edible-search-eyebrow mb-1">Encuentra gente con quien compartir</p>
+            <h1 id="profile-search-title" class="h2 mb-0">Buscar perfiles</h1>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="Usuario" asp-action="BuscarPerfiles" class="edible-profile-search-form">
+        <div class="edible-search-toolbar">
+            <label class="edible-search-input-wrap" for="profile-query">
+                <i class="bi bi-search edible-search-trigger" aria-hidden="true"></i>
+                <input type="search" id="profile-query" name="q" value="@Model.Query"
+                       placeholder="Buscar por nombre..." autocomplete="off" maxlength="60" />
+            </label>
+            <button type="submit" class="btn edible-filter-button">
+                <i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span>
+            </button>
+        </div>
+    </form>
+
+    @if (Model.QueryTooLong)
+    {
+        <div class="edible-search-empty" role="status">
+            <span aria-hidden="true"><i class="bi bi-exclamation-circle"></i></span>
+            <p>El nombre de búsqueda no puede superar los 60 caracteres.</p>
+        </div>
+    }
+    else if (Model.Query.Length == 1)
+    {
+        <div class="edible-search-empty" role="status">
+            <span aria-hidden="true"><i class="bi bi-person-search"></i></span>
+            <p>Escribe al menos 2 caracteres para buscar perfiles.</p>
+        </div>
+    }
+    else if (Model.HasSearched && Model.Resultados.Count == 0)
+    {
+        <div class="edible-search-empty" role="status">
+            <span aria-hidden="true"><i class="bi bi-person-x"></i></span>
+            <p>No se han encontrado perfiles con ese nombre.</p>
+        </div>
+    }
+    else if (Model.HasSearched)
+    {
+        <div class="edible-results-heading">
+            <h2 class="h5 mb-0">Perfiles</h2>
+            <span>@Model.Resultados.Count resultados</span>
+        </div>
+        <div class="edible-profile-search-results">
+            @foreach (var perfil in Model.Resultados)
+            {
+                var fotoSrc = string.IsNullOrWhiteSpace(perfil.FotoPerfil)
+                    ? null
+                    : Url.Content(perfil.FotoPerfil.StartsWith("~/", StringComparison.Ordinal)
+                        ? perfil.FotoPerfil
+                        : "~/" + perfil.FotoPerfil.TrimStart('/', '\\'));
+
+                <a class="edible-profile-search-card" asp-controller="Usuario" asp-action="Details" asp-route-id="@perfil.Id">
+                    <span class="edible-profile-search-avatar" aria-hidden="true">
+                        @if (fotoSrc is not null)
+                        {
+                            <img src="@fotoSrc" alt="" loading="lazy" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-person"></i>
+                        }
+                    </span>
+                    <span class="edible-profile-search-copy">
+                        <span class="edible-profile-search-name">@perfil.Nombre</span>
+                        @if (!perfil.Publico)
+                        {
+                            <span class="edible-profile-search-private">
+                                <i class="bi bi-lock-fill" aria-hidden="true"></i> Perfil privado
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="edible-profile-search-description">
+                                @(string.IsNullOrWhiteSpace(perfil.Descripcion) ? "Todavía no ha añadido una descripción." : perfil.Descripcion)
+                            </span>
+                            @if (perfil.EsChef)
+                            {
+                                <span class="edible-profile-search-meta"><i class="bi bi-egg-fried" aria-hidden="true"></i> Chef</span>
+                            }
+                        }
+                    </span>
+                </a>
+            }
+        </div>
+    }
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/recipe-search.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}

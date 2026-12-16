@@ -159,8 +159,11 @@ public static class UsuarioWebSupport
         await using var unitOfWork = factory.Create();
         var usuario = await unitOfWork.UsuarioRepository.ReadAsync(usuarioId);
         if (usuario is null) return null;
-        var (followers, following) = await unitOfWork.UsuarioRepository.ReadFollowCountsAsync(usuarioId);
-        var sigueAlUsuario = viewerId is int followerId &&
+        var puedeVerContenido = usuario.Publico || incluirPrivado;
+        var (followers, following) = puedeVerContenido
+            ? await unitOfWork.UsuarioRepository.ReadFollowCountsAsync(usuarioId)
+            : (0, 0);
+        var sigueAlUsuario = puedeVerContenido && viewerId is int followerId &&
             followerId != usuarioId &&
             await unitOfWork.UsuarioRepository.IsFollowingAsync(followerId, usuarioId);
 
@@ -168,17 +171,19 @@ public static class UsuarioWebSupport
         {
             UsuarioId = usuario.Id,
             Nombre = usuario.Name,
-            Descripcion = usuario.Descripcion,
+            Descripcion = puedeVerContenido ? usuario.Descripcion : string.Empty,
             FotoPerfil = usuario.FotoPerfil,
             Publico = usuario.Publico,
-            Dieta = usuario.Dieta,
-            EsChef = usuario is Chef,
+            Dieta = puedeVerContenido ? usuario.Dieta : DietaEspecial.ninguna,
+            EsChef = puedeVerContenido && usuario is Chef,
             IncluyePrivado = incluirPrivado,
             SeguidoresCount = followers,
             SeguidosCount = following,
             PuedeSeguir = viewerId is int && viewerId != usuarioId && usuario.Publico && !sigueAlUsuario,
             SigueAlUsuario = sigueAlUsuario
         };
+
+        if (!puedeVerContenido) return model;
 
         if (model.EsChef)
         {

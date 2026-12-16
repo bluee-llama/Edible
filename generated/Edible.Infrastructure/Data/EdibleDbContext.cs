@@ -38,6 +38,13 @@ public sealed class EdibleDbContext : DbContext
             entity.Property(e => e.Name)
                 .HasColumnName("name")
                 .IsRequired();
+            entity.Property(e => e.NameKey)
+                .HasColumnName("nameKey")
+                .HasDefaultValue(string.Empty)
+                .IsRequired();
+            entity.HasIndex(e => e.NameKey)
+                .IsUnique()
+                .HasDatabaseName("IX_Usuario_nameKey");
             entity.Property(e => e.Email)
                 .HasColumnName("email")
                 .UseCollation("NOCASE")
@@ -55,6 +62,26 @@ public sealed class EdibleDbContext : DbContext
                 .HasColumnName("dieta")
                 .HasConversion<int>()
                 .IsRequired();
+            entity.Property(e => e.Descripcion)
+                .HasColumnName("descripcion")
+                .HasMaxLength(500)
+                .HasDefaultValue(string.Empty)
+                .IsRequired();
+            entity.Property(e => e.FotoPerfil)
+                .HasColumnName("fotoPerfil")
+                .IsRequired(false);
+            entity.Property(e => e.Alergenos)
+                .HasColumnName("alergenosPerfil")
+                .HasColumnType("TEXT")
+                .HasDefaultValueSql("'[]'")
+                .HasConversion(
+                    value => JsonSerializer.Serialize(value, (JsonSerializerOptions?)null),
+                    value => JsonSerializer.Deserialize<List<Alergenos>>(value, (JsonSerializerOptions?)null) ?? new List<Alergenos>());
+            entity.Property(e => e.Alergenos).Metadata.SetValueComparer(
+                new ValueComparer<IList<Alergenos>>(
+                    (left, right) => ReferenceEquals(left, right) || (left != null && right != null && left.SequenceEqual(right)),
+                    value => value == null ? 0 : value.Aggregate(0, (hash, item) => HashCode.Combine(hash, EqualityComparer<Alergenos>.Default.GetHashCode(item))),
+                    value => value == null ? new List<Alergenos>() : value.ToList()));
         });
 
         modelBuilder.Entity<Chef>(entity =>
@@ -385,6 +412,22 @@ public sealed class EdibleDbContext : DbContext
                 {
                     join.ToTable("ComentarioMeGusta");
                     join.HasKey("UsuarioId", "ComentarioId");
+                });
+
+        modelBuilder.Entity<Usuario>()
+            .HasMany(e => e.Seguidos)
+            .WithMany(e => e.Seguidores)
+            .UsingEntity<Dictionary<string, object>>(
+                "UsuarioSeguimiento",
+                right => right.HasOne<Usuario>().WithMany().HasForeignKey("SeguidoId").OnDelete(DeleteBehavior.Cascade),
+                left => left.HasOne<Usuario>().WithMany().HasForeignKey("SeguidorId").OnDelete(DeleteBehavior.Cascade),
+                join =>
+                {
+                    join.ToTable("UsuarioSeguimiento");
+                    join.HasKey("SeguidorId", "SeguidoId");
+                    join.ToTable(table => table.HasCheckConstraint(
+                        "CK_UsuarioSeguimiento_NoAutoseguimiento",
+                        "\"SeguidorId\" <> \"SeguidoId\""));
                 });
 
     }

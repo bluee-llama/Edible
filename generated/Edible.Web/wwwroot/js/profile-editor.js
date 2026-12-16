@@ -10,6 +10,10 @@
     const openDialog = form.querySelector("[data-open-photo-dialog]");
     const closeDialog = form.querySelector("[data-close-photo-dialog]");
     const deletePhoto = form.querySelector("[data-delete-photo]");
+    const privacyToggle = form.querySelector("[data-profile-privacy]");
+    const privacyIcon = form.querySelector("[data-privacy-icon]");
+    const privacyLabel = form.querySelector("[data-privacy-label]");
+    const privacyHelp = form.querySelector("[data-privacy-help]");
     let previewUrl;
 
     const showPreview = file => {
@@ -20,6 +24,7 @@
         image.hidden = false;
         if (placeholder) placeholder.hidden = true;
         removePhoto.checked = false;
+        if (deletePhoto) deletePhoto.hidden = false;
     };
 
     openDialog.addEventListener("click", () => photoDialog.showModal());
@@ -39,12 +44,29 @@
         deletePhoto.addEventListener("click", () => {
             removePhoto.checked = true;
             photoInput.value = "";
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = undefined;
+            }
             image.removeAttribute("src");
             image.hidden = true;
             if (placeholder) placeholder.hidden = false;
+            deletePhoto.hidden = true;
             photoDialog.close();
         });
     }
+
+    const updatePrivacyChoice = () => {
+        const isPublic = privacyToggle.checked;
+        privacyIcon.className = isPublic ? "bi bi-unlock-fill" : "bi bi-lock-fill";
+        privacyLabel.textContent = isPublic ? "Perfil público" : "Perfil privado";
+        privacyHelp.textContent = isPublic
+            ? "Otros usuarios pueden ver tu perfil y seguirte."
+            : "Solo tú puedes ver tu perfil; otros usuarios no pueden seguirte.";
+    };
+
+    updatePrivacyChoice();
+    privacyToggle.addEventListener("change", updatePrivacyChoice);
 
     const allergenInput = document.getElementById("profile-allergen-entry");
     const suggestions = document.getElementById("profile-allergen-suggestions");

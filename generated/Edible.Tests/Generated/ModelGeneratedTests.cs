@@ -168,7 +168,8 @@ public sealed class ModelGeneratedTests
             Ensure(await ingredienteService.ReadOIDIngredienteDefaultAsync(sampleIngrediente.Id) is not null, "Ingrediente modify keeps the entity readable.");
 
             var usuarioService = new UsuarioService(unitOfWork);
-            var sampleUsuario = await usuarioService.NewAsync("Sample Usuario Name", "Password123!", true, DietaEspecial.ninguna, new Nevera(), new ListaCompra());
+            var sampleUsuarioName = "Sample Usuario " + Guid.NewGuid().ToString("N");
+            var sampleUsuario = await usuarioService.NewAsync(sampleUsuarioName, "Password123!", true, DietaEspecial.ninguna, new Nevera(), new ListaCompra());
             var sampleUsuarioLoginToken = await usuarioService.LoginAsync(sampleUsuario.Id, "Password123!");
             Ensure(!string.IsNullOrWhiteSpace(sampleUsuarioLoginToken), "Usuario.login returns a login token for sampleUsuario.");
             var sampleNevera = sampleUsuario.Nevera;
@@ -181,11 +182,12 @@ public sealed class ModelGeneratedTests
             Ensure(sampleUsuarioReadBack is not null, "Usuario read by OID returns the generated entity.");
             var sampleUsuarioReadAll = await usuarioService.ReadAllAsync();
             Ensure(sampleUsuarioReadAll.Count > 0, "Usuario read all returns generated data.");
-            await usuarioService.ModifyAsync(sampleUsuario.Id, "Sample Usuario Name", "Password123!", true, DietaEspecial.ninguna, default!, default!);
+            await usuarioService.ModifyAsync(sampleUsuario.Id, sampleUsuarioName, "Password123!", true, DietaEspecial.ninguna, default!, default!);
             Ensure(await usuarioService.ReadOIDUsuarioDefaultAsync(sampleUsuario.Id) is not null, "Usuario modify keeps the entity readable.");
 
             var chefService = new ChefService(unitOfWork);
-            var sampleChef = await chefService.NewAsync("Sample Chef Name", "Password123!", true, DietaEspecial.ninguna, new Nevera(), new ListaCompra());
+            var sampleChefName = "Sample Chef " + Guid.NewGuid().ToString("N");
+            var sampleChef = await chefService.NewAsync(sampleChefName, "Password123!", true, DietaEspecial.ninguna, new Nevera(), new ListaCompra());
             Ensure(!sampleChef.Nevera.Equals(sampleNevera), "Chef.new creates its own Nevera.");
             Ensure(!sampleChef.ListaCompra.Equals(sampleListaCompra), "Chef.new creates its own ListaCompra.");
             Ensure(sampleChef.Nevera.Usuario?.Equals(sampleChef) == true, "Chef.new relates sampleChef.Nevera and sampleChef.");
@@ -194,7 +196,7 @@ public sealed class ModelGeneratedTests
             Ensure(sampleChefReadBack is not null, "Chef read by OID returns the generated entity.");
             var sampleChefReadAll = await chefService.ReadAllAsync();
             Ensure(sampleChefReadAll.Count > 0, "Chef read all returns generated data.");
-            await chefService.ModifyAsync(sampleChef.Id, "Sample Chef Name", "Password123!", true, DietaEspecial.ninguna);
+            await chefService.ModifyAsync(sampleChef.Id, sampleChefName, "Password123!", true, DietaEspecial.ninguna);
             Ensure(await chefService.ReadOIDChefDefaultAsync(sampleChef.Id) is not null, "Chef modify keeps the entity readable.");
 
             var recetaService = new RecetaService(unitOfWork);

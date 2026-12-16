@@ -57,8 +57,13 @@ public sealed class EdibleSchemaUpgradeTests
         Assert.Contains("imagen", columns["Paso"]);
         Assert.Contains("unidadMedida", columns["LineaReceta"]);
         Assert.Contains("email", columns["Usuario"]);
+        Assert.Contains("descripcion", columns["Usuario"]);
+        Assert.Contains("fotoPerfil", columns["Usuario"]);
+        Assert.Contains("alergenosPerfil", columns["Usuario"]);
+        Assert.Contains("nameKey", columns["Usuario"]);
         Assert.NotEmpty(await ReadColumnsAsync(connection, "RecetaGuardada"));
         Assert.NotEmpty(await ReadColumnsAsync(connection, "ComentarioMeGusta"));
+        Assert.NotEmpty(await ReadColumnsAsync(connection, "UsuarioSeguimiento"));
 
         await using var orderCommand = connection.CreateCommand();
         orderCommand.CommandText = "SELECT \"orden\" FROM \"Paso\" WHERE \"id\" = 7;";
@@ -152,6 +157,63 @@ public sealed class EdibleSchemaUpgradeTests
         Assert.Equal("admin@edible.com", emails[5]);
         Assert.Equal("marta2@edible.com", emails[6]);
         Assert.Equal("custom@example.com", emails[7]);
+
+        await using var nameKeysCommand = connection.CreateCommand();
+        nameKeysCommand.CommandText = "SELECT COUNT(DISTINCT \"nameKey\") FROM \"Usuario\";";
+        Assert.Equal(7L, (long)(await nameKeysCommand.ExecuteScalarAsync())!);
+
+        await using var duplicateNameCommand = connection.CreateCommand();
+        duplicateNameCommand.CommandText = "SELECT COUNT(*) FROM \"Usuario\" WHERE \"name\" = 'marta';";
+        Assert.Equal(2L, (long)(await duplicateNameCommand.ExecuteScalarAsync())!);
+    }
+
+    [Fact]
+    public async Task UsuarioRepository_HandlesNameAvailabilityAndFollowLifecycle()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<EdibleDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        await using var context = new EdibleDbContext(options);
+        await context.Database.EnsureCreatedAsync();
+
+        var ana = new Edible.Domain.Entities.Usuario
+        {
+            Name = "Ana",
+            NameKey = Edible.Domain.Entities.Usuario.NormalizeName("Ana"),
+            Email = "ana@example.com",
+            Password = "hashed-password",
+            Publico = true,
+            Nevera = new Edible.Domain.Entities.Nevera(),
+            ListaCompra = new Edible.Domain.Entities.ListaCompra()
+        };
+        var bea = new Edible.Domain.Entities.Usuario
+        {
+            Name = "Bea",
+            NameKey = Edible.Domain.Entities.Usuario.NormalizeName("Bea"),
+            Email = "bea@example.com",
+            Password = "hashed-password",
+            Publico = true,
+            Nevera = new Edible.Domain.Entities.Nevera(),
+            ListaCompra = new Edible.Domain.Entities.ListaCompra()
+        };
+        context.Set<Edible.Domain.Entities.Usuario>().AddRange(ana, bea);
+        await context.SaveChangesAsync();
+
+        var repository = new UsuarioRepository(context);
+
+        Assert.True(await repository.NameExistsAsync("  aNA "));
+        Assert.False(await repository.NameExistsAsync("Ana", ana.Id));
+        await repository.FollowAsync(ana.Id, bea.Id);
+
+        Assert.True(await repository.IsFollowingAsync(ana.Id, bea.Id));
+        Assert.Equal((1, 0), await repository.ReadFollowCountsAsync(bea.Id));
+        Assert.Equal((0, 1), await repository.ReadFollowCountsAsync(ana.Id));
+
+        await repository.RemoveFollowersAsync(bea.Id);
+        Assert.False(await repository.IsFollowingAsync(ana.Id, bea.Id));
+        Assert.Equal((0, 0), await repository.ReadFollowCountsAsync(bea.Id));
     }
 
     [Fact]

@@ -21,9 +21,19 @@ public sealed partial class UsuarioService
             throw new ModelException("El usuario ya es privado.");
         }
 
-        entity.Publico = false;
-
-        await _repository.SaveAsync(entity);
+        await _unitOfWork.BeginTransactionAsync("Usuario.PonerPrivado");
+        try
+        {
+            entity.Publico = false;
+            await _repository.SaveAsync(entity);
+            await _repository.RemoveFollowersAsync(p_oid);
+            await _unitOfWork.CommitAsync();
+        }
+        catch
+        {
+            await _unitOfWork.RollbackAsync();
+            throw;
+        }
         /*PROTECTED REGION END*/
     }
 }

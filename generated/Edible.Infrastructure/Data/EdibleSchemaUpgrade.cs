@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Edible.Domain;
+using Edible.Domain.Entities;
 using Edible.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,8 +43,14 @@ public static class EdibleSchemaUpgrade
             await AddColumnIfMissingAsync(connection, "LineaReceta", lineColumns, "unidadMedida", "TEXT NOT NULL DEFAULT 'g'", cancellationToken);
             var addedIngredientUnit = await AddColumnIfMissingAsync(connection, "Ingrediente", ingredientColumns, "unidadMedida", "TEXT NOT NULL DEFAULT 'g'", cancellationToken);
             await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "email", "TEXT NULL", cancellationToken);
+            await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "descripcion", "TEXT NOT NULL DEFAULT ''", cancellationToken);
+            await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "fotoPerfil", "TEXT NULL", cancellationToken);
+            await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "alergenosPerfil", "TEXT NOT NULL DEFAULT '[]'", cancellationToken);
+            await AddColumnIfMissingAsync(connection, "Usuario", userColumns, "nameKey", "TEXT NOT NULL DEFAULT ''", cancellationToken);
             await CreateEmailIndexIfMissingAsync(connection, cancellationToken);
             await BackfillMissingUserEmailsAsync(connection, userColumns.Contains("name"), cancellationToken);
+            await BackfillMissingUserNameKeysAsync(connection, userColumns.Contains("name"), cancellationToken);
+            await CreateUserNameIndexIfMissingAsync(connection, cancellationToken);
 
             if (addedIngredientUnit)
             {
@@ -80,6 +87,19 @@ public static class EdibleSchemaUpgrade
                 );
                 """,
                 "ComentarioMeGusta", cancellationToken);
+            await CreateTableIfMissingAsync(connection,
+                """
+                CREATE TABLE "UsuarioSeguimiento" (
+                    "SeguidorId" INTEGER NOT NULL,
+                    "SeguidoId" INTEGER NOT NULL,
+                    PRIMARY KEY ("SeguidorId", "SeguidoId"),
+                    CHECK ("SeguidorId" <> "SeguidoId"),
+                    FOREIGN KEY ("SeguidorId") REFERENCES "Usuario" ("id") ON DELETE CASCADE,
+                    FOREIGN KEY ("SeguidoId") REFERENCES "Usuario" ("id") ON DELETE CASCADE
+                );
+                """,
+                "UsuarioSeguimiento", cancellationToken);
+            await CreateUserFollowedIndexIfMissingAsync(connection, cancellationToken);
         }
         finally
         {
@@ -91,6 +111,67 @@ public static class EdibleSchemaUpgrade
     {
         await using var command = connection.CreateCommand();
         command.CommandText = "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_Usuario_email\" ON \"Usuario\" (\"email\" COLLATE NOCASE);";
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static async Task BackfillMissingUserNameKeysAsync(
+        DbConnection connection,
+        bool hasNameColumn,
+        CancellationToken cancellationToken)
+    {
+        var users = new List<(long Id, string Name, string NameKey)>();
+        await using (var readCommand = connection.CreateCommand())
+        {
+            readCommand.CommandText = hasNameColumn
+                ? "SELECT \"id\", COALESCE(\"name\", ''), COALESCE(\"nameKey\", '') FROM \"Usuario\" ORDER BY \"id\";"
+                : "SELECT \"id\", '', COALESCE(\"nameKey\", '') FROM \"Usuario\" ORDER BY \"id\";";
+            await using var reader = await readCommand.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                users.Add((reader.GetInt64(0), reader.GetString(1), reader.GetString(2)));
+        }
+
+        var usedKeys = users
+            .Where(user => !string.IsNullOrWhiteSpace(user.NameKey))
+            .Select(user => user.NameKey)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var user in users.Where(user => string.IsNullOrWhiteSpace(user.NameKey)))
+        {
+            var nameKey = Usuario.NormalizeName(user.Name);
+            if (string.IsNullOrWhiteSpace(nameKey))
+                nameKey = $"LEGACY-{user.Id}";
+            if (!usedKeys.Add(nameKey))
+            {
+                nameKey = $"{nameKey}\u0001{user.Id}";
+                while (!usedKeys.Add(nameKey))
+                    nameKey += "_";
+            }
+
+            await using var updateCommand = connection.CreateCommand();
+            updateCommand.CommandText = "UPDATE \"Usuario\" SET \"nameKey\" = @nameKey WHERE \"id\" = @id;";
+            var nameKeyParameter = updateCommand.CreateParameter();
+            nameKeyParameter.ParameterName = "@nameKey";
+            nameKeyParameter.Value = nameKey;
+            updateCommand.Parameters.Add(nameKeyParameter);
+            var idParameter = updateCommand.CreateParameter();
+            idParameter.ParameterName = "@id";
+            idParameter.Value = user.Id;
+            updateCommand.Parameters.Add(idParameter);
+            await updateCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
+    private static async Task CreateUserNameIndexIfMissingAsync(DbConnection connection, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_Usuario_nameKey\" ON \"Usuario\" (\"nameKey\");";
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static async Task CreateUserFollowedIndexIfMissingAsync(DbConnection connection, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "CREATE INDEX IF NOT EXISTS \"IX_UsuarioSeguimiento_SeguidoId\" ON \"UsuarioSeguimiento\" (\"SeguidoId\");";
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

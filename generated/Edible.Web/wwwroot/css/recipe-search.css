@@ -17,6 +17,41 @@
     margin-bottom: 1.25rem;
 }
 
+.edible-search-modes {
+    display: flex;
+    gap: .45rem;
+    margin-bottom: 1.25rem;
+    padding: .3rem;
+    border: 1px solid var(--recipe-border);
+    border-radius: .9rem;
+    background: var(--recipe-cream);
+}
+
+.edible-search-mode {
+    display: inline-flex;
+    min-height: 2.55rem;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .45rem .8rem;
+    border-radius: .65rem;
+    color: var(--recipe-muted);
+    font-weight: 650;
+    text-decoration: none;
+    transition: color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.edible-search-mode:hover {
+    color: var(--recipe-primary);
+}
+
+.edible-search-mode.is-active {
+    color: #fff;
+    background: var(--recipe-primary);
+    box-shadow: 0 .2rem .55rem rgba(79, 0, 11, .13);
+}
+
 .edible-search-eyebrow {
     color: var(--recipe-muted);
     font-size: .78rem;
@@ -325,6 +360,10 @@
 }
 
 @media (min-width: 768px) {
+    .edible-search-modes {
+        width: min(100%, 380px);
+    }
+
     .edible-filter-body {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));

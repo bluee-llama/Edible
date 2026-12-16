@@ -19,6 +19,14 @@
 
 <section class="edible-search-page" aria-labelledby="search-title">
     <div class="edible-search-heading">
+        <nav class="edible-search-modes" aria-label="Tipo de búsqueda">
+            <a class="edible-search-mode is-active" asp-controller="Receta" asp-action="BusquedaAvanzada" aria-current="page">
+                <i class="bi bi-journal-text" aria-hidden="true"></i> Recetas
+            </a>
+            <a class="edible-search-mode" asp-controller="Usuario" asp-action="BuscarPerfiles">
+                <i class="bi bi-people" aria-hidden="true"></i> Perfiles
+            </a>
+        </nav>
         <div>
             <p class="edible-search-eyebrow mb-1">Tu próxima comida empieza aquí</p>
             <h1 id="search-title" class="h2 mb-0">Buscar recetas</h1>

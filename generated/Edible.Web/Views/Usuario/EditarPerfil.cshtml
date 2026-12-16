@@ -24,26 +24,33 @@
             <input asp-for="FotoPerfil" type="hidden" />
 
             <header class="edible-profile-edit-header">
-                <a class="edible-btn-tertiary" asp-action="Details" asp-route-id="@Model.Id">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al perfil
+                <a class="edible-btn-tertiary edible-profile-back-link" asp-action="Details" asp-route-id="@Model.Id"
+                   aria-label="Volver al perfil" title="Volver al perfil">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Volver al perfil</span>
                 </a>
                 <h1>Editar perfil</h1>
                 <p>Actualiza la información que compartes en Edible.</p>
             </header>
 
-            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            }
 
             <section class="edible-profile-photo-section" aria-label="Foto de perfil">
-                <div class="edible-profile-edit-avatar" data-avatar-preview>
-                    @if (fotoSrc is not null)
-                    {
-                        <img src="@fotoSrc" alt="Foto de perfil actual" data-avatar-image />
-                    }
-                    else
-                    {
-                        <img src="" alt="Vista previa de la foto de perfil" data-avatar-image hidden />
-                        <i class="bi bi-person" aria-hidden="true" data-avatar-placeholder></i>
-                    }
+                <div class="edible-profile-photo-frame" data-avatar-preview>
+                    <div class="edible-profile-edit-avatar">
+                        @if (fotoSrc is not null)
+                        {
+                            <img src="@fotoSrc" alt="Foto de perfil actual" data-avatar-image />
+                        }
+                        else
+                        {
+                            <img src="" alt="Vista previa de la foto de perfil" data-avatar-image hidden />
+                            <i class="bi bi-person" aria-hidden="true" data-avatar-placeholder></i>
+                        }
+                    </div>
                     <button class="edible-profile-photo-edit" type="button" aria-label="Editar foto de perfil"
                             aria-haspopup="dialog" data-open-photo-dialog>
                         <i class="bi bi-pencil-fill" aria-hidden="true"></i>
@@ -64,12 +71,9 @@
                         <label class="edible-btn-primary" for="FotoPerfilUpload">
                             <i class="bi bi-upload" aria-hidden="true"></i> Añadir foto
                         </label>
-                        @if (fotoSrc is not null)
-                        {
-                            <button type="button" class="edible-btn-secondary" data-delete-photo>
-                                <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar foto actual
-                            </button>
-                        }
+                        <button type="button" class="edible-btn-secondary" data-delete-photo hidden="@(fotoSrc is null)">
+                            <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar foto
+                        </button>
                     </div>
                 </dialog>
                 <span asp-validation-for="FotoPerfilUpload" class="text-danger small"></span>
@@ -132,18 +136,26 @@
 
                 <fieldset class="edible-profile-choice-group">
                     <legend>Tipo de cuenta</legend>
-                    <label class="edible-profile-choice">
-                        <input asp-for="EsChef" type="checkbox" />
-                        <span><i class="bi bi-egg-fried" aria-hidden="true"></i> Quiero ser chef</span>
+                    <label class="edible-profile-choice-card">
+                        <span class="edible-profile-choice-icon"><i class="bi bi-egg-fried" aria-hidden="true"></i></span>
+                        <span class="edible-profile-choice-copy">
+                            <strong>Cuenta de chef</strong>
+                            <small>Publica recetas y compártelas con la comunidad.</small>
+                        </span>
+                        <input asp-for="EsChef" class="edible-profile-switch" type="checkbox" />
                     </label>
-                    <span class="form-text">Para dejar de ser chef primero tendrás que retirar tus recetas publicadas.</span>
+                    <span class="form-text">Para dejar de ser chef, primero tendrás que retirar tus recetas publicadas.</span>
                 </fieldset>
 
                 <fieldset class="edible-profile-choice-group">
                     <legend>Privacidad</legend>
-                    <label class="edible-profile-choice">
-                        <input asp-for="Publico" type="checkbox" />
-                        <span><i class="bi bi-globe2" aria-hidden="true"></i> Mi perfil es público</span>
+                    <label class="edible-profile-choice-card">
+                        <span class="edible-profile-choice-icon"><i class="bi bi-unlock-fill" aria-hidden="true" data-privacy-icon></i></span>
+                        <span class="edible-profile-choice-copy">
+                            <strong data-privacy-label>Perfil público</strong>
+                            <small data-privacy-help>Otros usuarios pueden ver tu perfil y seguirte.</small>
+                        </span>
+                        <input asp-for="Publico" class="edible-profile-switch" type="checkbox" data-profile-privacy />
                     </label>
                     <span class="form-text">Los perfiles privados no aparecen para otros usuarios y no pueden recibir seguidores.</span>
                 </fieldset>

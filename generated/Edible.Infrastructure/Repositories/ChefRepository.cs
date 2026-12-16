@@ -52,6 +52,10 @@ public sealed class ChefRepository : RepositoryBase<Chef>, IChefRepository
 
     public async Task SaveAsync(Chef entity)
     {
+        var normalizedName = Usuario.NormalizeName(entity.Name);
+        if (!entity.NameKey.StartsWith(normalizedName + "\u0001", StringComparison.Ordinal))
+            entity.NameKey = normalizedName;
+
         await ExecuteRepositoryOperationInTransactionAsync(
             "Save",
             async dbContext =>

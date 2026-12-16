@@ -136,6 +136,8 @@ public sealed class ManualOperationTests
         await using var scenario = await TestFixture.CreateScenarioAsync();
         var usuarioService = new UsuarioService(scenario.UnitOfWork);
         var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioPrivado");
+        var seguidor = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "SeguidorPrivacidad");
+        await scenario.UnitOfWork.UsuarioRepository.FollowAsync(seguidor.Id, usuario.Id);
         Assert.True(usuario.Publico);
         int usuarioId = usuario.Id;
         /*PROTECTED REGION END*/
@@ -160,6 +162,8 @@ public sealed class ManualOperationTests
             var usuarioBD = await fresh.UsuarioRepository.ReadAsync(usuarioId);
             Assert.NotNull(usuarioBD);
             Assert.False(usuarioBD!.Publico);
+            Assert.Equal((0, 0), await fresh.UsuarioRepository.ReadFollowCountsAsync(usuarioId));
+            Assert.False(await fresh.UsuarioRepository.IsFollowingAsync(seguidor.Id, usuarioId));
         }
 
         // Ya es privado: una segunda llamada debe rechazarse con ModelException.
