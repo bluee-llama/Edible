@@ -16,14 +16,6 @@
     <h2 id="comments-title" class="recipe-section-title"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Comentarios</h2>
     <hr class="recipe-divider" />
 
-    @if (TempData["ComentarioSuccess"] is string ok)
-    {
-        <div class="alert alert-success" role="status">@ok</div>
-    }
-    @if (TempData["ComentarioError"] is string error)
-    {
-        <div class="alert alert-danger" role="alert">@error</div>
-    }
     <div class="recipe-like-feedback visually-hidden" role="status" aria-live="polite"></div>
 
     <form asp-controller="Comentario" asp-action="PublicarComentario"
@@ -43,8 +35,8 @@
                 {
                     <input class="edible-star-input" type="radio" id="valoracion-@estrella"
                            name="valoracion" value="@estrella" required checked="@(estrella == 5)" />
-                    <label for="valoracion-@estrella" aria-label="@estrella de 5">
-                        <i class="bi bi-star-fill" aria-hidden="true"></i>
+                    <label for="valoracion-@estrella" aria-label="@estrella de 5 fresas">
+                        <span class="edible-strawberry-icon" aria-hidden="true"></span>
                     </label>
                 }
             </fieldset>
@@ -76,10 +68,10 @@
                     <div class="recipe-comment-heading">
                         <span class="recipe-comment-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
                         <strong>@comentario.ComentadorLabel</strong>
-                        <span class="recipe-comment-strawberries" aria-label="@comentario.Valoracion de 5">
+                        <span class="recipe-comment-strawberries" aria-label="@comentario.Valoracion de 5 fresas">
                             @for (var estrella = 1; estrella <= 5; estrella++)
                             {
-                                <span class="@(estrella <= comentario.Valoracion ? "is-filled" : "is-empty")" aria-hidden="true"><i class="bi bi-star-fill"></i></span>
+                                <span class="@(estrella <= comentario.Valoracion ? "is-filled" : "is-empty") edible-strawberry-icon" aria-hidden="true"></span>
                             }
                         </span>
                     </div>

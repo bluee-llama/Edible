@@ -33,7 +33,10 @@
     <div class="pantry-form-card mb-4">
         <form method="get" asp-action="FiltrarNevera">
             <div class="pantry-form-body">
-                <div asp-validation-summary="All" class="alert alert-danger py-2 mb-0" role="alert"></div>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger py-2 mb-0" role="alert"></div>
+                }
 
                 <div class="row g-3">
                     @if (esAdmin)

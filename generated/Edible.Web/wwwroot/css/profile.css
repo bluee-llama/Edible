@@ -46,6 +46,12 @@
     gap: 12px;
 }
 
+.edible-profile-name-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
 .edible-profile-eyebrow {
     margin-bottom: 4px;
     color: var(--profile-muted);
@@ -59,6 +65,22 @@
     margin: 0;
     overflow-wrap: anywhere;
     font-size: clamp(2rem, 5vw, 3.2rem);
+}
+
+.edible-profile-name-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.edible-profile-chef-badge {
+    width: fit-content;
+}
+
+.edible-profile-diet-badge {
+    width: fit-content;
 }
 
 .edible-profile-description {
@@ -349,7 +371,6 @@
 .edible-profile-field {
     display: grid;
     align-content: start;
-    gap: 7px;
     min-width: 0;
 }
 
@@ -377,10 +398,7 @@
 }
 
 .edible-profile-choice-group legend {
-    float: none;
     width: auto;
-    margin: 0;
-    padding: 0 4px;
     font-size: 1rem;
 }
 

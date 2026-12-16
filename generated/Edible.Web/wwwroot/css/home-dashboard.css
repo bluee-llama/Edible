@@ -285,9 +285,7 @@
 .edible-recipe-card-media {
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-bottom: 1px solid var(--home-border);
-    background: var(--home-placeholder-bg);
-    display: grid;
+    background: transparent;
     place-items: center;
 }
 
@@ -295,12 +293,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     display: block;
-    transition: transform .22s ease;
-}
-
-.edible-recipe-card:hover .edible-recipe-card-media img {
-    transform: scale(1.03);
 }
 
 .edible-recipe-card-placeholder {
@@ -413,6 +407,7 @@
 
 .edible-chef-avatar {
     display: grid;
+    position: relative;
     width: 72px;
     height: 72px;
     place-items: center;
@@ -422,7 +417,19 @@
     color: var(--home-primary);
     font-size: 1.9rem;
     box-shadow: var(--home-shadow);
+    overflow: hidden;
     transition: transform .16s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.edible-chef-avatar img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
 }
 
 .edible-chef-circle:hover .edible-chef-avatar {

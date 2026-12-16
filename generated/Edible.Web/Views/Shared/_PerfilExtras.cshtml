@@ -42,7 +42,7 @@
                     <a class="edible-profile-comment" asp-controller="Receta" asp-action="Details" asp-route-id="@comentario.RecetaId">
                         <div class="edible-profile-comment-heading">
                             <strong>@comentario.Titulo</strong>
-                            <span class="edible-profile-comment-rating"><i class="bi bi-star-fill" aria-hidden="true"></i> @comentario.Valoracion/5</span>
+                            <span class="edible-profile-comment-rating"><span class="edible-strawberry-icon" aria-hidden="true"></span> @comentario.Valoracion/5</span>
                         </div>
                         <span class="edible-profile-comment-recipe">
                             <i class="bi bi-journal-text" aria-hidden="true"></i> En la receta: @comentario.RecetaNombre

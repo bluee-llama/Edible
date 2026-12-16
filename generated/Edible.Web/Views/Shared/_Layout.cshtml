@@ -23,21 +23,29 @@
 <body class="d-flex flex-column min-vh-100 bg-body-tertiary">
     <partial name="_EdibleNavigation" />
 
-    <main class="container flex-grow-1 py-4 py-lg-5">
-        @foreach (var (clave, clase) in new[] { ("Success", "success"), ("Warning", "warning"), ("Error", "danger") })
+    <div class="edible-notification-container">
+        @foreach (var (clave, tipo) in new[]
+        {
+            ("Success", FlashMessageType.Success),
+            ("Warning", FlashMessageType.Warning),
+            ("Error", FlashMessageType.Error),
+            ("Exito", FlashMessageType.Success),
+            ("ComentarioSuccess", FlashMessageType.Success),
+            ("ComentarioError", FlashMessageType.Error)
+        })
         {
             if (TempData[clave] is string mensaje && !string.IsNullOrWhiteSpace(mensaje))
             {
-                <div class="alert alert-@clase alert-dismissible fade show" role="alert">
-                    @mensaje
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-                </div>
+                @await Html.PartialAsync("_FlashMessage", new FlashMessageViewModel(mensaje, tipo))
             }
         }
+    </div>
+
+    <main class="container flex-grow-1 py-4 py-lg-5">
         @RenderBody()
     </main>
 
-    <footer class="border-top bg-body py-3 mt-auto">
+    <footer class="d-none d-lg-block border-top bg-body py-3 mt-auto">
         <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
             <span>&copy; @DateTime.Now.Year Edible.Web</span>
             <a asp-controller="Home" asp-action="Privacy" class="edible-footer-link">

@@ -43,7 +43,7 @@ public partial class UsuarioController
 
         model.Name = (model.Name ?? string.Empty).Trim();
         model.Email = (model.Email ?? string.Empty).Trim();
-        model.Alergenos = model.Alergenos
+        model.Alergenos = (model.Alergenos ?? new())
             .Where(alergeno => alergeno != Alergenos.ninguno)
             .Distinct()
             .ToList();

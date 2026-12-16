@@ -14,6 +14,7 @@ public partial class RecetaController
         var recetas = await unitOfWork.RecetaRepository.ReadGuardadasAsync(usuarioId);
         ViewData["Title"] = "Recetas guardadas";
         ViewData["EmptyMessage"] = "Aún no has guardado ninguna receta. Explora recetas y pulsa el marcador para guardarlas aquí.";
+        ViewData["Mode"] = "Guardadas";
         return View("MisRecetas", recetas.Select(UsuarioWebSupport.ToResumen).ToList());
     }
 

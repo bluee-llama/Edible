@@ -81,6 +81,14 @@
         allergenInput.setAttribute("aria-expanded", "false");
     };
 
+    const bindRemoveButton = chip => {
+        const remove = chip.querySelector("button");
+        if (!remove) return;
+        remove.addEventListener("click", () => chip.remove());
+    };
+
+    chips.querySelectorAll("[data-chip-value]").forEach(bindRemoveButton);
+
     const addAllergen = allergen => {
         if (selectedIds().has(allergen.id)) return;
         const chip = document.createElement("span");
@@ -92,7 +100,6 @@
         remove.type = "button";
         remove.setAttribute("aria-label", `Quitar ${allergen.label}`);
         remove.textContent = "×";
-        remove.addEventListener("click", () => chip.remove());
 
         const value = document.createElement("input");
         value.type = "hidden";
@@ -100,6 +107,7 @@
         value.value = allergen.id;
         chip.append(remove, value);
         chips.append(chip);
+        bindRemoveButton(chip);
     };
 
     allergenInput.addEventListener("input", () => {

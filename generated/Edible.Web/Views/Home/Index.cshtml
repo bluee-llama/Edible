@@ -176,11 +176,24 @@ else
                         <div class="edible-chefs-track" data-carousel-track tabindex="0" aria-label="Chefs que te pueden interesar">
                             @foreach (var chef in Model.ChefsDestacados)
                             {
+                                var fotoSrc = string.IsNullOrWhiteSpace(chef.FotoPerfil)
+                                    ? null
+                                    : Url.Content(chef.FotoPerfil.StartsWith("~/", StringComparison.Ordinal)
+                                        ? chef.FotoPerfil
+                                        : "~/" + chef.FotoPerfil.TrimStart('/', '\\'));
+
                                 <a class="edible-chef-circle"
                                    asp-controller="Usuario" asp-action="PerfilPublico" asp-route-id="@chef.Id"
                                    title="@chef.Nombre · @chef.NumRecetas @(chef.NumRecetas == 1 ? "receta" : "recetas")@(chef.NotaMedia > 0 ? $" · {chef.NotaMedia.ToString("0.0", culturaEs)}" : "")">
                                     <span class="edible-chef-avatar" aria-hidden="true">
-                                        <i class="bi bi-person"></i>
+                                        @if (fotoSrc is not null)
+                                        {
+                                            <img src="@fotoSrc" alt="" loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-person"></i>
+                                        }
                                     </span>
                                     <span class="edible-chef-name">@chef.Nombre</span>
                                 </a>

@@ -67,6 +67,8 @@ public sealed class RecetaViewModel : IValidatableObject
     public Dictionary<int, string> IngredienteUnidades { get; set; } = new();
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, UIHint("HariaAssociationLabel"), Display(Name = "Chef")]
     public string? ChefLabel { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string? ChefFotoPerfil { get; set; }
 
     // HARIA-WEB COMPOSITION {"property":"Pasos","fullName":"Edible.Web.ViewModels.PasoViewModel","fields":[{"name":"Id","type":"int","key":true},{"name":"Nombre","type":"string","key":false},{"name":"Descripcion","type":"string","key":false}]}
     [UIHint("HariaComposition")]

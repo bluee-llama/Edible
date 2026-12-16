@@ -20,6 +20,7 @@ public sealed class ChefDestacadoViewModel
 {
     public int Id { get; set; }
     public string Nombre { get; set; } = string.Empty;
+    public string? FotoPerfil { get; set; }
     public int NumRecetas { get; set; }
     public float NotaMedia { get; set; }
 }

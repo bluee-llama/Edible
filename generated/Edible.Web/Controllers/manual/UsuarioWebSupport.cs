@@ -125,6 +125,7 @@ public static class UsuarioWebSupport
                 {
                     Id = chef.Id,
                     Nombre = chef.Name,
+                    FotoPerfil = chef.FotoPerfil,
                     NumRecetas = recetas.Count,
                     NotaMedia = recetas.Where(receta => receta.ValoracionMedia > 0)
                         .Select(receta => receta.ValoracionMedia)

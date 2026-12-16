@@ -25,6 +25,21 @@
         });
     });
 
+    document.querySelectorAll("[data-auto-dismiss]").forEach((message) => {
+        const delay = Number(message.dataset.autoDismiss) || 5000;
+        window.setTimeout(() => {
+            message.classList.add("is-dismissing");
+            window.setTimeout(() => message.remove(), 250);
+        }, delay);
+    });
+
+    document.addEventListener("click", (event) => {
+        const dismissButton = event.target.closest("[data-dismiss-notification]");
+        if (!dismissButton) return;
+
+        dismissButton.closest(".edible-notification")?.remove();
+    });
+
     document.addEventListener("click", (event) => {
         const button = event.target.closest("[data-qty-minus], [data-qty-plus]");
         if (!button) return;

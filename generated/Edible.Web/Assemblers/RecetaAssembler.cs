@@ -22,6 +22,7 @@ public static class RecetaAssembler
             Foto3 = entity.Foto3,
             ChefId = entity.Chef?.Id,
             ChefLabel = entity.Chef is null ? null : Convert.ToString(entity.Chef.Name, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
+            ChefFotoPerfil = entity.Chef?.FotoPerfil,
             Pasos = entity.Pasos.OrderBy(paso => paso.Orden).ThenBy(paso => paso.Id).Select(PasoAssembler.ToViewModel).ToList(),
             Lineas = entity.Lineas.Select(LineaRecetaAssembler.ToViewModel).ToList(),
         };

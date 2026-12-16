@@ -524,6 +524,16 @@ code { color: var(--bs-code-color); }
   font-size: .68rem;
 }
 
+.edible-strawberry-icon {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -.125em;
+  background-color: currentColor;
+  -webkit-mask: url("../images/icons/strawberry.svg") center / contain no-repeat;
+  mask: url("../images/icons/strawberry.svg") center / contain no-repeat;
+}
+
 .edible-rating-row .progress {
   height: 8px;
   overflow: hidden;
@@ -816,9 +826,46 @@ code { color: var(--bs-code-color); }
   display: flex;
   align-items: center;
   gap: .65rem;
+  width: fit-content;
   margin: 1rem 0 .4rem;
   color: var(--recipe-wine);
   font-weight: 650;
+  text-decoration: none;
+}
+
+.recipe-author:hover {
+  color: var(--recipe-primary);
+}
+
+.recipe-author:focus-visible {
+  border-radius: .5rem;
+  outline: 2px solid var(--recipe-accent);
+  outline-offset: 3px;
+}
+
+.recipe-author-avatar {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--recipe-border);
+  border-radius: 50%;
+  background: var(--recipe-cream);
+  color: var(--recipe-primary);
+}
+
+.recipe-author-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.recipe-author-name {
+  line-height: 1.3;
 }
 
 .recipe-author i {
@@ -914,9 +961,13 @@ code { color: var(--bs-code-color); }
   margin: 1.25rem auto 2rem;
 }
 
+.recipe-carousel {
+  width: min(100%, 24rem);
+}
+
 .recipe-carousel-shell.has-controls {
   display: grid;
-  width: min(100%, 48rem);
+  width: min(100%, 30rem);
   grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
   align-items: center;
   gap: .75rem;
@@ -951,13 +1002,15 @@ code { color: var(--bs-code-color); }
 .recipe-carousel .carousel-inner,
 .recipe-carousel .carousel-item {
   overflow: hidden;
-  border-radius: 1rem;
 }
 
 .recipe-carousel img {
+  display: block;
   width: 100%;
-  height: clamp(14rem, 58vw, 27rem);
-  object-fit: cover;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
 }
 
 .recipe-carousel .carousel-indicators {
@@ -1457,6 +1510,7 @@ code { color: var(--bs-code-color); }
 .recipe-strawberry-rating label:hover ~ label {
   filter: none;
   opacity: 1;
+  color: var(--recipe-accent);
 }
 
 .recipe-strawberry-rating input:focus-visible + label {
@@ -1562,14 +1616,18 @@ code { color: var(--bs-code-color); }
 
 .recipe-step-hero-image {
   display: block;
-  width: 100%;
-  max-height: 60vh;
+  width: min(100%, 24rem);
+  aspect-ratio: 3 / 4;
+  height: auto;
   margin: 1.25rem auto 1.5rem;
-  border-radius: .9rem;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
 }
 
 .recipe-step-image-placeholder {
+  width: min(100%, 24rem);
+  min-height: 0;
+  aspect-ratio: 3 / 4;
   margin: 1.25rem auto 1.5rem;
 }
 
@@ -2070,6 +2128,7 @@ code { color: var(--bs-code-color); }
 
 .edible-avatar {
   display: inline-flex;
+  position: relative;
   width: 34px;
   height: 34px;
   align-items: center;
@@ -2079,6 +2138,18 @@ code { color: var(--bs-code-color); }
   background: var(--edible-nav-active-bg);
   color: var(--edible-nav-active-color);
   font-size: 1.1rem;
+  overflow: hidden;
+}
+
+.edible-avatar img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .edible-dropdown {
@@ -2109,6 +2180,155 @@ code { color: var(--bs-code-color); }
 
 [data-bs-theme="dark"] .edible-dropdown-danger {
   color: #ff8a80 !important;
+}
+
+.edible-notification-container {
+  position: fixed;
+  z-index: 1090;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  flex-direction: column;
+  gap: .75rem;
+  overflow: hidden;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.edible-notification {
+  --notification-accent: #1b6535;
+  --notification-background: #e8f5ec;
+  --notification-border: rgba(27, 101, 53, .28);
+  --notification-text: #173d26;
+
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: .9rem;
+  width: 100%;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--notification-border);
+  border-left: 5px solid var(--notification-accent);
+  border-radius: 1rem;
+  background: var(--notification-background);
+  box-shadow: 0 .8rem 2rem rgba(30, 10, 13, .2);
+  color: var(--notification-text);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.edible-notification--warning {
+  --notification-accent: #8c3d00;
+  --notification-background: #fff2e2;
+  --notification-border: rgba(140, 61, 0, .28);
+  --notification-text: #63300a;
+}
+
+.edible-notification--error {
+  --notification-accent: #9d1c16;
+  --notification-background: #fdebec;
+  --notification-border: rgba(157, 28, 22, .28);
+  --notification-text: #641c19;
+}
+
+[data-bs-theme="dark"] .edible-notification--success {
+  --notification-accent: #7ee2a3;
+  --notification-background: rgba(46, 160, 88, .18);
+  --notification-border: rgba(126, 226, 163, .38);
+  --notification-text: #e7fff0;
+}
+
+[data-bs-theme="dark"] .edible-notification--warning {
+  --notification-accent: #ffbc7d;
+  --notification-background: rgba(255, 155, 84, .18);
+  --notification-border: rgba(255, 188, 125, .38);
+  --notification-text: #fff1dc;
+}
+
+[data-bs-theme="dark"] .edible-notification--error {
+  --notification-accent: #ff948e;
+  --notification-background: rgba(217, 56, 47, .22);
+  --notification-border: rgba(255, 148, 142, .4);
+  --notification-text: #ffe9e8;
+}
+
+.edible-notification-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--notification-accent) 14%, transparent);
+  color: var(--notification-accent);
+  font-size: 1.45rem;
+}
+
+.edible-notification-content {
+  display: grid;
+  min-width: 0;
+  gap: .15rem;
+}
+
+.edible-notification-title {
+  color: var(--notification-accent);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.edible-notification-message {
+  overflow-wrap: anywhere;
+}
+
+.edible-notification-close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--notification-text);
+  opacity: .7;
+}
+
+.edible-notification-close:hover,
+.edible-notification-close:focus-visible {
+  background: color-mix(in srgb, var(--notification-accent) 12%, transparent);
+  opacity: 1;
+}
+
+.edible-notification.is-dismissing {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (max-width: 575.98px) {
+  .edible-notification {
+    grid-template-columns: 2.25rem minmax(0, 1fr) 1.75rem;
+    gap: .65rem;
+    padding: .9rem;
+    font-size: .95rem;
+  }
+
+  .edible-notification-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edible-notification {
+    transition: none;
+  }
 }
 
 .edible-switch:checked {

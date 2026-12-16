@@ -22,12 +22,14 @@ public partial class RecetaController
 {
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ToggleGuardada(int id)
+    public async Task<IActionResult> ToggleGuardada(int id, string? returnUrl)
     {
         if (RecetaWebSupport.CurrentUserId(User) is not int usuarioId) return Challenge();
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
         var guardada = await unitOfWork.RecetaRepository.ToggleGuardadaAsync(id, usuarioId);
         TempData["Success"] = guardada ? "Receta guardada en tus favoritos." : "Receta eliminada de tus favoritos.";
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return LocalRedirect(returnUrl);
         return RedirectToAction(nameof(Details), new { id });
     }
 

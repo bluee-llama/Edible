@@ -17,6 +17,10 @@ public static partial class HariaWebAuthentication
             new("HariaUserId", id),
             new("HariaUserClass", domainClass)
         };
+        if (serverEntity is Edible.Domain.Entities.Usuario profileUser)
+        {
+            claims.Add(new Claim("HariaProfilePhoto", profileUser.FotoPerfil ?? string.Empty));
+        }
         // Politica explicita del servidor, aplicada despues de validar credenciales
         // y cargar la entidad. Sin configuracion no se concede ningun rol.
         if (serverEntity is not null)

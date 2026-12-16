@@ -9,14 +9,6 @@
     var esAdmin = User.IsInRole("Administrador");
     var usuarioActual = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
 }
-@if (TempData["Success"] is string ok)
-{
-    <div class="alert alert-success" role="status">@ok</div>
-}
-@if (TempData["Error"] is string error)
-{
-    <div class="alert alert-danger" role="alert">@error</div>
-}
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
         <div>

@@ -412,10 +412,6 @@
     color: var(--recipe-primary);
 }
 
-.edible-result-facts .bi-star-fill {
-    color: var(--recipe-accent);
-}
-
 .edible-chili-option:focus-visible {
     outline: 2px solid var(--recipe-coral);
     outline-offset: 1px;
@@ -643,6 +639,260 @@
     box-shadow: 0 .25rem .9rem rgba(79, 0, 11, .055);
 }
 
+.edible-personal-recipes-page {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.edible-personal-recipes-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.edible-personal-create-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .65rem .9rem;
+    border-radius: 999px;
+    background: #720026;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.edible-personal-create-link:hover,
+.edible-personal-create-link:focus-visible {
+    background: #720026;
+    color: #fff;
+}
+
+.edible-personal-results-list {
+    gap: 1rem;
+}
+
+.edible-personal-result-card {
+    position: relative;
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    min-height: 7.5rem;
+}
+
+.edible-personal-result-card .edible-result-copy {
+    grid-column: 2;
+    grid-row: 1;
+    padding: .6rem .85rem;
+}
+
+.edible-personal-result-card .edible-result-image {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    aspect-ratio: auto;
+}
+
+.edible-personal-result-card .edible-result-title-row {
+    padding-right: 5.5rem;
+}
+
+.edible-personal-result-card .edible-result-description {
+    margin: .35rem 0 .45rem;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+
+.edible-personal-result-card .edible-result-facts {
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.edible-personal-result-card .edible-result-facts > span:first-child {
+    color: var(--recipe-primary);
+}
+
+.edible-personal-result-card .edible-result-facts > span:last-child {
+    color: var(--recipe-accent);
+}
+
+.edible-personal-result-actions {
+    display: flex;
+    position: absolute;
+    top: .3rem;
+    right: .3rem;
+    align-items: flex-start;
+    gap: .45rem;
+}
+
+.edible-personal-result-actions form {
+    margin: 0;
+}
+
+.edible-personal-action {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid #720026;
+    border-radius: 50%;
+    background: #720026;
+    color: #fff;
+    font-size: 1.05rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.edible-personal-action-label {
+    display: none;
+}
+
+.edible-personal-action:hover,
+.edible-personal-action:focus-visible {
+    border-color: #720026;
+    background: #720026;
+    color: #fff;
+}
+
+.edible-personal-action.is-danger {
+    border-color: #720026;
+    background: #720026;
+    color: #fff;
+}
+
+.edible-personal-action.is-danger:hover,
+.edible-personal-action.is-danger:focus-visible {
+    border-color: #720026;
+    background: #720026;
+    color: #fff;
+}
+
+.edible-personal-action.is-saved {
+    border-color: #720026;
+    background: #720026;
+    color: #fff;
+}
+
+.edible-recipe-confirm-dialog {
+    width: min(92vw, 460px);
+    max-width: none;
+    padding: 0;
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 1.15rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    box-shadow: 0 1.25rem 4rem rgba(35, 0, 12, .28);
+    font-family: inherit;
+}
+
+.edible-recipe-confirm-dialog::backdrop {
+    background: rgba(35, 0, 12, .58);
+    backdrop-filter: blur(3px);
+}
+
+.edible-recipe-confirm-content {
+    padding: 1.5rem;
+}
+
+.edible-recipe-confirm-heading {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: 1rem;
+}
+
+.edible-recipe-confirm-icon {
+    display: grid;
+    width: 2.8rem;
+    height: 2.8rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: #f8ecea;
+    color: #720026;
+    font-size: 1.2rem;
+}
+
+.edible-recipe-confirm-heading h2 {
+    margin: 0;
+    color: var(--bs-emphasis-color);
+    font-size: 1.2rem;
+    font-weight: 750;
+}
+
+.edible-recipe-confirm-content > p {
+    margin: 0;
+    color: var(--bs-secondary-color);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.edible-recipe-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .65rem;
+    margin-top: 1.5rem;
+}
+
+.edible-recipe-confirm-actions button {
+    min-height: 42px;
+    padding: .55rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.edible-recipe-confirm-actions button:focus-visible {
+    outline: 3px solid rgba(114, 0, 38, .25);
+    outline-offset: 2px;
+}
+
+.edible-recipe-confirm-cancel {
+    border-color: var(--bs-border-color) !important;
+    background: var(--bs-body-bg);
+    color: var(--bs-emphasis-color);
+}
+
+.edible-recipe-confirm-cancel:hover {
+    background: var(--recipe-cream);
+}
+
+.edible-recipe-confirm-submit {
+    border-color: #720026 !important;
+    background: #720026;
+    color: #fff;
+}
+
+.edible-recipe-confirm-submit:hover {
+    background: #58001d;
+    color: #fff;
+}
+
+.edible-personal-recipes-empty {
+    display: grid;
+    min-height: 220px;
+    place-items: center;
+    align-content: center;
+    gap: .75rem;
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 1rem;
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+    text-align: center;
+}
+
+.edible-personal-recipes-empty i {
+    color: var(--recipe-primary);
+    font-size: 2.5rem;
+}
+
+.edible-personal-recipes-empty p {
+    margin: 0;
+}
+
 .edible-result-copy {
     min-width: 0;
     padding: .9rem .9rem .75rem;
@@ -721,7 +971,9 @@
 
 .edible-result-facts {
     display: flex;
+    flex-direction: column;
     flex-wrap: wrap;
+    flex-direction: column;
     gap: .75rem;
     color: var(--bs-secondary-color);
     font-size: .78rem;
@@ -734,24 +986,30 @@
 }
 
 .edible-result-image {
-    display: flex;
+    position: relative;
+    display: grid;
     grid-column: 1;
     grid-row: 1;
-    min-height: 100%;
-    align-items: center;
-    justify-content: center;
+    align-self: start;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    place-items: center;
     overflow: hidden;
     color: var(--recipe-muted);
-    background: var(--recipe-cream);
+    background: transparent;
     font-size: 2rem;
     text-decoration: none;
 }
 
 .edible-result-image img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    min-height: 100%;
     object-fit: cover;
+    object-position: center;
 }
 
 .edible-result-allergens {
@@ -891,6 +1149,49 @@
 }
 
 @media (max-width: 767.98px) {
+    .edible-personal-recipes-heading {
+        align-items: flex-start;
+    }
+
+    .edible-personal-create-link {
+        display: none;
+    }
+
+    .edible-result-card.edible-personal-result-card {
+        grid-template-columns: 6.8rem minmax(0, 1fr);
+    }
+
+    .edible-personal-result-actions {
+        position: static;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .5rem;
+        padding: 0 .75rem .75rem;
+    }
+
+    .edible-personal-result-actions form {
+        width: 100%;
+    }
+
+    .edible-personal-action {
+        display: flex;
+        width: 100%;
+        height: auto;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        padding: .6rem .9rem;
+        border-radius: .65rem;
+        font-size: .9rem;
+    }
+
+    .edible-personal-action-label {
+        display: inline;
+    }
+
     .edible-result-card {
         grid-template-columns: 6.1rem minmax(0, 1fr) 5rem;
         align-items: stretch;

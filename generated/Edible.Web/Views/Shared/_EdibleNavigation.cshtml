@@ -1,3 +1,4 @@
+@inject Edible.Application.Abstractions.IUnitOfWorkFactory unitOfWorkFactory
 @{
     var autenticado = User.Identity?.IsAuthenticated == true;
     var esChef = User.IsInRole("Chef");
@@ -15,6 +16,29 @@
     var privacidadActiva = string.Equals(controladorActual, "Home", StringComparison.OrdinalIgnoreCase)
         && string.Equals(accionActual, "Privacy", StringComparison.OrdinalIgnoreCase);
     var etiquetaRol = esAdmin ? "Administrador" : esChef ? "Chef" : "Usuario";
+    var fotoPerfilClaim = User.FindFirst("HariaProfilePhoto");
+    var fotoPerfil = fotoPerfilClaim?.Value;
+    if (autenticado && fotoPerfilClaim is null)
+    {
+        const string fotoPerfilSessionKey = "HariaProfilePhoto";
+        var fotoPerfilEnSesion = Context.Session.GetString(fotoPerfilSessionKey);
+        if (fotoPerfilEnSesion is not null)
+        {
+            fotoPerfil = fotoPerfilEnSesion;
+        }
+        else if (int.TryParse(User.FindFirst("HariaUserId")?.Value, out var usuarioId))
+        {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            fotoPerfil = (await unitOfWork.UsuarioRepository.ReadAsync(usuarioId))?.FotoPerfil;
+            Context.Session.SetString(fotoPerfilSessionKey, fotoPerfil ?? string.Empty);
+        }
+    }
+
+    var fotoPerfilSrc = string.IsNullOrWhiteSpace(fotoPerfil)
+        ? null
+        : Url.Content(fotoPerfil.StartsWith("~/", StringComparison.Ordinal)
+            ? fotoPerfil
+            : "~/" + fotoPerfil.TrimStart('/', '\\'));
 }
 
 <header class="edible-site-header sticky-top">
@@ -78,7 +102,16 @@
                         <span class="edible-user-handle d-none d-sm-inline">
                             @(autenticado ? User.Identity!.Name : "Mi cuenta")
                         </span>
-                        <span class="edible-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
+                        <span class="edible-avatar" aria-hidden="true">
+                            @if (fotoPerfilSrc is not null)
+                            {
+                                <img src="@fotoPerfilSrc" alt="" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-person"></i>
+                            }
+                        </span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm edible-dropdown" aria-labelledby="edibleUserMenu">
                         @if (autenticado)

@@ -1,0 +1,31 @@
+@model FlashMessageViewModel
+
+@{
+    var tipo = Model.Type == FlashMessageType.Error
+        ? "error"
+        : Model.Type == FlashMessageType.Warning ? "warning" : "success";
+    var titulo = Model.Type == FlashMessageType.Error
+        ? "Error"
+        : Model.Type == FlashMessageType.Warning ? "Advertencia" : "Confirmación";
+    var icono = Model.Type == FlashMessageType.Error
+        ? "bi bi-x-circle-fill"
+        : Model.Type == FlashMessageType.Warning ? "bi bi-exclamation-triangle-fill" : "bi bi-check-circle-fill";
+    var demora = Model.Type == FlashMessageType.Error ? 8000 : Model.Type == FlashMessageType.Warning ? 6500 : 5000;
+    var rol = Model.Type == FlashMessageType.Error ? "alert" : "status";
+    var prioridad = Model.Type == FlashMessageType.Error ? "assertive" : "polite";
+}
+
+<div class="edible-notification edible-notification--@tipo"
+     role="@rol" aria-live="@prioridad" aria-atomic="true" data-auto-dismiss="@demora">
+    <span class="edible-notification-icon" aria-hidden="true">
+        <i class="@icono"></i>
+    </span>
+    <span class="edible-notification-content">
+        <strong class="edible-notification-title">@titulo</strong>
+        <span class="edible-notification-message">@Model.Message</span>
+    </span>
+    <button type="button" class="edible-notification-close" data-dismiss-notification
+            aria-label="Cerrar mensaje">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+</div>

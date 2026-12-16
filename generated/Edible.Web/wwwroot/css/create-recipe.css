@@ -538,32 +538,15 @@
 }
 
 .create-recipe-chilli-icon {
+  display: grid;
   width: 38px;
   height: 38px;
+  place-items: center;
   overflow: visible;
+  font-size: 2rem;
   filter: grayscale(1) saturate(.35);
   transform-origin: 50% 55%;
   transition: filter .2s ease, transform .2s ease;
-}
-
-.create-recipe-chilli-body {
-  stroke: #9e2038;
-  stroke-width: .8;
-  stroke-linejoin: round;
-}
-
-.create-recipe-chilli-stem {
-  fill: #67a849;
-  stroke: #3d7838;
-  stroke-width: .8;
-  stroke-linejoin: round;
-}
-
-.create-recipe-chilli-shine {
-  fill: none;
-  stroke: #ffd1c4;
-  stroke-linecap: round;
-  stroke-width: 1.5;
 }
 
 .create-recipe-chilli:hover {

@@ -3,27 +3,129 @@
 @{
     var title = ViewData["Title"] as string ?? "Recetas";
     var emptyMessage = ViewData["EmptyMessage"] as string ?? "No hay recetas para mostrar.";
+    var isSaved = string.Equals(ViewData["Mode"] as string, "Guardadas", StringComparison.Ordinal);
 }
 
-<section class="card border-0 shadow-sm">
-    <header class="card-header bg-body d-flex align-items-center justify-content-between gap-3 p-4">
+@section Styles {
+    <link rel="stylesheet" href="~/css/recipe-search.css" asp-append-version="true" />
+}
+
+<section class="edible-personal-recipes-page">
+    <header class="edible-personal-recipes-heading">
         <div>
-            <h1 class="h3 mb-1">@title</h1>
-            <p class="text-body-secondary mb-0">@Model.Count receta(s)</p>
+            <h1 class="h2 mb-1">@title</h1>
+            <p class="text-body-secondary mb-0">@Model.Count receta@(Model.Count == 1 ? "" : "s")</p>
         </div>
-        @if (User.IsInRole("Chef") || User.IsInRole("Administrador"))
-        {
-            <a asp-controller="Receta" asp-action="Create" class="btn btn-primary">Crear receta</a>
-        }
     </header>
-    <div class="card-body p-0">
-        @if (Model.Count == 0)
-        {
-            <p class="text-body-secondary m-0 p-4">@emptyMessage</p>
-        }
-        else
-        {
-            <partial name="_RecetaMiniList" model="Model.ToList()" />
-        }
-    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="edible-personal-recipes-empty">
+            <i class="bi bi-journal-text" aria-hidden="true"></i>
+            <p>@emptyMessage</p>
+        </div>
+    }
+    else
+    {
+        <div class="edible-results-list edible-personal-results-list">
+            @foreach (var receta in Model)
+            {
+                var fotoSrc = string.IsNullOrWhiteSpace(receta.FotoUrl)
+                    ? null
+                    : Url.Content(receta.FotoUrl.StartsWith("~/", StringComparison.Ordinal)
+                        ? receta.FotoUrl
+                        : "~/" + receta.FotoUrl.TrimStart('/', '\\'));
+                var dieta = receta.Dieta switch
+                {
+                    Edible.Domain.Enums.DietaEspecial.sinGluten => "Sin gluten",
+                    Edible.Domain.Enums.DietaEspecial.sinLactosa => "Sin lactosa",
+                    Edible.Domain.Enums.DietaEspecial.vegetariana => "Vegetariana",
+                    Edible.Domain.Enums.DietaEspecial.vegana => "Vegana",
+                    _ => "Receta"
+                };
+
+                <article class="edible-result-card edible-personal-result-card">
+                    <a class="edible-result-image" asp-controller="Receta" asp-action="Details" asp-route-id="@receta.Id" aria-label="Ver receta @receta.Nombre">
+                        @if (fotoSrc is not null)
+                        {
+                            <img src="@fotoSrc" alt="" loading="lazy" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                        }
+                    </a>
+                    <div class="edible-result-copy">
+                        <div class="edible-result-title-row">
+                            <span class="edible-diet-badge">@dieta</span>
+                            <h3><a asp-controller="Receta" asp-action="Details" asp-route-id="@receta.Id" title="@receta.Nombre">@receta.Nombre</a></h3>
+                        </div>
+                        <p class="edible-result-description">
+                            @(string.IsNullOrWhiteSpace(receta.Descripcion) ? "Esta receta todavía no tiene descripción." : receta.Descripcion)
+                        </p>
+                        <div class="edible-result-facts">
+                            <span><i class="bi bi-clock" aria-hidden="true"></i> @receta.TiempoRealizacion min</span>
+                            <span><span class="edible-strawberry-icon" aria-hidden="true"></span> @(receta.ValoracionMedia > 0 ? receta.ValoracionMedia.ToString("0.0") : "Sin valoraciones")</span>
+                        </div>
+                    </div>
+                    <div class="edible-personal-result-actions">
+                        @if (isSaved)
+                        {
+                            <form asp-controller="Receta" asp-action="ToggleGuardada" asp-route-id="@receta.Id"
+                                  asp-route-returnUrl="@Url.Action("Guardadas", "Receta")" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="edible-personal-action is-saved"
+                                        aria-label="Eliminar @receta.Nombre de recetas guardadas"
+                                        title="Eliminar de recetas guardadas">
+                                    <i class="bi bi-bookmark-fill" aria-hidden="true"></i>
+                                    <span class="edible-personal-action-label">Quitar de guardadas</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Receta" asp-action="Edit" asp-route-id="@receta.Id"
+                               class="edible-personal-action" aria-label="Editar @receta.Nombre" title="Editar receta">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                <span class="edible-personal-action-label">Editar receta</span>
+                            </a>
+                            <form asp-controller="Receta" asp-action="Delete" asp-route-id="@receta.Id" method="post"
+                                  data-recipe-delete-form data-recipe-name="@receta.Nombre">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="edible-personal-action is-danger"
+                                        aria-label="Eliminar @receta.Nombre" title="Eliminar receta">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                    <span class="edible-personal-action-label">Eliminar receta</span>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
 </section>
+
+@if (!isSaved && Model.Count > 0)
+{
+    <dialog class="edible-recipe-confirm-dialog" data-recipe-delete-dialog aria-labelledby="recipe-delete-title">
+        <div class="edible-recipe-confirm-content">
+            <div class="edible-recipe-confirm-heading">
+                <span class="edible-recipe-confirm-icon" aria-hidden="true">
+                    <i class="bi bi-trash3"></i>
+                </span>
+                <h2 id="recipe-delete-title">Eliminar receta</h2>
+            </div>
+            <p data-recipe-delete-message>¿Seguro que quieres eliminar esta receta? No podrás deshacer esta acción.</p>
+            <div class="edible-recipe-confirm-actions">
+                <button type="button" class="edible-recipe-confirm-cancel" data-cancel-recipe-delete>Cancelar</button>
+                <button type="button" class="edible-recipe-confirm-submit" data-confirm-recipe-delete>
+                    <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar receta
+                </button>
+            </div>
+        </div>
+    </dialog>
+}
+
+@section Scripts {
+    <script src="~/js/recipe-list.js" asp-append-version="true"></script>
+}
