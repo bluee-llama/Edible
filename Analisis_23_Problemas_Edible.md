@@ -18,7 +18,7 @@ Informe técnico elaborado tras inspeccionar el código actual del repositorio (
 | **Bugs críticos y seguridad** | `#15` ✅, `#16` ✅, `#17` ✅, `#18` ✅, `#10`✅ | `#15`, `#16`, `#17` y `#18` resueltos; queda `#10` (ya está resuelto ✅) |
 | **Tema oscuro, iconos y UI global** | `#1`, `#7`, `#11`, `#21`, `#22`, `#23` | Falta de contraste en modo oscuro, emojis inconsistentes, spinners duplicados, tarjetas apretadas en móvil |
 | **Recetas e ingredientes** | `#2` ✅, `#3` ✅, `#4`, `#5` ✅, `#6` ✅, `#19` ✅ | `#2`, `#3`, `#5`, `#6` y `#19` resueltos; queda evitar el salto de scroll al añadir ingredientes |
-| **Lista de la compra y nevera** | `#8`, `#9`, `#10` | Recargas completas al marcar comprado, lista dividida en 2 bloques, volcado mejorable |
+| **Lista de la compra y nevera** | `#8` ✅, `#9` ✅, `#10` ✅| Recargas completas al marcar comprado, lista dividida en 2 bloques, volcado mejorable |
 | **Usuario, perfil y Admin** | `#12`, `#13`, `#14`, `#20` | Pantallas de perfil y backoffice aún en Bootstrap azul genérico de HARIA |
 
 > [!WARNING]
