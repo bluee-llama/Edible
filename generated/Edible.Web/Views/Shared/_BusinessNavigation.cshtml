@@ -34,6 +34,105 @@
     @@media (max-width: 575px) { .haria-home-header { align-items: flex-start; flex-direction: column; gap: 1rem; } .haria-home-grid { grid-template-columns: minmax(0, 1fr); } .haria-home-card { padding: 1.25rem; } }
     @@media (prefers-reduced-motion: reduce) { .haria-home-card, .haria-home a { transition: none; } .haria-home-card:hover { transform: none; } }
 </style>
+@{
+    var navAutenticado = User.Identity?.IsAuthenticated == true;
+    var navEsChef = User.IsInRole("Chef");
+    var navEsAdmin = User.IsInRole("Administrador");
+
+    var entidadesVisibles = new List<string>();
+    if (navAutenticado)
+    {
+        entidadesVisibles.AddRange(new[] { "Nevera", "ListaCompra", "IngredienteNevera", "IngredienteCompra", "Receta", "Comentario" });
+        if (navEsChef || navEsAdmin) entidadesVisibles.AddRange(new[] { "Ingrediente", "LineaReceta", "Paso" });
+        if (navEsAdmin) entidadesVisibles.AddRange(new[] { "Usuario", "Chef" });
+    }
+}
+@if (navEsAdmin)
+{
+    <section class="admin-home" aria-labelledby="admin-home-title">
+        <header class="admin-home-hero">
+            <p class="admin-home-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Área privada · Edible</p>
+            <h1 id="admin-home-title" class="admin-home-title">Panel de administración</h1>
+            <p class="admin-home-description">Gestiona las cuentas, el catálogo y la actividad de la plataforma desde un único lugar.</p>
+            <span class="admin-home-status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Sesión de administrador · @User.Identity!.Name</span>
+        </header>
+
+        <section class="admin-home-section" aria-labelledby="admin-community-title">
+            <h2 id="admin-community-title" class="admin-home-section-title"><i class="bi bi-people" aria-hidden="true"></i> Comunidad</h2>
+            <div class="admin-module-grid">
+                <a asp-controller="Usuario" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Usuarios</strong><span>Perfiles y cuentas</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="Chef" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Chefs</strong><span>Perfiles profesionales</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="Comentario" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-chat-left-text" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Comentarios</strong><span>Opiniones y valoraciones</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
+        <section class="admin-home-section" aria-labelledby="admin-catalog-title">
+            <h2 id="admin-catalog-title" class="admin-home-section-title"><i class="bi bi-journal-richtext" aria-hidden="true"></i> Catálogo y recetas</h2>
+            <div class="admin-module-grid">
+                <a asp-controller="Receta" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-book" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Recetas</strong><span>Preparaciones publicadas</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="Ingrediente" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-egg" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Ingredientes</strong><span>Catálogo nutricional</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="LineaReceta" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-list-check" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Ingredientes de recetas</strong><span>Relaciones y cantidades</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="Paso" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-123" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Pasos</strong><span>Instrucciones de preparación</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
+        <section class="admin-home-section" aria-labelledby="admin-stock-title">
+            <h2 id="admin-stock-title" class="admin-home-section-title"><i class="bi bi-box-seam" aria-hidden="true"></i> Neveras y compras</h2>
+            <div class="admin-module-grid">
+                <a asp-controller="Nevera" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-snow" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Neveras</strong><span>Inventarios de usuarios</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="IngredienteNevera" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-basket2" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Alimentos en neveras</strong><span>Existencias y caducidad</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="ListaCompra" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-cart3" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Listas de compra</strong><span>Listas creadas</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="IngredienteCompra" asp-action="Index" class="admin-module-card">
+                    <span class="admin-module-icon"><i class="bi bi-bag-check" aria-hidden="true"></i></span>
+                    <span class="admin-module-copy"><strong>Productos de compra</strong><span>Elementos y estado</span></span>
+                    <i class="bi bi-arrow-up-right admin-module-arrow" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+    </section>
+}
+else
+{
 <section class="haria-home" aria-labelledby="haria-home-title">
     <header class="haria-home-header">
         <div>
@@ -124,23 +223,11 @@
 </div>
     
 </section>
+}
 
 @* PROTECTED REGION ID(HariaBusinessNavigation_manual) ENABLED START *@
 @* Navegación por rol (Anónimo / Usuario / Chef / Administrador). El menú NO autoriza el acceso:
    la seguridad real está en los [Authorize] de cada controlador. *@
-@{
-    var navAutenticado = User.Identity?.IsAuthenticated == true;
-    var navEsChef = User.IsInRole("Chef");
-    var navEsAdmin = User.IsInRole("Administrador");
-
-    var entidadesVisibles = new List<string>();
-    if (navAutenticado)
-    {
-        entidadesVisibles.AddRange(new[] { "Nevera", "ListaCompra", "IngredienteNevera", "IngredienteCompra", "Receta", "Comentario" });
-        if (navEsChef || navEsAdmin) entidadesVisibles.AddRange(new[] { "Ingrediente", "LineaReceta", "Paso" });
-        if (navEsAdmin) entidadesVisibles.AddRange(new[] { "Usuario", "Chef" });
-    }
-}
 @if (!navAutenticado)
 {
     <div class="haria-home-empty mt-4">
@@ -158,6 +245,8 @@ else
         <a class="btn btn-sm btn-outline-primary" asp-controller="Usuario" asp-action="Perfil">Mi perfil</a>
     </div>
 }
+@if (!navEsAdmin)
+{
 <script>
     (function () {
         var permitidas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(entidadesVisibles));
@@ -172,4 +261,5 @@ else
         if (total) { total.textContent = visibles + (visibles === 1 ? ' entidad' : ' entidades'); }
     })();
 </script>
+}
 @* PROTECTED REGION END *@

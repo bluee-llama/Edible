@@ -5,19 +5,22 @@
     ViewData["Title"] = "Ingrediente";
 }
 
-<div class="card border-0 shadow-sm">
+<div class="card border-0 shadow-sm admin-index">
     <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
         <div>
-            <h1 class="h3 mb-1">Ingrediente</h1>
+            <div class="admin-index-title">
+                <h1 class="h3 mb-0">Ingredientes</h1>
+                <span class="admin-record-count"><i class="bi bi-egg" aria-hidden="true"></i> @Model.Count() registros</span>
+            </div>
             <p class="text-body-secondary mb-0">Consulta y gestiona los registros disponibles.</p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">Crear</a>
+        <a asp-action="Create" class="btn btn-primary admin-create"><i class="bi bi-plus-lg" aria-hidden="true"></i>Añadir ingrediente</a>
     </div>
     <div class="card-body p-0">
     @if (Model.Any())
     {
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 admin-table">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">@Html.DisplayNameFor(model => model.Id)</th>
@@ -49,11 +52,7 @@
                             <td>@Html.DisplayFor(modelItem => item.G_racion)</td>
                             <td>@string.Join(", ", item.Alergenos)</td>
                             <td>@string.Join(", ", item.DietaEspecial)</td>
-                            <td class="text-end text-nowrap">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
-                            </td>
+                            <td class="text-end text-nowrap"><partial name="_AdminRecordActions" model="item.Id" /></td>
                     </tr>
                 }
                 </tbody>
@@ -63,9 +62,10 @@
     else
     {
         <div class="text-center p-5">
+            <span class="admin-empty-icon"><i class="bi bi-egg" aria-hidden="true"></i></span>
             <h2 class="h5">Todavía no hay registros</h2>
             <p class="text-body-secondary">Crea el primer registro para comenzar.</p>
-            <a asp-action="Create" class="btn btn-primary">Crear</a>
+            <a asp-action="Create" class="btn btn-primary admin-create"><i class="bi bi-plus-lg" aria-hidden="true"></i>Añadir ingrediente</a>
         </div>
     }
     </div>

@@ -1,0 +1,15 @@
+@model int
+<div class="admin-actions">
+    <a asp-action="Details" asp-route-id="@Model" class="btn btn-sm btn-outline-primary"
+       title="Ver detalles del registro @Model" aria-label="Ver detalles del registro @Model">
+        <i class="bi bi-eye" aria-hidden="true"></i><span>Ver</span>
+    </a>
+    <a asp-action="Edit" asp-route-id="@Model" class="btn btn-sm btn-outline-secondary"
+       title="Editar registro @Model" aria-label="Editar registro @Model">
+        <i class="bi bi-pencil" aria-hidden="true"></i><span>Editar</span>
+    </a>
+    <a asp-action="Delete" asp-route-id="@Model" class="btn btn-sm btn-outline-danger"
+       title="Eliminar registro @Model" aria-label="Eliminar registro @Model">
+        <i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span>
+    </a>
+</div>
