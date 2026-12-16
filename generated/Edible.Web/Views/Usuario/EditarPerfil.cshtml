@@ -1,0 +1,170 @@
+@using Edible.Domain.Enums
+@model PerfilEditViewModel
+
+@{
+    ViewData["Title"] = "Editar perfil";
+    var fotoSrc = string.IsNullOrWhiteSpace(Model.FotoPerfil)
+        ? null
+        : Url.Content(Model.FotoPerfil.StartsWith("~/", StringComparison.Ordinal)
+            ? Model.FotoPerfil
+            : "~/" + Model.FotoPerfil.TrimStart('/', '\\'));
+    var alergenos = Enum.GetValues<Alergenos>()
+        .Where(alergeno => alergeno != Alergenos.ninguno)
+        .ToList();
+}
+
+<section class="edible-home-page edible-profile-page">
+    <div class="edible-profile-edit-wrap">
+        <form asp-action="EditarPerfil" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data"
+              data-profile-editor data-username-availability
+              data-name-check-url="@Url.Action("ComprobarNombre", "Usuario")"
+              data-excluding-id="@Model.Id">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="FotoPerfil" type="hidden" />
+
+            <header class="edible-profile-edit-header">
+                <a class="edible-btn-tertiary" asp-action="Details" asp-route-id="@Model.Id">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al perfil
+                </a>
+                <h1>Editar perfil</h1>
+                <p>Actualiza la información que compartes en Edible.</p>
+            </header>
+
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+            <section class="edible-profile-photo-section" aria-label="Foto de perfil">
+                <div class="edible-profile-edit-avatar" data-avatar-preview>
+                    @if (fotoSrc is not null)
+                    {
+                        <img src="@fotoSrc" alt="Foto de perfil actual" data-avatar-image />
+                    }
+                    else
+                    {
+                        <img src="" alt="Vista previa de la foto de perfil" data-avatar-image hidden />
+                        <i class="bi bi-person" aria-hidden="true" data-avatar-placeholder></i>
+                    }
+                    <button class="edible-profile-photo-edit" type="button" aria-label="Editar foto de perfil"
+                            aria-haspopup="dialog" data-open-photo-dialog>
+                        <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <span class="edible-profile-photo-hint">Tu foto de perfil</span>
+                <input asp-for="FotoPerfilUpload" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                       class="visually-hidden" data-photo-input />
+                <input asp-for="EliminarFotoPerfil" type="checkbox" class="visually-hidden" data-remove-photo />
+
+                <dialog class="edible-profile-photo-dialog" data-photo-dialog aria-labelledby="photo-dialog-title">
+                    <div class="edible-profile-photo-dialog-content">
+                        <div class="edible-profile-dialog-heading">
+                            <h2 id="photo-dialog-title">Foto de perfil</h2>
+                            <button type="button" class="edible-profile-dialog-close" aria-label="Cerrar"
+                                    data-close-photo-dialog><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                        </div>
+                        <label class="edible-btn-primary" for="FotoPerfilUpload">
+                            <i class="bi bi-upload" aria-hidden="true"></i> Añadir foto
+                        </label>
+                        @if (fotoSrc is not null)
+                        {
+                            <button type="button" class="edible-btn-secondary" data-delete-photo>
+                                <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar foto actual
+                            </button>
+                        }
+                    </div>
+                </dialog>
+                <span asp-validation-for="FotoPerfilUpload" class="text-danger small"></span>
+            </section>
+
+            <div class="edible-profile-edit-grid">
+                <div class="edible-profile-field edible-profile-field-full">
+                    <label asp-for="Name"></label>
+                    <input asp-for="Name" class="form-control" autocomplete="nickname" data-username-input />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                    <span class="form-text" data-username-message aria-live="polite"></span>
+                </div>
+
+                <div class="edible-profile-field edible-profile-field-full">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="edible-profile-field edible-profile-field-full">
+                    <label asp-for="Descripcion"></label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="3" maxlength="500"
+                              placeholder="Cuéntales algo sobre ti..."></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                </div>
+
+                <div class="edible-profile-field edible-profile-field-full">
+                    <label for="profile-allergen-entry">Alérgenos que tienes</label>
+                    <div class="edible-filter-autocomplete" id="profile-allergen-autocomplete">
+                        <input type="text" id="profile-allergen-entry" class="form-control"
+                               placeholder="Buscar alérgeno..." autocomplete="off"
+                               aria-label="Buscar alérgeno" aria-autocomplete="list"
+                               aria-expanded="false" aria-controls="profile-allergen-suggestions" />
+                        <div id="profile-allergen-suggestions" class="edible-filter-suggestions" role="listbox" hidden></div>
+                    </div>
+                    <div id="profile-allergen-options" hidden>
+                        @foreach (var alergeno in alergenos)
+                        {
+                            <span data-autocomplete-option data-id="@((int)alergeno)"
+                                  data-label="@alergeno.ToString().Replace('_', ' ')"></span>
+                        }
+                    </div>
+                    <div class="edible-filter-chips" id="profile-allergen-chips" aria-live="polite">
+                        @foreach (var alergeno in Model.Alergenos)
+                        {
+                            <span class="edible-filter-chip" data-chip-value="@((int)alergeno)">
+                                @alergeno.ToString().Replace('_', ' ')
+                                <button type="button" aria-label="Quitar @alergeno">×</button>
+                                <input type="hidden" name="Alergenos" value="@((int)alergeno)" />
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="edible-profile-field">
+                    <label asp-for="Dieta">Dieta especial</label>
+                    <select asp-for="Dieta" asp-items="Html.GetEnumSelectList<DietaEspecial>()" class="form-select"></select>
+                    <span asp-validation-for="Dieta" class="text-danger small"></span>
+                </div>
+
+                <fieldset class="edible-profile-choice-group">
+                    <legend>Tipo de cuenta</legend>
+                    <label class="edible-profile-choice">
+                        <input asp-for="EsChef" type="checkbox" />
+                        <span><i class="bi bi-egg-fried" aria-hidden="true"></i> Quiero ser chef</span>
+                    </label>
+                    <span class="form-text">Para dejar de ser chef primero tendrás que retirar tus recetas publicadas.</span>
+                </fieldset>
+
+                <fieldset class="edible-profile-choice-group">
+                    <legend>Privacidad</legend>
+                    <label class="edible-profile-choice">
+                        <input asp-for="Publico" type="checkbox" />
+                        <span><i class="bi bi-globe2" aria-hidden="true"></i> Mi perfil es público</span>
+                    </label>
+                    <span class="form-text">Los perfiles privados no aparecen para otros usuarios y no pueden recibir seguidores.</span>
+                </fieldset>
+            </div>
+
+            <footer class="edible-profile-edit-actions">
+                <a class="edible-btn-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+                <button class="edible-btn-primary" type="submit">Guardar cambios</button>
+            </footer>
+        </form>
+    </div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/recipe-search.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/username-availability.js" asp-append-version="true"></script>
+    <script src="~/js/profile-editor.js" asp-append-version="true"></script>
+}

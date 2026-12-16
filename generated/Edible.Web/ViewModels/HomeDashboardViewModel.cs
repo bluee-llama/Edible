@@ -60,9 +60,15 @@ public sealed class PerfilExtrasViewModel
 {
     public int UsuarioId { get; set; }
     public string Nombre { get; set; } = string.Empty;
+    public string Descripcion { get; set; } = string.Empty;
+    public string? FotoPerfil { get; set; }
     public bool Publico { get; set; }
     public bool EsChef { get; set; }
     public DietaEspecial Dieta { get; set; }
+    public int SeguidoresCount { get; set; }
+    public int SeguidosCount { get; set; }
+    public bool PuedeSeguir { get; set; }
+    public bool SigueAlUsuario { get; set; }
 
     /// <summary>true si se han cargado los datos privados (guardadas y comentarios).</summary>
     public bool IncluyePrivado { get; set; }

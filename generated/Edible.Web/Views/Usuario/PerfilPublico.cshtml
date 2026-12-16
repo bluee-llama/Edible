@@ -1,47 +1,120 @@
+@using Edible.Domain.Enums
 @model Edible.Web.ViewModels.PerfilExtrasViewModel
+
 @{
     ViewData["Title"] = "Perfil de " + Model.Nombre;
+    var propio = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User) == Model.UsuarioId;
+    var fotoSrc = string.IsNullOrWhiteSpace(Model.FotoPerfil)
+        ? null
+        : Url.Content(Model.FotoPerfil.StartsWith("~/", StringComparison.Ordinal)
+            ? Model.FotoPerfil
+            : "~/" + Model.FotoPerfil.TrimStart('/', '\\'));
+    var dieta = Model.Dieta switch
+    {
+        DietaEspecial.sinGluten => "Sin gluten",
+        DietaEspecial.sinLactosa => "Sin lactosa",
+        DietaEspecial.vegetariana => "Vegetariana",
+        DietaEspecial.vegana => "Vegana",
+        _ => "Sin dieta especial"
+    };
 }
 
-<div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Perfil</span>
-                <h1 class="h3 mb-2">@Model.Nombre</h1>
-                <div class="d-flex flex-wrap gap-2">
-                    @if (Model.EsChef)
-                    {
-                        <span class="badge text-bg-primary">Chef</span>
-                    }
-                    @if (Model.Dieta != Edible.Domain.Enums.DietaEspecial.ninguna)
-                    {
-                        <span class="badge text-bg-success-subtle text-success-emphasis">Dieta: @Model.Dieta</span>
-                    }
+<section class="edible-home-page edible-profile-page" aria-label="Perfil de @Model.Nombre">
+    <header class="edible-profile-hero">
+        <div class="edible-profile-avatar" aria-hidden="true">
+            @if (fotoSrc is not null)
+            {
+                <img src="@fotoSrc" alt="" />
+            }
+            else
+            {
+                <i class="bi bi-person"></i>
+            }
+        </div>
+        <div class="edible-profile-main">
+            <div class="edible-profile-title-row">
+                <div>
+                    <div class="edible-profile-eyebrow">Perfil @(Model.EsChef ? "de chef" : "de usuario")</div>
+                    <h1>@Model.Nombre</h1>
+                </div>
+                @if (Model.EsChef)
+                {
+                    <span class="edible-profile-badge"><i class="bi bi-egg-fried" aria-hidden="true"></i> Chef</span>
+                }
+            </div>
+
+            <p class="edible-profile-description">
+                @(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Todavía no ha añadido una descripción." : Model.Descripcion)
+            </p>
+
+            <div class="edible-profile-stats" aria-label="Seguidores y seguidos">
+                <span><strong>@Model.SeguidoresCount</strong> seguidores</span>
+                <span><strong>@Model.SeguidosCount</strong> seguidos</span>
+                <span class="edible-profile-badge">@dieta</span>
+            </div>
+
+            <div class="edible-profile-actions">
+                @if (propio)
+                {
+                    <a class="edible-btn-primary" asp-controller="Usuario" asp-action="EditarPerfil">
+                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar perfil
+                    </a>
                     @if (!Model.Publico)
                     {
-                        <span class="badge text-bg-warning">Perfil privado</span>
+                        <span class="edible-profile-private"><i class="bi bi-lock-fill" aria-hidden="true"></i> Perfil privado</span>
                     }
-                </div>
-            </div>
-            <div class="card-body p-0">
-                @if (!Model.EsChef)
-                {
-                    <p class="text-body-secondary m-4">Este usuario no publica recetas.</p>
                 }
-                else if (Model.Publicadas.Count == 0)
+                else if (Model.PuedeSeguir)
                 {
-                    <p class="text-body-secondary m-4">Este chef todavía no ha publicado recetas.</p>
+                    <form asp-controller="Usuario" asp-action="Seguir" asp-route-id="@Model.UsuarioId" method="post">
+                        @Html.AntiForgeryToken()
+                        <button class="edible-btn-primary" type="submit">
+                            <i class="bi bi-person-plus" aria-hidden="true"></i> Seguir
+                        </button>
+                    </form>
                 }
-                else
+                else if (Model.SigueAlUsuario)
                 {
-                    <h2 class="h5 px-4 pt-4">Recetas publicadas (@Model.Publicadas.Count)</h2>
-                    <partial name="_RecetaMiniList" model="Model.Publicadas" />
+                    <form asp-controller="Usuario" asp-action="DejarDeSeguir" asp-route-id="@Model.UsuarioId" method="post">
+                        @Html.AntiForgeryToken()
+                        <button class="edible-btn-secondary" type="submit">
+                            <i class="bi bi-person-check" aria-hidden="true"></i> Dejar de seguir
+                        </button>
+                    </form>
                 }
-            </div>
-            <div class="card-footer bg-body p-4">
-                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Volver al inicio</a>
             </div>
         </div>
-    </div>
-</div>
+    </header>
+
+    <partial name="_PerfilExtras" model="Model" />
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (() => {
+            document.querySelectorAll("[data-carousel-section]").forEach((section) => {
+                const track = section.querySelector("[data-carousel-track]");
+                const prev = section.querySelector("[data-carousel-prev]");
+                const next = section.querySelector("[data-carousel-next]");
+                if (!track || !prev || !next) return;
+                const updateButtons = () => {
+                    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                    prev.disabled = track.scrollLeft <= 2;
+                    next.disabled = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+                };
+                const step = () => Math.max(220, Math.round(track.clientWidth * 0.78));
+                prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+                next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+                track.addEventListener("scroll", updateButtons, { passive: true });
+                window.addEventListener("resize", updateButtons);
+                window.addEventListener("load", updateButtons);
+                updateButtons();
+            });
+        })();
+    </script>
+}

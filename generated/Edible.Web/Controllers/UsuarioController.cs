@@ -6,6 +6,7 @@ using Edible.Domain.Entities;
 using Edible.Application.Services;
 using Edible.Web.Assemblers;
 using Edible.Web.Utils.Security;
+using Edible.Web.Utils.Files;
 
 using Edible.Domain.Enums;
 /*PROTECTED REGION END*/
@@ -21,11 +22,13 @@ public partial class UsuarioController : Controller
     private readonly UsuarioService _usuarioService;
     private readonly ILogger<UsuarioController> _logger;
     private readonly Edible.Application.Abstractions.IUnitOfWorkFactory _formUnitOfWorkFactory;
-    public UsuarioController(UsuarioService usuarioService, Edible.Application.Abstractions.IUnitOfWorkFactory formUnitOfWorkFactory, ILogger<UsuarioController>? logger = null)
+    private readonly IWebFileStorage _files;
+    public UsuarioController(UsuarioService usuarioService, Edible.Application.Abstractions.IUnitOfWorkFactory formUnitOfWorkFactory, IWebFileStorage files, ILogger<UsuarioController>? logger = null)
     {
         _usuarioService = usuarioService;
 
         _formUnitOfWorkFactory = formUnitOfWorkFactory;
+        _files = files;
 
         _logger = logger ?? global::Microsoft.Extensions.Logging.Abstractions.NullLogger<UsuarioController>.Instance;
     }
@@ -53,11 +56,13 @@ public partial class UsuarioController : Controller
         // Un usuario solo puede ver su propio perfil; el Administrador puede ver cualquiera.
         if (!User.CanManageUsuario(id)) return Forbid();
 
-        var entity = await _usuarioService.ReadOIDAsync(id);
-        if (entity is null) return NotFound();
-        // CU-03 / REQ-02: recetas publicadas, guardadas/sugeridas y comentarios del perfil.
-        ViewData["Perfil"] = await UsuarioWebSupport.BuildPerfilAsync(HttpContext.RequestServices, id, incluirPrivado: true);
-        return View(UsuarioAssembler.ToViewModel(entity));
+        var perfil = await UsuarioWebSupport.BuildPerfilAsync(
+            HttpContext.RequestServices,
+            id,
+            incluirPrivado: true,
+            viewerId: User.GetUsuarioId());
+        if (perfil is null) return NotFound();
+        return View("PerfilPublico", perfil);
     /*PROTECTED REGION END*/
     }
 
@@ -89,6 +94,7 @@ public partial class UsuarioController : Controller
         // no se eligen en el formulario, así que se ignora su validación [Required].
         ModelState.Remove(nameof(model.NeveraId));
         ModelState.Remove(nameof(model.ListaCompraId));
+        model.Name = (model.Name ?? string.Empty).Trim();
 
         if (string.IsNullOrEmpty(model.Password)) ModelState.AddModelError(nameof(model.Password), "Debes indicar una contraseña.");
         // El nombre del administrador está reservado: evita que alguien se registre como "admin".
@@ -102,6 +108,12 @@ public partial class UsuarioController : Controller
 
         try
         {
+            if (await unitOfWork.UsuarioRepository.NameExistsAsync(model.Name))
+            {
+                ModelState.AddModelError(nameof(model.Name), "Ese nombre ya está en uso.");
+                return View(model);
+            }
+
             var existingEmail = await unitOfWork.UsuarioRepository.ReadByEmailAsync(model.Email);
             if (existingEmail is not null)
             {
@@ -162,6 +174,7 @@ public partial class UsuarioController : Controller
         // no se eligen en el formulario, así que se ignora su validación [Required].
         ModelState.Remove(nameof(model.NeveraId));
         ModelState.Remove(nameof(model.ListaCompraId));
+        model.Name = (model.Name ?? string.Empty).Trim();
 
         if (string.IsNullOrEmpty(model.Password)) ModelState.AddModelError(nameof(model.Password), "Debes indicar una contraseña.");
         // El nombre del administrador está reservado: evita que alguien se registre como "admin".
@@ -176,6 +189,12 @@ public partial class UsuarioController : Controller
         Usuario createdUser;
         try
         {
+            if (await unitOfWork.UsuarioRepository.NameExistsAsync(model.Name))
+            {
+                ModelState.AddModelError(nameof(model.Name), "Ese nombre ya está en uso. Elige otro.");
+                return View(model);
+            }
+
             var existingEmail = await unitOfWork.UsuarioRepository.ReadByEmailAsync(model.Email);
             if (existingEmail is not null)
             {
@@ -260,6 +279,8 @@ public partial class UsuarioController : Controller
         ModelState.Remove(nameof(model.NeveraId));
         ModelState.Remove(nameof(model.ListaCompraId));
         model.Id = id;
+        var normalizedName = (model.Name ?? string.Empty).Trim();
+        model.Name = normalizedName;
         model.NeveraId = entity.Nevera?.Id;
         model.ListaCompraId = entity.ListaCompra?.Id;
         model.NeveraLabel = entity.Nevera?.Id.ToString();
@@ -269,6 +290,13 @@ public partial class UsuarioController : Controller
         if (HariaWebAuthentication.IsReservedAdministratorName(model.Name) &&
             !string.Equals(entity.Name?.Trim(), model.Name?.Trim(), StringComparison.OrdinalIgnoreCase))
             ModelState.AddModelError(nameof(model.Name), "Ese nombre está reservado. Elige otro.");
+
+        if (!string.Equals(
+                Usuario.NormalizeName(entity.Name),
+                Usuario.NormalizeName(normalizedName),
+                StringComparison.Ordinal) &&
+            await unitOfWork.UsuarioRepository.NameExistsAsync(normalizedName, id))
+            ModelState.AddModelError(nameof(model.Name), "Ese nombre ya está en uso. Elige otro.");
 
         if (!ModelState.IsValid) return View(model);
 
@@ -283,8 +311,10 @@ public partial class UsuarioController : Controller
             await unitOfWork.BeginTransactionAsync("MVC.Usuario.Edit");
 
             entity.Email = model.Email.Trim();
-            await service.ModifyAsync(id, model.Name, (string.IsNullOrEmpty(model.Password) ? entity.Password : model.Password), model.Publico, model.Dieta, entity.Nevera, entity.ListaCompra);
+            await service.ModifyAsync(id, normalizedName, (string.IsNullOrEmpty(model.Password) ? entity.Password : model.Password), model.Publico, model.Dieta, entity.Nevera, entity.ListaCompra);
             await unitOfWork.ChefRepository.SetUsuarioChefStatusAsync(id, model.EsChef);
+            if (!model.Publico)
+                await unitOfWork.UsuarioRepository.RemoveFollowersAsync(id);
 
             await unitOfWork.CommitAsync();
         }

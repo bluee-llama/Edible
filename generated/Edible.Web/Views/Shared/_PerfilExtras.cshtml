@@ -1,88 +1,59 @@
-@* Recetas publicadas, guardadas/sugeridas y comentarios de un perfil (CU-03, REQ-02). *@
 @model Edible.Web.ViewModels.PerfilExtrasViewModel
 @{
     var propio = Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User) == Model.UsuarioId;
-    var posesivo = propio ? "Tus" : "Sus";
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-xl-9 d-flex flex-column gap-4">
-        @if (Model.EsChef)
-        {
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-body d-flex justify-content-between align-items-center">
-                    <h2 class="h5 mb-0">@(propio ? "Mis recetas" : "Recetas publicadas")</h2>
-                    @if (propio)
-                    {
-                        <a class="btn btn-sm btn-primary" asp-controller="Receta" asp-action="Create">Nueva receta</a>
-                    }
-                </div>
-                <div class="card-body p-0">
-                    @if (Model.Publicadas.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">Todavía no hay recetas publicadas.</p>
-                    }
-                    else
-                    {
-                        <partial name="_RecetaMiniList" model="Model.Publicadas" />
-                    }
-                </div>
-            </div>
-        }
-
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body">
-                <h2 class="h5 mb-0">Recetas guardadas</h2>
-            </div>
-            <div class="card-body p-0">
-                @if (Model.Guardadas.Count == 0)
-                {
-                    <p class="text-body-secondary small m-3">Todavía no has guardado ninguna receta.</p>
-                }
-                else
-                {
-                    <partial name="_RecetaMiniList" model="Model.Guardadas" />
-                }
-            </div>
+<div class="edible-home-sections edible-profile-sections">
+    <section class="edible-home-section" data-carousel-section aria-labelledby="profile-recipes-title">
+        <div class="edible-home-section-head">
+            <h2 id="profile-recipes-title">Recetas creadas</h2>
+            @if (propio && Model.EsChef)
+            {
+                <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="Create">Crear receta</a>
+            }
         </div>
-
-        @if (!Model.EsChef)
+        @if (Model.Publicadas.Count == 0)
         {
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-body">
-                    <h2 class="h5 mb-0">@posesivo comentarios publicados</h2>
-                </div>
-                <div class="card-body p-0">
-                    @if (Model.Comentarios.Count == 0)
-                    {
-                        <p class="text-body-secondary small m-3">Todavía no hay comentarios.</p>
-                    }
-                    else
-                    {
-                        <div class="list-group list-group-flush">
-                            @foreach (var comentario in Model.Comentarios)
-                            {
-                                <a class="list-group-item list-group-item-action" asp-controller="Receta" asp-action="Details" asp-route-id="@comentario.RecetaId">
-                                    <div class="d-flex justify-content-between gap-2">
-                                        <div class="fw-semibold">@comentario.Titulo <span class="text-body-secondary fw-normal">en @comentario.RecetaNombre</span></div>
-                                        <div class="text-nowrap">
-                                            <span class="badge text-bg-warning"><i class="bi bi-star-fill" aria-hidden="true"></i> @comentario.Valoracion/5</span>
-                                            @if (comentario.TieneImagen)
-                                            {
-                                                <span class="badge text-bg-secondary">con foto</span>
-                                            }
-                                        </div>
-                                    </div>
-                                    @if (!string.IsNullOrEmpty(comentario.Extracto))
-                                    {
-                                        <div class="small text-body-secondary">@comentario.Extracto</div>
-                                    }
-                                </a>
-                            }
-                        </div>
-                    }
-                </div>
+            <div class="edible-home-empty">
+                <p>@(Model.EsChef ? "Todavía no ha publicado recetas." : "Este usuario todavía no ha creado recetas.")</p>
             </div>
         }
-    </div>
+        else
+        {
+            <partial name="_RecetaCarousel" model="Model.Publicadas" />
+        }
+    </section>
+
+    <section class="edible-home-section" aria-labelledby="profile-comments-title">
+        <div class="edible-home-section-head">
+            <h2 id="profile-comments-title">@(propio ? "Mis comentarios" : $"Comentarios de {Model.Nombre}")</h2>
+        </div>
+        @if (Model.Comentarios.Count == 0)
+        {
+            <div class="edible-home-empty">
+                <p>Todavía no hay comentarios publicados.</p>
+            </div>
+        }
+        else
+        {
+            <div class="edible-profile-comments">
+                @foreach (var comentario in Model.Comentarios)
+                {
+                    <a class="edible-profile-comment" asp-controller="Receta" asp-action="Details" asp-route-id="@comentario.RecetaId">
+                        <div class="edible-profile-comment-heading">
+                            <strong>@comentario.Titulo</strong>
+                            <span class="edible-profile-comment-rating"><i class="bi bi-star-fill" aria-hidden="true"></i> @comentario.Valoracion/5</span>
+                        </div>
+                        <span class="edible-profile-comment-recipe">
+                            <i class="bi bi-journal-text" aria-hidden="true"></i> En la receta: @comentario.RecetaNombre
+                        </span>
+                        @if (!string.IsNullOrWhiteSpace(comentario.Extracto))
+                        {
+                            <span class="edible-profile-comment-excerpt">@comentario.Extracto</span>
+                        }
+                    </a>
+                }
+            </div>
+        }
+    </section>
 </div>

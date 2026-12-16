@@ -9,6 +9,7 @@ public sealed class UsuarioViewModel : IValidatableObject
     public int Id { get; set; }
 
     [Required(ErrorMessage = "Debes indicar {0}.")]
+    [StringLength(60, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 60 caracteres.")]
     public string Name { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Debes indicar {0}.")]

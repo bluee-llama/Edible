@@ -12,7 +12,8 @@
             <p class="edible-login-intro mb-0">Únete a Edible y descubre nuevas recetas.</p>
         </div>
 
-        <form asp-action="Register" method="post">
+        <form asp-action="Register" method="post" data-username-availability
+              data-name-check-url="@Url.Action("ComprobarNombre", "Usuario")">
             @Html.AntiForgeryToken()
             @if (!ViewData.ModelState.IsValid)
             {
@@ -21,8 +22,9 @@
             <div class="mb-3">
                 <label asp-for="Name" class="form-label edible-login-label">Nombre</label>
                 <input asp-for="Name" autocomplete="name" placeholder="Tu nombre"
-                       class="form-control edible-login-input" />
+                       class="form-control edible-login-input" data-username-input />
                 <span asp-validation-for="Name" class="text-danger small"></span>
+                <span class="form-text" data-username-message aria-live="polite"></span>
             </div>
 
             <div class="mb-3">
@@ -84,4 +86,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/username-availability.js" asp-append-version="true"></script>
 }

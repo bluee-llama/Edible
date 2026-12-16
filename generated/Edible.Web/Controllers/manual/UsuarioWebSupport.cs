@@ -142,25 +142,42 @@ public static class UsuarioWebSupport
     }
 
     /// <summary>
-    /// Datos de un perfil. Con <paramref name="incluirPrivado"/> se añaden las recetas guardadas y los
-    /// comentarios del usuario (solo para el propio usuario o un Administrador). Null si no existe.
+    /// Datos de un perfil. Los comentarios se exponen en perfiles públicos; con
+    /// <paramref name="incluirPrivado"/> también se incluyen las recetas guardadas. Null si no existe.
     /// </summary>
     public static async Task<PerfilExtrasViewModel?> BuildPerfilAsync(IServiceProvider services, int usuarioId, bool incluirPrivado)
+        => await BuildPerfilAsync(services, usuarioId, incluirPrivado, viewerId: null);
+
+    public static async Task<PerfilExtrasViewModel?> BuildPerfilAsync(
+        IServiceProvider services,
+        int usuarioId,
+        bool incluirPrivado,
+        int? viewerId)
     {
         var factory = services.GetRequiredService<IUnitOfWorkFactory>();
 
         await using var unitOfWork = factory.Create();
         var usuario = await unitOfWork.UsuarioRepository.ReadAsync(usuarioId);
         if (usuario is null) return null;
+        var (followers, following) = await unitOfWork.UsuarioRepository.ReadFollowCountsAsync(usuarioId);
+        var sigueAlUsuario = viewerId is int followerId &&
+            followerId != usuarioId &&
+            await unitOfWork.UsuarioRepository.IsFollowingAsync(followerId, usuarioId);
 
         var model = new PerfilExtrasViewModel
         {
             UsuarioId = usuario.Id,
             Nombre = usuario.Name,
+            Descripcion = usuario.Descripcion,
+            FotoPerfil = usuario.FotoPerfil,
             Publico = usuario.Publico,
             Dieta = usuario.Dieta,
             EsChef = usuario is Chef,
-            IncluyePrivado = incluirPrivado
+            IncluyePrivado = incluirPrivado,
+            SeguidoresCount = followers,
+            SeguidosCount = following,
+            PuedeSeguir = viewerId is int && viewerId != usuarioId && usuario.Publico && !sigueAlUsuario,
+            SigueAlUsuario = sigueAlUsuario
         };
 
         if (model.EsChef)
@@ -173,11 +190,14 @@ public static class UsuarioWebSupport
                 .ToList();
         }
 
-        if (incluirPrivado)
+        if (incluirPrivado || usuario.Publico)
         {
-            model.Guardadas = (await unitOfWork.RecetaRepository.ReadGuardadasAsync(usuarioId))
-                .Select(ToResumen)
-                .ToList();
+            if (incluirPrivado)
+            {
+                model.Guardadas = (await unitOfWork.RecetaRepository.ReadGuardadasAsync(usuarioId))
+                    .Select(ToResumen)
+                    .ToList();
+            }
 
             var comentarios = await unitOfWork.ComentarioRepository.ReadAllAsync();
             model.Comentarios = comentarios
