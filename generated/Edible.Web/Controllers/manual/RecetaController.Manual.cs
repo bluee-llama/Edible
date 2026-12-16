@@ -8,6 +8,7 @@ using Edible.Web.Assemblers;
 
 using Edible.Domain.Enums;
 using Edible.Application.Exceptions;
+using Edible.Web.Utils.Security;
 /*PROTECTED REGION END*/
 
 namespace Edible.Web.Controllers;
@@ -100,6 +101,20 @@ public partial class RecetaController
         if (!int.TryParse(Request.Form["p_usuario_oid"].ToString(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var usuarioOid) || usuarioOid <= 0)
         {
             TempData["Error"] = "Selecciona el usuario con el que quieres compartir la receta.";
+            return RedirectToAction(nameof(Details), new { id = p_oid });
+        }
+
+        var remitenteId = User.GetUsuarioId();
+        if (remitenteId is not int actualId)
+        {
+            return Challenge();
+        }
+
+        await using var seguimientoUnitOfWork = _formUnitOfWorkFactory.Create();
+        var puedeCompartir = await seguimientoUnitOfWork.UsuarioRepository.IsFollowingAsync(actualId, usuarioOid);
+        if (!puedeCompartir)
+        {
+            TempData["Error"] = "Solo puedes compartir recetas con personas que sigues.";
             return RedirectToAction(nameof(Details), new { id = p_oid });
         }
 

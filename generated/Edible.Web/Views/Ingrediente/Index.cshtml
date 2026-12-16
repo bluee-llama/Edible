@@ -19,44 +19,40 @@
     <div class="card-body p-0">
     @if (Model.Any())
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 admin-table">
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Id)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Nombre)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.UnidadMedida)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Tipo)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Calorias)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.G_proteinas)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.G_carbohidratos)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.G_grasas)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.G_racion)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Alergenos)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.DietaEspecial)</th>
-                        <th scope="col" class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
+        <div class="ingredient-admin-list">
                 @foreach (var item in Model)
                 {
-                    <tr>
-                            <td>@Html.DisplayFor(modelItem => item.Id)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
-                            <td>@Html.DisplayFor(modelItem => item.UnidadMedida)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Tipo)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Calorias)</td>
-                            <td>@Html.DisplayFor(modelItem => item.G_proteinas)</td>
-                            <td>@Html.DisplayFor(modelItem => item.G_carbohidratos)</td>
-                            <td>@Html.DisplayFor(modelItem => item.G_grasas)</td>
-                            <td>@Html.DisplayFor(modelItem => item.G_racion)</td>
-                            <td>@string.Join(", ", item.Alergenos)</td>
-                            <td>@string.Join(", ", item.DietaEspecial)</td>
-                            <td class="text-end text-nowrap"><partial name="_AdminRecordActions" model="item.Id" /></td>
-                    </tr>
+                    <article class="ingredient-admin-row">
+                        <div class="ingredient-admin-heading">
+                            <div class="ingredient-admin-name">
+                                <h2 class="h6 mb-0">@item.Nombre</h2>
+                                <span class="text-body-secondary small">ID @item.Id</span>
+                            </div>
+                            <partial name="_AdminRecordActions" model="item.Id" />
+                        </div>
+                        <div class="ingredient-admin-details">
+                            <div class="ingredient-admin-detail">
+                                <span class="ingredient-admin-label">Tipo y unidad</span>
+                                <strong>@item.Tipo · @item.UnidadMedida</strong>
+                            </div>
+                            <div class="ingredient-admin-detail">
+                                <span class="ingredient-admin-label">Nutrición</span>
+                                <div class="ingredient-admin-nutrition">
+                                    <span><strong>@(item.Calorias?.ToString() ?? "—")</strong> kcal</span>
+                                    <span><strong>@(item.G_proteinas?.ToString("0.##") ?? "—")</strong> g proteína</span>
+                                    <span><strong>@(item.G_carbohidratos?.ToString("0.##") ?? "—")</strong> g carbohidratos</span>
+                                    <span><strong>@(item.G_grasas?.ToString("0.##") ?? "—")</strong> g grasas</span>
+                                    <span><strong>@(item.G_racion?.ToString("0.##") ?? "—")</strong> g ración</span>
+                                </div>
+                            </div>
+                            <div class="ingredient-admin-detail ingredient-admin-tags">
+                                <span class="ingredient-admin-label">Alérgenos y dieta</span>
+                                <span><strong>Alérgenos:</strong> @(item.Alergenos?.Any() == true ? string.Join(", ", item.Alergenos) : "Ninguno")</span>
+                                <span><strong>Dieta:</strong> @(item.DietaEspecial?.Any() == true ? string.Join(", ", item.DietaEspecial) : "Ninguna")</span>
+                            </div>
+                        </div>
+                    </article>
                 }
-                </tbody>
-            </table>
         </div>
     }
     else

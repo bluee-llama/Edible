@@ -11,13 +11,13 @@
         ?? string.Empty;
 }
 
-<section class="edible-pantry-page" aria-labelledby="edit-compra-title">
+<section class="edible-pantry-page @(esAdmin ? "admin-edit" : "")" aria-labelledby="edit-compra-title">
     <div class="pantry-form-shell">
         <div class="pantry-form-card">
             <div class="pantry-form-header">
                 <div>
                     <h1 id="edit-compra-title">Editar producto</h1>
-                    <p>Actualiza la cantidad o el estado de compra de este producto en tu lista.</p>
+                    <p>@(esAdmin ? "Administra este producto y sus listas asociadas." : "Actualiza la cantidad o el estado de compra de este producto en tu lista.")</p>
                 </div>
                 <a asp-action="Index" class="pantry-icon-btn" title="Cerrar" aria-label="Volver a la lista de la compra">
                     <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -28,9 +28,12 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="Id" />
                 <div class="pantry-form-body">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-0" role="alert"></div>
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-0" role="alert"></div>
+                    }
 
-                    <div>
+                    <div class="admin-edit-field-wide">
                         <label for="producto-search" class="pantry-field-label">Producto</label>
                         <div class="pantry-autocomplete" data-pantry-autocomplete>
                             <input type="hidden" asp-for="IngredienteCatalogoId" data-ac-hidden />

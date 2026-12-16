@@ -153,6 +153,20 @@ public sealed class UsuarioRepository : RepositoryBase<Usuario>, IUsuarioReposit
         return counts is null ? (0, 0) : (counts.Followers, counts.Following);
     }
 
+    public async Task<IReadOnlyList<Usuario>> ReadFollowersAsync(int userId) =>
+        await DbContext.Set<Usuario>()
+            .Where(user => user.Id == userId)
+            .SelectMany(user => user.Seguidores)
+            .OrderBy(user => user.Name)
+            .ToListAsync();
+
+    public async Task<IReadOnlyList<Usuario>> ReadFollowingAsync(int userId) =>
+        await DbContext.Set<Usuario>()
+            .Where(user => user.Id == userId)
+            .SelectMany(user => user.Seguidos)
+            .OrderBy(user => user.Name)
+            .ToListAsync();
+
     public Task<bool> IsFollowingAsync(int followerId, int followedId) =>
         DbContext.Set<Usuario>()
             .Where(user => user.Id == followerId)

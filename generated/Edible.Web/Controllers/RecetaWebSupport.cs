@@ -92,14 +92,15 @@ public static class RecetaWebSupport
         return cocinables.Any(receta => receta.Id == recetaId);
     }
 
-    /// <summary>Posibles destinatarios al compartir una receta: todos menos el usuario actual y el autor.</summary>
+    /// <summary>Posibles destinatarios al compartir una receta: perfiles seguidos por el usuario actual, excepto el autor.</summary>
     public static async Task<List<SelectListItem>> LoadUsuarioOptionsAsync(IUnitOfWorkFactory factory, ClaimsPrincipal user, int? autorId)
     {
         await using var unitOfWork = factory.Create();
         var actual = CurrentUserId(user);
-        var usuarios = await unitOfWork.UsuarioRepository.ReadAllAsync();
+        if (actual is not int actualId) return new List<SelectListItem>();
+        var usuarios = await unitOfWork.UsuarioRepository.ReadFollowingAsync(actualId);
         return usuarios
-            .Where(usuario => usuario.Id != actual && usuario.Id != autorId)
+            .Where(usuario => usuario.Id != autorId && usuario.Publico)
             .OrderBy(usuario => usuario.Name)
             .Select(usuario => new SelectListItem
             {

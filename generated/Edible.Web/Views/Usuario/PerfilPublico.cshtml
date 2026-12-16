@@ -69,8 +69,12 @@
                 </p>
 
                 <div class="edible-profile-stats" aria-label="Seguidores y seguidos">
-                    <span><strong>@Model.SeguidoresCount</strong> seguidores</span>
-                    <span><strong>@Model.SeguidosCount</strong> seguidos</span>
+                    <a asp-controller="Usuario" asp-action="Relaciones" asp-route-id="@Model.UsuarioId" asp-route-pestaña="seguidores">
+                        <strong>@Model.SeguidoresCount</strong> seguidores
+                    </a>
+                    <a asp-controller="Usuario" asp-action="Relaciones" asp-route-id="@Model.UsuarioId" asp-route-pestaña="seguidos">
+                        <strong>@Model.SeguidosCount</strong> seguidos
+                    </a>
                 </div>
 
                 <div class="edible-profile-actions">

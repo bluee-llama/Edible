@@ -5,18 +5,21 @@
     ViewData["Title"] = "Editar";
 }
 
-<div class="row justify-content-center">
+<div class="row justify-content-center admin-edit">
     <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm admin-edit-card">
             <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Editar</span>
+                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Edición administrativa</span>
                 <h1 class="h3 mb-1">Comentario</h1>
-                <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios.</p>
+                <p class="text-body-secondary mb-0">Modifica el comentario, la valoración y sus relaciones.</p>
             </div>
             <form asp-action="Edit" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
+                <div class="card-body p-4 admin-edit-fields">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
+                    }
                     <input type="hidden" asp-for="Id" />
         <div class="mb-3">
             <label asp-for="User_id" class="form-label"></label>
@@ -33,7 +36,7 @@
             <input asp-for="Titulo" class="form-control" />
             <span asp-validation-for="Titulo" class="text-danger"></span>
         </div>
-        <div class="mb-3">
+        <div class="mb-3 admin-edit-field-wide">
             <label asp-for="Contenido" class="form-label"></label>
             <textarea asp-for="Contenido" class="form-control" rows="4"></textarea>
             <span asp-validation-for="Contenido" class="text-danger"></span>
@@ -57,7 +60,7 @@
             <select asp-for="RecetaId" asp-items="Model.RecetaOptions" class="form-select"><option value="">Selecciona...</option></select>
             <span asp-validation-for="RecetaId" class="text-danger"></span>
         </div>
-        <div class="mb-3"><p class="form-label">Imagen actual</p>
+        <div class="mb-3 admin-edit-field-wide"><p class="form-label">Imagen actual</p>
 @if (!string.IsNullOrWhiteSpace(Model.Imagen))
                 {
                     <img src="@Url.Content("~/" + Model.Imagen.TrimStart('/'))" alt="@Html.DisplayNameFor(model => model.Imagen)" class="img-thumbnail img-fluid" style="max-width: 320px; max-height: 240px;" />

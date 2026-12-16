@@ -3,6 +3,7 @@
 
 @{
     var isEditing = ViewData["IsEditing"] is true;
+    var isAdminEditing = isEditing && User.IsInRole("Administrador");
     var ingredientsJson = JsonSerializer.Serialize(Model.IngredienteOptions.Select(option =>
     {
         var id = Convert.ToInt32(option.Value, System.Globalization.CultureInfo.InvariantCulture);
@@ -11,7 +12,7 @@
     }));
 }
 
-<div class="create-recipe-page" id="create-recipe-page"
+<div class="create-recipe-page @(isAdminEditing ? "admin-edit" : "")" id="create-recipe-page"
      data-ingredients="@ingredientsJson"
      data-max-file-size="5242880">
     <form asp-action="@(isEditing ? "Edit" : "Create")"
@@ -40,9 +41,9 @@
                     <i class="bi bi-arrow-left" aria-hidden="true"></i>
                 </a>
                 <div>
-                    <span class="create-recipe-eyebrow">@(isEditing ? "Actualiza tus sabores" : "Comparte algo delicioso")</span>
-                    <h1>@(isEditing ? "Edita tu receta" : "Crea una receta")</h1>
-                    <p>@(isEditing ? "Modifica los detalles y guarda los cambios." : "Completa los detalles y comparte tu receta con la comunidad.")</p>
+                    <span class="create-recipe-eyebrow">@(isAdminEditing ? "Administración · Recetas" : isEditing ? "Actualiza tus sabores" : "Comparte algo delicioso")</span>
+                    <h1>@(isAdminEditing ? "Editar receta" : isEditing ? "Edita tu receta" : "Crea una receta")</h1>
+                    <p>@(isAdminEditing ? "Actualiza la información, los ingredientes y los pasos de esta receta." : isEditing ? "Modifica los detalles y guarda los cambios." : "Completa los detalles y comparte tu receta con la comunidad.")</p>
                 </div>
             </header>
 

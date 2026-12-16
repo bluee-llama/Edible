@@ -65,4 +65,45 @@ public partial class UsuarioController
         TempData["Success"] = "Has dejado de seguir este perfil.";
         return RedirectToAction(nameof(PerfilPublico), new { id });
     }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Relaciones(int id, string? pestaña = "seguidores")
+    {
+        await using var unitOfWork = _formUnitOfWorkFactory.Create();
+        var perfil = await unitOfWork.UsuarioRepository.ReadAsync(id);
+        if (perfil is null) return NotFound();
+        if (!perfil.Publico && !User.CanManageUsuario(id) && User.GetUsuarioId() != id)
+            return NotFound();
+
+        var seguidores = await unitOfWork.UsuarioRepository.ReadFollowersAsync(id);
+        var seguidos = await unitOfWork.UsuarioRepository.ReadFollowingAsync(id);
+        var modo = string.Equals(pestaña, "seguidos", StringComparison.OrdinalIgnoreCase)
+            ? "seguidos"
+            : "seguidores";
+
+        var model = new Edible.Web.ViewModels.RelacionesViewModel
+        {
+            UsuarioId = id,
+            Nombre = perfil.Name,
+            FotoPerfil = perfil.FotoPerfil,
+            PestañaActiva = modo,
+            Seguidores = seguidores.Where(usuario => usuario.Publico).Select(usuario => new Edible.Web.ViewModels.RelacionUsuarioViewModel
+            {
+                Id = usuario.Id,
+                Nombre = usuario.Name,
+                FotoPerfil = usuario.FotoPerfil,
+                EsChef = usuario is Edible.Domain.Entities.Chef
+            }).ToList(),
+            Seguidos = seguidos.Where(usuario => usuario.Publico).Select(usuario => new Edible.Web.ViewModels.RelacionUsuarioViewModel
+            {
+                Id = usuario.Id,
+                Nombre = usuario.Name,
+                FotoPerfil = usuario.FotoPerfil,
+                EsChef = usuario is Edible.Domain.Entities.Chef
+            }).ToList()
+        };
+
+        return View(model);
+    }
 }
