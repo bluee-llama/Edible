@@ -185,7 +185,7 @@ Hay emojis Unicode repartidos en **8 archivos** (que se renderizan distinto seg�
 
 ---
 
-## 8. Al pulsar que algo está comprado, que no se actualice la página
+## 8. ✅ RESUELTO  Al pulsar que algo está comprado, que no se actualice la página
 
 ### Qué ocurre exactamente (causa raíz)
 - En [Views/IngredienteCompra/Index.cshtml](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/IngredienteCompra/Index.cshtml#L97-L105) y [L172-L180](file:///c:/Users/legna/Documents/DSM/Edible/generated/Edible.Web/Views/IngredienteCompra/Index.cshtml#L172-L180), marcar/desmarcar comprado es un `<form method="post">` tradicional.
@@ -203,7 +203,7 @@ Hay emojis Unicode repartidos en **8 archivos** (que se renderizan distinto seg�
 
 ---
 
-## 9. Que la lista de compra no se separe en comprados y no comprados, todo en la misma lista
+## 9. ✅ RESUELTO  Que la lista de compra no se separe en comprados y no comprados, todo en la misma lista
 
 ### Qué ocurre exactamente (causa raíz)
 La separación ocurre en **dos sitios**:

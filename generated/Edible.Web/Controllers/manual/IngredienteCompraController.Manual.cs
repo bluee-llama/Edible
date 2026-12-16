@@ -27,6 +27,9 @@ public partial class IngredienteCompraController
     private int? CurrentUserId =>
         Edible.Web.Utils.Security.HariaWebUserExtensions.GetUsuarioId(User);
 
+    private bool IsAjaxRequest =>
+        Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
     private async Task<(int? NeveraId, int? ListaCompraId)> GetCurrentUserNeveraAndListaAsync(
         Edible.Application.Abstractions.IUnitOfWork? existingUow = null)
     {
@@ -68,6 +71,9 @@ public partial class IngredienteCompraController
 
         if (!ModelState.IsValid)
         {
+            if (IsAjaxRequest)
+                return BadRequest(new { ok = false, error = "Identificador de ingrediente de compra no válido." });
+
             TempData["Error"] = "Identificador de ingrediente de compra no válido.";
             return RedirectToAction(nameof(Index));
         }
@@ -79,10 +85,27 @@ public partial class IngredienteCompraController
             if (!await CanAccessCompraItemAsync(entity)) return Forbid();
 
             await _ingredienteCompraService.MarcarCompradoAsync(p_oid);
+            if (IsAjaxRequest)
+            {
+                var (pendientes, comprados) = await GetVisibleCompraCountsAsync();
+                return Json(new
+                {
+                    ok = true,
+                    id = p_oid,
+                    comprado = true,
+                    nextAction = Url.Action(nameof(DesmarcarComprado)),
+                    pendientes,
+                    comprados
+                });
+            }
+
             TempData["Success"] = "Producto marcado como comprado.";
         }
         catch (ModelException error)
         {
+            if (IsAjaxRequest)
+                return BadRequest(new { ok = false, error = error.InnerException?.Message ?? error.Message });
+
             TempData["Error"] = error.InnerException?.Message ?? error.Message;
         }
 
@@ -100,6 +123,9 @@ public partial class IngredienteCompraController
 
         if (!ModelState.IsValid)
         {
+            if (IsAjaxRequest)
+                return BadRequest(new { ok = false, error = "Identificador de ingrediente de compra no válido." });
+
             TempData["Error"] = "Identificador de ingrediente de compra no válido.";
             return RedirectToAction(nameof(Index));
         }
@@ -111,15 +137,46 @@ public partial class IngredienteCompraController
             if (!await CanAccessCompraItemAsync(entity)) return Forbid();
 
             await _ingredienteCompraService.DesmarcarCompradoAsync(p_oid);
+            if (IsAjaxRequest)
+            {
+                var (pendientes, comprados) = await GetVisibleCompraCountsAsync();
+                return Json(new
+                {
+                    ok = true,
+                    id = p_oid,
+                    comprado = false,
+                    nextAction = Url.Action(nameof(MarcarComprado)),
+                    pendientes,
+                    comprados
+                });
+            }
+
             TempData["Success"] = "Producto desmarcado como pendiente de compra.";
         }
         catch (ModelException error)
         {
+            if (IsAjaxRequest)
+                return BadRequest(new { ok = false, error = error.InnerException?.Message ?? error.Message });
+
             TempData["Error"] = error.InnerException?.Message ?? error.Message;
         }
 
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
+    }
+
+    private async Task<(int Pendientes, int Comprados)> GetVisibleCompraCountsAsync()
+    {
+        var entities = await _ingredienteCompraService.ReadAllAsync();
+        if (!IsAdministrador)
+        {
+            var (_, listaId) = await GetCurrentUserNeveraAndListaAsync();
+            entities = entities
+                .Where(entity => listaId is not null && entity.ListaCompra?.Id == listaId)
+                .ToList();
+        }
+
+        return (entities.Count(entity => !entity.Comprado), entities.Count(entity => entity.Comprado));
     }
 
     // ------------------------------------------------------------------

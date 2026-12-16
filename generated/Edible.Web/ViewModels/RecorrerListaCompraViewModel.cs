@@ -15,6 +15,6 @@ public sealed class RecorrerListaCompraViewModel
 
     public int TotalComprados => ItemsListaCompra.Count(i => i.Comprado);
 
-    public sealed record ItemCompraResumen(int Id, string IngredienteNombre, int Cantidad, string UnidadMedida, bool Comprado);
+    public sealed record ItemCompraResumen(int Id, string IngredienteNombre, int Cantidad, string UnidadMedida, bool Comprado, string? EfectoPrevisto);
     public sealed record ItemNeveraResumen(int Id, string IngredienteNombre, int Cantidad, string UnidadMedida, DateTime FechaCaducidad);
 }

@@ -64,20 +64,32 @@ public partial class NeveraController
             return RedirectToAction(nameof(RecorrerListaCompra));
         }
 
+        var productosVolcados = 0;
         var volcadoCompletado = false;
         try
         {
+            await using (var formUnitOfWork = _formUnitOfWorkFactory.Create())
+            {
+                var listaUsuario = (await formUnitOfWork.ListaCompraRepository.ReadAllAsync())
+                    .FirstOrDefault(lista => lista.Usuario?.Id == p_usuario_oid);
+                var ingredientesCompra = await formUnitOfWork.IngredienteCompraRepository.ReadAllAsync();
+                productosVolcados = ingredientesCompra.Count(item =>
+                    listaUsuario is not null &&
+                    item.ListaCompra?.Id == listaUsuario.Id &&
+                    item.Comprado);
+            }
+
             await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
             var useCase = new Edible.Application.UseCases.Nevera.NeveraUseCase(unitOfWork);
             var nevera = await useCase.RecorrerListaCompraAsync(p_usuario_oid);
             if (IsAdministrador)
             {
-                TempData["Success"] = $"Se han volcado los ingredientes comprados a la nevera #{nevera.Id} y se han eliminado de la lista de la compra.";
+                TempData["Success"] = $"Se han volcado {productosVolcados} productos a la nevera #{nevera.Id} y se han eliminado de la lista de la compra.";
             }
             else
             {
                 volcadoCompletado = true;
-                TempData["VolcadoCompletado"] = true;
+                TempData["Success"] = $"Se han volcado {productosVolcados} productos a tu nevera.";
             }
         }
         catch (ModelException error)
@@ -86,7 +98,7 @@ public partial class NeveraController
         }
 
         if (volcadoCompletado)
-            return RedirectToAction(nameof(VolcadoCompletado));
+            return RedirectToAction("Index", "IngredienteNevera");
 
         return RedirectToAction(nameof(RecorrerListaCompra), IsAdministrador ? new { usuarioId = p_usuario_oid } : null);
     /*PROTECTED REGION END*/
@@ -135,24 +147,20 @@ public partial class NeveraController
             if (listaId is int lid)
             {
                 var itemsCompra = await unitOfWork.IngredienteCompraRepository.ReadAllAsync();
-                model.ItemsListaCompra = itemsCompra
+                var comprasUsuario = itemsCompra
                     .Where(i => i.ListaCompra?.Id == lid)
-                    .OrderByDescending(i => i.Comprado)
-                    .ThenBy(i => i.IngredienteCatalogo?.Nombre)
-                    .Select(i => new RecorrerListaCompraViewModel.ItemCompraResumen(
-                        i.Id,
-                        i.IngredienteCatalogo?.Nombre ?? $"#{i.Id}",
-                        i.Cantidad,
-                        i.IngredienteCatalogo?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos,
-                        i.Comprado))
+                    .OrderBy(i => i.IngredienteCatalogo?.Nombre)
+                    .ThenBy(i => i.Id)
                     .ToList();
-            }
 
-            if (neveraId is int nid)
-            {
-                var itemsNevera = await unitOfWork.IngredienteNeveraRepository.ReadAllAsync();
-                model.ItemsNevera = itemsNevera
-                    .Where(i => i.Nevera?.Id == nid)
+                var stockNevera = neveraId is int compraNeveraId
+                    ? (await unitOfWork.IngredienteNeveraRepository.ReadAllAsync())
+                        .Where(i => i.Nevera?.Id == compraNeveraId)
+                        .ToList()
+                    : new List<Edible.Domain.Entities.IngredienteNevera>();
+
+                model.ItemsListaCompra = BuildCompraSummaries(comprasUsuario, stockNevera);
+                model.ItemsNevera = stockNevera
                     .OrderBy(i => i.FechaCaducidad)
                     .Select(i => new RecorrerListaCompraViewModel.ItemNeveraResumen(
                         i.Id,
@@ -163,5 +171,59 @@ public partial class NeveraController
                     .ToList();
             }
         }
+    }
+
+    private static List<RecorrerListaCompraViewModel.ItemCompraResumen> BuildCompraSummaries(
+        List<IngredienteCompra> compras,
+        List<IngredienteNevera> stockNevera)
+    {
+        var hoy = DateTime.Today;
+        var cantidadesProyectadas = new Dictionary<int, int>();
+        var nuevosPorIngrediente = new Dictionary<int, int>();
+
+        return compras.Select(compra =>
+        {
+            string? efectoPrevisto = null;
+            if (compra.Comprado)
+            {
+                var ingredienteId = compra.IngredienteCatalogo?.Id;
+                var existente = ingredienteId is int id
+                    ? stockNevera
+                        .Where(item => item.IngredienteCatalogo?.Id == id && item.FechaCaducidad.Date >= hoy)
+                        .OrderByDescending(item => item.FechaCaducidad)
+                        .FirstOrDefault()
+                    : null;
+
+                if (existente is not null)
+                {
+                    var cantidadActual = cantidadesProyectadas.TryGetValue(existente.Id, out var proyectada)
+                        ? proyectada
+                        : existente.Cantidad;
+                    var total = cantidadActual + compra.Cantidad;
+                    cantidadesProyectadas[existente.Id] = total;
+                    efectoPrevisto = $"+{compra.Cantidad} → total {total}";
+                }
+                else if (ingredienteId is int idNuevo && nuevosPorIngrediente.TryGetValue(idNuevo, out var cantidadNueva))
+                {
+                    var total = cantidadNueva + compra.Cantidad;
+                    nuevosPorIngrediente[idNuevo] = total;
+                    efectoPrevisto = $"+{compra.Cantidad} → total {total}";
+                }
+                else
+                {
+                    if (ingredienteId is int idSinStock)
+                        nuevosPorIngrediente[idSinStock] = compra.Cantidad;
+                    efectoPrevisto = $"Nuevo · caduca {hoy.AddDays(7):dd/MM/yyyy}";
+                }
+            }
+
+            return new RecorrerListaCompraViewModel.ItemCompraResumen(
+                compra.Id,
+                compra.IngredienteCatalogo?.Nombre ?? $"#{compra.Id}",
+                compra.Cantidad,
+                compra.IngredienteCatalogo?.UnidadMedida ?? Edible.Domain.UnidadMedidaIngrediente.Gramos,
+                compra.Comprado,
+                efectoPrevisto);
+        }).ToList();
     }
 }

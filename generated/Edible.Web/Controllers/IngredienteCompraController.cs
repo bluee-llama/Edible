@@ -41,11 +41,13 @@ public partial class IngredienteCompraController : Controller
         {
             var (_, myListaId) = await GetCurrentUserNeveraAndListaAsync();
             entities = entities
-                .Where(e => e.ListaCompra?.Id == myListaId)
-                .OrderBy(e => e.Comprado)
-                .ThenBy(e => e.IngredienteCatalogo?.Nombre)
+                .Where(e => myListaId is not null && e.ListaCompra?.Id == myListaId)
                 .ToList();
         }
+        entities = entities
+            .OrderBy(e => e.IngredienteCatalogo?.Nombre)
+            .ThenBy(e => e.Id)
+            .ToList();
         return View(entities.Select(IngredienteCompraAssembler.ToViewModel).ToList());
     /*PROTECTED REGION END*/
     }

@@ -4,13 +4,15 @@
 @{
     var esAdmin = User.IsInRole("Administrador");
     var culturaEs = CultureInfo.GetCultureInfo("es-ES");
+    var hoy = DateTime.Today;
+    var limiteCerca = hoy.AddDays(3);
     ViewData["Title"] = esAdmin ? "Volcar lista de la compra a nevera" : "Volcar comprados a mi nevera";
 }
 
 <section class="edible-pantry-page" aria-labelledby="volcar-title">
     <header class="pantry-header">
         <div class="pantry-title-group">
-            <h1 id="volcar-title">@(esAdmin ? "Volcar lista de la compra" : "Volcar a mi nevera")</h1>
+            <h1 id="volcar-title">Volcar a mi nevera</h1>
             <span class="pantry-count-pill">
                 @Model.TotalComprados @(Model.TotalComprados == 1 ? "listo" : "listos")
             </span>
@@ -31,14 +33,15 @@
         <div class="pantry-form-body">
             <p class="mb-0 text-body-secondary">
                 @(esAdmin
-                    ? "Recorre la lista de la compra del usuario seleccionado, suma o añade a su nevera los productos marcados como comprados y los retira de la lista en una sola operación."
-                    : "Los productos que hayas marcado como comprados pasarán automáticamente al stock de tu nevera (sumándose si ya existen) y se retirarán de la lista.")
+                    ? "Los productos marcados como comprados se sumarán al lote vigente o se añadirán a la nevera del usuario seleccionado, y se retirarán de la lista."
+                    : "Los productos marcados como comprados se sumarán al lote vigente o se añadirán a tu nevera, y se retirarán de la lista.")
+                Los productos nuevos reciben una caducidad estimada de 7 días.
             </p>
 
             @if (esAdmin)
             {
                 <form method="get" asp-action="RecorrerListaCompra" class="row g-3 align-items-end">
-                    <div class="col-md-8">
+                    <div class="col-12">
                         <label for="usuarioId" class="pantry-field-label">Usuario</label>
                         <select id="usuarioId" name="usuarioId" class="form-select" onchange="this.form.submit()">
                             @foreach (var opt in Model.UsuarioOptions)
@@ -47,12 +50,20 @@
                             }
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <button type="submit" class="pantry-btn-secondary w-100">Ver estado</button>
-                    </div>
                 </form>
             }
         </div>
+
+        @if (Model.TotalComprados == 0)
+        {
+            <div class="pantry-form-body pt-0">
+                <p class="mb-2 text-body-secondary">Primero marca como comprados los productos que ya tienes en la lista.</p>
+                <a asp-controller="IngredienteCompra" asp-action="Index" class="pantry-btn-secondary">
+                    <i class="bi bi-basket2" aria-hidden="true"></i>
+                    <span>Ir a la lista de la compra</span>
+                </a>
+            </div>
+        }
 
         @if (Model.UsuarioId is int uid)
         {
@@ -62,7 +73,7 @@
                     <input type="hidden" name="p_usuario_oid" value="@uid" />
                     <button type="submit" class="pantry-btn-primary" disabled="@(Model.TotalComprados == 0)">
                         <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-                        <span>Volcar comprados a @(esAdmin ? "la nevera" : "mi nevera") (@Model.TotalComprados)</span>
+                        <span>Volcar a mi nevera (@Model.TotalComprados)</span>
                     </button>
                 </form>
                 <a asp-controller="IngredienteCompra" asp-action="Index" class="pantry-btn-secondary">Cancelar</a>
@@ -75,7 +86,7 @@
         <div class="pantry-list-card">
             <div class="pantry-compare-head">
                 <h2>1. @(esAdmin && Model.UsuarioNombre is not null ? $"Lista de {Model.UsuarioNombre}" : "Lista de la compra")</h2>
-                <p>Solo los productos marcados como comprados se pasarán a la nevera.</p>
+                <p>Comprueba el efecto de cada producto antes de confirmar el volcado.</p>
             </div>
             @if (Model.ItemsListaCompra.Count > 0)
             {
@@ -89,6 +100,7 @@
                                 @if (item.Comprado)
                                 {
                                     <span class="pantry-status-pill is-ok">Se volcará</span>
+                                    <span class="small text-body-secondary">@item.EfectoPrevisto</span>
                                 }
                                 else
                                 {
@@ -118,10 +130,16 @@
                 <ul class="pantry-list">
                     @foreach (var item in Model.ItemsNevera)
                     {
+                        var fecha = item.FechaCaducidad.Date;
+                        var esCaducado = fecha < hoy;
+                        var esCerca = !esCaducado && fecha <= limiteCerca;
+                        var estadoClase = esCaducado ? "is-expired" : (esCerca ? "is-soon" : "is-ok");
+                        var estadoTexto = esCaducado ? "Caducado" : (esCerca ? "Cerca" : "Perfecto");
                         <li class="pantry-compare-row">
                             <span class="fw-semibold">@item.IngredienteNombre</span>
                             <span class="pantry-compare-row-right">
                                 <span class="pantry-count-pill">@item.Cantidad @item.UnidadMedida</span>
+                                <span class="pantry-status-pill @estadoClase">@estadoTexto</span>
                                 <span class="small text-body-secondary">@item.FechaCaducidad.ToString("dd/MM/yyyy", culturaEs)</span>
                             </span>
                         </li>

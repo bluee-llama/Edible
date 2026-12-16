@@ -14,14 +14,14 @@
     <header class="pantry-header">
         <div class="pantry-title-group">
             <h1 id="lista-title">@(esAdmin ? "Listas de la compra" : "Lista de la compra")</h1>
-            <span class="pantry-count-pill" title="Productos en la lista">
+            <span class="pantry-count-pill" title="Productos pendientes" data-pending-count>
                 @pendientes.Count @(pendientes.Count == 1 ? "pendiente" : "pendientes")
             </span>
         </div>
         <div class="pantry-header-actions">
             <a asp-controller="Nevera" asp-action="RecorrerListaCompra" class="pantry-btn-secondary">
                 <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-                <span>Resumen de volcado</span>
+                <span>Volcar a mi nevera</span>
             </a>
             <a asp-action="Create" class="pantry-btn-primary pantry-desktop-create">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -33,13 +33,14 @@
     <div class="visually-hidden" data-qty-feedback role="status" aria-live="polite"></div>
 
     @* Banner de volcado rápido cuando hay productos marcados como comprados (CU-07 / REQ-12) *@
-    @if (!esAdmin && comprados.Count > 0 && currentUserId > 0)
+    @if (!esAdmin && currentUserId > 0)
     {
-        <div class="pantry-volcar-banner" role="region" aria-label="Volcar productos comprados a la nevera">
+        <div class="pantry-volcar-banner" role="region" aria-label="Volcar productos comprados a la nevera"
+             data-volcar-banner hidden="@(comprados.Count == 0)">
             <div class="pantry-volcar-copy">
                 <i class="bi bi-bag-check-fill" aria-hidden="true"></i>
                 <div>
-                    <strong>@comprados.Count @(comprados.Count == 1 ? "producto listo" : "productos listos") para tu nevera</strong>
+                    <strong data-volcar-count>@comprados.Count @(comprados.Count == 1 ? "producto listo" : "productos listos") para tu nevera</strong>
                     <span>Al volcar, se sumarán automáticamente a tu stock y se quitarán de esta lista.</span>
                 </div>
             </div>
@@ -48,7 +49,7 @@
                 <input type="hidden" name="p_usuario_oid" value="@currentUserId" />
                 <button type="submit" class="pantry-btn-primary">
                     <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-                    <span>Volcar a mi nevera (@comprados.Count)</span>
+                    <span data-volcar-button-label>Volcar a mi nevera (@comprados.Count)</span>
                 </button>
             </form>
         </div>
@@ -76,7 +77,7 @@
         @if (lista.Count > 0)
         {
             <div class="pantry-list-toolbar">
-                <span class="tabular-nums">
+                <span class="tabular-nums" data-shop-summary>
                     @pendientes.Count @(pendientes.Count == 1 ? "pendiente" : "pendientes") · @comprados.Count @(comprados.Count == 1 ? "comprado" : "comprados")
                 </span>
                 <button type="button" class="pantry-btn-tertiary py-1" id="lista-bulk-toggle-btn">
@@ -85,151 +86,73 @@
                 </button>
             </div>
 
-            @* Pendientes primero (Mockup "Lista") *@
-            @if (pendientes.Count > 0)
-            {
-                <ul class="pantry-list" aria-label="Productos pendientes de comprar">
-                    @foreach (var item in pendientes)
-                    {
-                        var nombre = item.IngredienteCatalogoLabel ?? $"Producto #{item.Id}";
-                        <li class="pantry-shop-row" data-shop-row>
-                            <input type="checkbox" class="pantry-checkbox" value="@item.Id"
-                                   data-bulk-check hidden aria-label="Seleccionar @nombre para eliminar" />
+            <ul class="pantry-list" aria-label="Productos de la lista de la compra">
+                @foreach (var item in lista)
+                {
+                    var nombre = item.IngredienteCatalogoLabel ?? $"Producto #{item.Id}";
+                    <li class="pantry-shop-row @(item.Comprado ? "is-bought" : "")" data-shop-row>
+                        <input type="checkbox" class="pantry-checkbox" value="@item.Id"
+                               data-bulk-check hidden aria-label="Seleccionar @nombre para eliminar" />
 
-                            <form asp-action="MarcarComprado" method="post" class="pantry-shop-check-form">
+                        <form asp-action="@(item.Comprado ? "DesmarcarComprado" : "MarcarComprado")"
+                              method="post" class="pantry-shop-check-form" data-shop-check-form data-shop-name="@nombre">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="p_oid" value="@item.Id" />
+                            <button type="submit" class="pantry-shop-check-btn @(item.Comprado ? "is-checked" : "")"
+                                    title="@(item.Comprado ? $"Desmarcar «{nombre}»" : $"Marcar «{nombre}» como comprado")"
+                                    aria-label="@(item.Comprado ? $"Desmarcar {nombre} como comprado" : $"Marcar {nombre} como comprado")">
+                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                            </button>
+                        </form>
+
+                        <div class="pantry-item-info">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="pantry-item-name">@nombre</a>
+                            @if (esAdmin)
+                            {
+                                <div class="pantry-item-meta">
+                                    <span>ID #@item.Id · Lista #@item.ListaCompraLabel · Nevera #@item.NeveraLabel</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre" data-qty-min="1">
+                            <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="p_oid" value="@item.Id" />
-                                <button type="submit" class="pantry-shop-check-btn"
-                                        title="Marcar «@nombre» como comprado"
-                                        aria-label="Marcar @nombre como comprado">
-                                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                <input type="hidden" name="delta" value="-1" />
+                                <button type="submit" class="pantry-stepper-btn" title="Restar 1"
+                                        aria-label="Restar 1 a @nombre" disabled="@(item.Cantidad <= 1)">
+                                    <i class="bi bi-dash-lg" aria-hidden="true"></i>
                                 </button>
                             </form>
-
-                            <div class="pantry-item-info">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="pantry-item-name">@nombre</a>
-                                @if (esAdmin)
-                                {
-                                    <div class="pantry-item-meta">
-                                        <span>ID #@item.Id · Lista #@item.ListaCompraLabel · Nevera #@item.NeveraLabel</span>
-                                    </div>
-                                }
-                            </div>
-
-                            <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre" data-qty-min="1">
-                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@item.Id" />
-                                    <input type="hidden" name="delta" value="-1" />
-                                    <button type="submit" class="pantry-stepper-btn" title="Restar 1"
-                                            aria-label="Restar 1 a @nombre" disabled="@(item.Cantidad <= 1)">
-                                        <i class="bi bi-dash-lg" aria-hidden="true"></i>
-                                    </button>
-                                </form>
-                                <span class="pantry-stepper-value"><span data-qty-value>@item.Cantidad</span><small>@item.UnidadMedida</small></span>
-                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@item.Id" />
-                                    <input type="hidden" name="delta" value="1" />
-                                    <button type="submit" class="pantry-stepper-btn" title="Sumar 1"
-                                            aria-label="Sumar 1 a @nombre">
-                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                                    </button>
-                                </form>
-                            </div>
-
-                            <div class="pantry-row-actions">
-                                <a asp-action="Edit" asp-route-id="@item.Id"
-                                   class="pantry-icon-btn" title="Editar" aria-label="Editar @nombre">
-                                    <i class="bi bi-pencil" aria-hidden="true"></i>
-                                </a>
-                                <button type="button" class="pantry-icon-btn is-danger"
-                                        title="Eliminar" aria-label="Eliminar @nombre"
-                                        data-delete-trigger
-                                        data-delete-url="@Url.Action("Delete", "IngredienteCompra", new { id = item.Id })"
-                                        data-delete-name="@nombre">
-                                    <i class="bi bi-trash3" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                        </li>
-                    }
-                </ul>
-            }
-
-            @* Comprados al final y tachados (Guía de Estilo pág. 24) *@
-            @if (comprados.Count > 0)
-            {
-                <div class="pantry-section-divider">
-                    <span class="pantry-section-divider-title">
-                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                        <span>Comprados (@comprados.Count)</span>
-                    </span>
-                    <span class="small text-body-secondary">Pulsa la casilla si quieres devolver un producto a pendientes.</span>
-                </div>
-
-                <ul class="pantry-list" aria-label="Productos comprados">
-                    @foreach (var item in comprados)
-                    {
-                        var nombre = item.IngredienteCatalogoLabel ?? $"Producto #{item.Id}";
-                        <li class="pantry-shop-row is-bought" data-shop-row>
-                            <input type="checkbox" class="pantry-checkbox" value="@item.Id"
-                                   data-bulk-check hidden aria-label="Seleccionar @nombre para eliminar" />
-
-                            <form asp-action="DesmarcarComprado" method="post" class="pantry-shop-check-form">
+                            <span class="pantry-stepper-value"><span data-qty-value>@item.Cantidad</span><small>@item.UnidadMedida</small></span>
+                            <form asp-action="CambiarCantidad" method="post" data-qty-change>
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="p_oid" value="@item.Id" />
-                                <button type="submit" class="pantry-shop-check-btn is-checked"
-                                        title="Desmarcar «@nombre»"
-                                        aria-label="Desmarcar @nombre como comprado">
-                                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                <input type="hidden" name="delta" value="1" />
+                                <button type="submit" class="pantry-stepper-btn" title="Sumar 1"
+                                        aria-label="Sumar 1 a @nombre">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                 </button>
                             </form>
+                        </div>
 
-                            <div class="pantry-item-info">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="pantry-item-name">@nombre</a>
-                                @if (esAdmin)
-                                {
-                                    <div class="pantry-item-meta">
-                                        <span>ID #@item.Id · Lista #@item.ListaCompraLabel · Nevera #@item.NeveraLabel</span>
-                                    </div>
-                                }
-                            </div>
-
-                            <div class="pantry-stepper" role="group" aria-label="Cantidad de @nombre" data-qty-min="1">
-                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@item.Id" />
-                                    <input type="hidden" name="delta" value="-1" />
-                                    <button type="submit" class="pantry-stepper-btn" title="Restar 1"
-                                            aria-label="Restar 1 a @nombre" disabled="@(item.Cantidad <= 1)">−</button>
-                                </form>
-                                <span class="pantry-stepper-value"><span data-qty-value>@item.Cantidad</span><small>@item.UnidadMedida</small></span>
-                                <form asp-action="CambiarCantidad" method="post" data-qty-change>
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@item.Id" />
-                                    <input type="hidden" name="delta" value="1" />
-                                    <button type="submit" class="pantry-stepper-btn" title="Sumar 1"
-                                            aria-label="Sumar 1 a @nombre">+</button>
-                                </form>
-                            </div>
-
-                            <div class="pantry-row-actions">
-                                <a asp-action="Edit" asp-route-id="@item.Id"
-                                   class="pantry-icon-btn" title="Editar" aria-label="Editar @nombre">
-                                    <i class="bi bi-pencil" aria-hidden="true"></i>
-                                </a>
-                                <button type="button" class="pantry-icon-btn is-danger"
-                                        title="Eliminar" aria-label="Eliminar @nombre"
-                                        data-delete-trigger
-                                        data-delete-url="@Url.Action("Delete", "IngredienteCompra", new { id = item.Id })"
-                                        data-delete-name="@nombre">
-                                    <i class="bi bi-trash3" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                        </li>
-                    }
-                </ul>
-            }
+                        <div class="pantry-row-actions">
+                            <a asp-action="Edit" asp-route-id="@item.Id"
+                               class="pantry-icon-btn" title="Editar" aria-label="Editar @nombre">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <button type="button" class="pantry-icon-btn is-danger"
+                                    title="Eliminar" aria-label="Eliminar @nombre"
+                                    data-delete-trigger
+                                    data-delete-url="@Url.Action("Delete", "IngredienteCompra", new { id = item.Id })"
+                                    data-delete-name="@nombre">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </li>
+                }
+            </ul>
         }
         else
         {
@@ -315,6 +238,107 @@
     <script src="~/js/pantry-stepper.js" asp-append-version="true"></script>
     <script>
         (() => {
+            const feedback = document.querySelector("[data-qty-feedback]");
+            const pendingCount = document.querySelector("[data-pending-count]");
+            const shopSummary = document.querySelector("[data-shop-summary]");
+            const volcarBanner = document.querySelector("[data-volcar-banner]");
+            const volcarCount = document.querySelector("[data-volcar-count]");
+            const volcarButtonLabel = document.querySelector("[data-volcar-button-label]");
+
+            const plural = (count, singular, pluralForm) =>
+                `${count} ${count === 1 ? singular : pluralForm}`;
+
+            document.addEventListener("submit", async event => {
+                const form = event.target.closest("form[data-shop-check-form]");
+                if (!form) return;
+
+                event.preventDefault();
+                const button = form.querySelector("button[type='submit']");
+                const row = form.closest("[data-shop-row]");
+                const itemName = form.dataset.shopName || "el producto";
+                if (!button || !row || button.disabled) return;
+
+                button.disabled = true;
+                row.setAttribute("aria-busy", "true");
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        body: new FormData(form),
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "application/json"
+                        },
+                        credentials: "same-origin"
+                    });
+
+                    let result = null;
+                    if (response.headers.get("content-type")?.includes("application/json")) {
+                        result = await response.json();
+                    }
+                    if (!response.ok) {
+                        throw new Error(result?.error || "No se pudo actualizar el estado del producto.");
+                    }
+                    if (result?.ok !== true ||
+                        !Number.isInteger(result.id) ||
+                        result.id !== Number(form.querySelector('input[name="p_oid"]')?.value) ||
+                        typeof result.comprado !== "boolean" ||
+                        !Number.isInteger(result.pendientes) ||
+                        !Number.isInteger(result.comprados) ||
+                        typeof result.nextAction !== "string" ||
+                        result.nextAction.trim() === "") {
+                        throw new Error("La respuesta del servidor no contiene el estado actualizado.");
+                    }
+
+                    const comprado = result.comprado === true;
+                    row.classList.toggle("is-bought", comprado);
+                    button.classList.toggle("is-checked", comprado);
+                    button.title = comprado
+                        ? `Desmarcar «${itemName}»`
+                        : `Marcar «${itemName}» como comprado`;
+                    button.setAttribute("aria-label", comprado
+                        ? `Desmarcar ${itemName} como comprado`
+                        : `Marcar ${itemName} como comprado`);
+                    form.action = result.nextAction;
+
+                    if (pendingCount) {
+                        pendingCount.textContent = plural(result.pendientes, "pendiente", "pendientes");
+                    }
+                    if (shopSummary) {
+                        shopSummary.textContent =
+                            `${plural(result.pendientes, "pendiente", "pendientes")} · ` +
+                            `${plural(result.comprados, "comprado", "comprados")}`;
+                    }
+                    if (volcarBanner) {
+                        volcarBanner.hidden = result.comprados === 0;
+                    }
+                    if (volcarCount) {
+                        volcarCount.textContent =
+                            `${plural(result.comprados, "producto listo", "productos listos")} para tu nevera`;
+                    }
+                    if (volcarButtonLabel) {
+                        volcarButtonLabel.textContent = `Volcar a mi nevera (${result.comprados})`;
+                    }
+                    if (feedback) {
+                        feedback.className = "visually-hidden";
+                        feedback.setAttribute("role", "status");
+                        feedback.textContent = comprado
+                            ? `${itemName} marcado como comprado.`
+                            : `${itemName} devuelto a pendientes.`;
+                    }
+                } catch (error) {
+                    console.error("No se pudo actualizar el estado del producto.", error);
+                    if (feedback) {
+                        feedback.className = "alert alert-danger py-2 mb-3";
+                        feedback.setAttribute("role", "alert");
+                        feedback.textContent = error.message || "No se pudo actualizar el estado del producto.";
+                    }
+                } finally {
+                    row.removeAttribute("aria-busy");
+                    button.disabled = false;
+                }
+            });
+
             // Modal eliminación individual
             const deleteModalEl = document.getElementById("listaDeleteModal");
             const deleteTitle = document.getElementById("listaDeleteModalLabel");

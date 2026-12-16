@@ -857,6 +857,7 @@
 
 .pantry-compare-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -874,9 +875,11 @@
 
 .pantry-compare-row-right {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
     font-variant-numeric: tabular-nums;
 }
 
