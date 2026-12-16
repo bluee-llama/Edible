@@ -14,7 +14,8 @@ public partial class RecetaController
     private async Task<BusquedaAvanzadaViewModel> BuildBusquedaAvanzadaAsync(
         DietaEspecial p_dieta, float p_notaMinima, int p_tiempoMin, int p_tiempoMax,
         int p_dificultad, Alergenos p_alergenoExcluido, int p_ingrediente_oid,
-        string? p_nombre, int[]? p_ingredientes, Alergenos[]? p_alergenos, bool p_soloNevera)
+        string? p_nombre, int[]? p_ingredientes, Alergenos[]? p_alergenos, bool p_soloNevera,
+        bool p_mostrarTodas)
     {
         var ingredientesSeleccionados = (p_ingredientes ?? Array.Empty<int>())
             .Concat(p_ingrediente_oid > 0 ? new[] { p_ingrediente_oid } : Array.Empty<int>())
@@ -39,8 +40,9 @@ public partial class RecetaController
             IngredientesSeleccionados = ingredientesSeleccionados,
             AlergenosSeleccionados = alergenosSeleccionados,
             SoloNevera = p_soloNevera,
+            MostrarTodas = p_mostrarTodas,
             // Solo se ejecuta la búsqueda cuando llegan parámetros en la URL (formulario enviado).
-            Buscado = Request.Query.Count > 0
+            Buscado = p_mostrarTodas || Request.Query.Count > 0
         };
 
         await using (var unitOfWork = _formUnitOfWorkFactory.Create())

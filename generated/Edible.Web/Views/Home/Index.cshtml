@@ -60,7 +60,7 @@ else
                     <h2 id="sec-recientes">Recetas recientes</h2>
                     @if (Model.Recientes.Count > 0)
                     {
-                        <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="BusquedaAvanzada" asp-route-p_nombre="">Ver más</a>
+                        <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="BusquedaAvanzada" asp-route-p_mostrarTodas="true">Ver más</a>
                     }
                 </div>
                 @if (Model.Recientes.Count == 0)

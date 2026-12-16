@@ -22,7 +22,8 @@ public sealed class BusquedaAvanzadaViewModel
     public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> IngredienteOptions { get; set; } = new();
     public Dictionary<int, int> ExistenciasNevera { get; set; } = new();
 
-    // false hasta que el usuario envía el formulario: así se distingue "sin buscar" de "sin resultados".
+    // false hasta que se envía el formulario o se solicita mostrar todo el catálogo.
     public bool Buscado { get; set; }
+    public bool MostrarTodas { get; set; }
     public List<RecetaViewModel> Resultados { get; set; } = new();
 }

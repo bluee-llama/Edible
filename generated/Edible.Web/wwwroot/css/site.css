@@ -1927,11 +1927,14 @@ code { color: var(--bs-code-color); }
   --edible-nav-active-bg: rgba(255, 127, 81, .16);
   --edible-nav-active-color: #ff9b54;
   --edible-create-ring: rgba(255, 127, 81, .32);
-  --bs-body-bg: #1a080a;
+  --bs-body-bg: #1e1218;
+  --bs-body-bg-rgb: 30, 18, 24;
   --bs-body-color: #faf6f0;
   --bs-secondary-color: #b8a8a6;
   --bs-secondary-bg: #260e11;
-  --bs-tertiary-bg: #1a080a;
+  --bs-secondary-bg-rgb: 38, 14, 17;
+  --bs-tertiary-bg: #1e1218;
+  --bs-tertiary-bg-rgb: 30, 18, 24;
   --bs-border-color: rgba(250, 246, 240, .14);
   --bs-border-color-translucent: rgba(250, 246, 240, .14);
   --bs-primary: #ff7f51;
@@ -2241,21 +2244,21 @@ code { color: var(--bs-code-color); }
 
 [data-bs-theme="dark"] .edible-notification--success {
   --notification-accent: #7ee2a3;
-  --notification-background: rgba(46, 160, 88, .18);
+  --notification-background: #173f28;
   --notification-border: rgba(126, 226, 163, .38);
   --notification-text: #e7fff0;
 }
 
 [data-bs-theme="dark"] .edible-notification--warning {
   --notification-accent: #ffbc7d;
-  --notification-background: rgba(255, 155, 84, .18);
+  --notification-background: #4a301b;
   --notification-border: rgba(255, 188, 125, .38);
   --notification-text: #fff1dc;
 }
 
 [data-bs-theme="dark"] .edible-notification--error {
   --notification-accent: #ff948e;
-  --notification-background: rgba(217, 56, 47, .22);
+  --notification-background: #4a2023;
   --notification-border: rgba(255, 148, 142, .4);
   --notification-text: #ffe9e8;
 }
@@ -2266,7 +2269,7 @@ code { color: var(--bs-code-color); }
   height: 2.75rem;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--notification-accent) 14%, transparent);
+  background: color-mix(in srgb, var(--notification-accent) 14%, var(--notification-background));
   color: var(--notification-accent);
   font-size: 1.45rem;
 }
@@ -2303,7 +2306,7 @@ code { color: var(--bs-code-color); }
 
 .edible-notification-close:hover,
 .edible-notification-close:focus-visible {
-  background: color-mix(in srgb, var(--notification-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--notification-accent) 12%, var(--notification-background));
   opacity: 1;
 }
 
@@ -2445,6 +2448,38 @@ input:focus-visible {
 .edible-login-hint,
 .edible-login-social-note {
   color: var(--edible-text-muted);
+}
+
+.edible-login-error {
+  --login-error-accent: #a1262e;
+  --login-error-background: #fff0ef;
+  --login-error-border: rgba(157, 28, 22, .24);
+  --login-error-text: #641c19;
+
+  margin-bottom: 1.15rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--login-error-border);
+  border-left: 4px solid var(--login-error-accent);
+  border-radius: .8rem;
+  background: var(--login-error-background);
+  color: var(--login-error-text);
+  font-size: .94rem;
+}
+
+.edible-login-error.validation-summary-valid {
+  display: none;
+}
+
+.edible-login-error ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+[data-bs-theme="dark"] .edible-login-error {
+  --login-error-accent: #ff948e;
+  --login-error-background: #4a2023;
+  --login-error-border: rgba(255, 148, 142, .4);
+  --login-error-text: #ffe9e8;
 }
 
 .edible-login-label {

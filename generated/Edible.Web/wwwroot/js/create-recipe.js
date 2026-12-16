@@ -490,6 +490,11 @@
     setDifficulty(Number(difficultyInput.value) || 1);
 
     form.addEventListener("submit", event => {
+        if (!stepEditor.hidden) {
+            event.preventDefault();
+            saveStepButton.click();
+            return;
+        }
         if (!stepsList.querySelector("[data-step-card]")) {
             event.preventDefault();
             openStepEditor(null);

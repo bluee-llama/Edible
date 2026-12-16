@@ -686,13 +686,6 @@
     padding: .6rem .85rem;
 }
 
-.edible-personal-result-card .edible-result-image {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: stretch;
-    aspect-ratio: auto;
-}
-
 .edible-personal-result-card .edible-result-title-row {
     padding-right: 5.5rem;
 }
@@ -990,11 +983,11 @@
     display: grid;
     grid-column: 1;
     grid-row: 1;
-    align-self: start;
+    align-self: stretch;
     width: 100%;
     height: auto;
     min-height: 0;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: auto;
     place-items: center;
     overflow: hidden;
     color: var(--recipe-muted);
