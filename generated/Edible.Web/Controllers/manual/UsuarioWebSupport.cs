@@ -136,7 +136,6 @@ public static class UsuarioWebSupport
             .OrderByDescending(chef => chef.NumRecetas)
             .ThenByDescending(chef => chef.NotaMedia)
             .ThenBy(chef => chef.Nombre)
-            .Take(MaxPorSeccion)
             .ToList();
 
         return model;
