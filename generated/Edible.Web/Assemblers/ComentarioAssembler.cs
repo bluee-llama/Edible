@@ -17,6 +17,7 @@ public static class ComentarioAssembler
             Valoracion = entity.Valoracion,
             ComentadorId = entity.Comentador?.Id,
             ComentadorLabel = entity.Comentador is null ? null : Convert.ToString(entity.Comentador.Name, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
+            ComentadorFotoPerfil = entity.Comentador?.FotoPerfil,
             RecetaId = entity.Receta?.Id,
             RecetaLabel = entity.Receta is null ? null : Convert.ToString(entity.Receta.Nombre, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
         };

@@ -64,6 +64,7 @@ public sealed class ComentarioViewModel : IValidatableObject
 
     public int MeGustaCount { get; set; }
     public bool LeGusta { get; set; }
+    public string? ComentadorFotoPerfil { get; set; }
 
     /*PROTECTED REGION END*/
 }

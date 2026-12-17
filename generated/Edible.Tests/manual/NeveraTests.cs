@@ -5,11 +5,56 @@ using Xunit;
 using Edible.Application.Exceptions;
 using Edible.Application.UseCases.Nevera;
 using Edible.Application.Abstractions;
+using Edible.Application.Services;
 using Edible.Domain.Entities;
 using Edible.Domain.Enums;
 namespace Edible.Tests.Manual;
 public class NeveraTests
 {
+    [Fact]
+    public async Task MarcarTodosComprados_MarcaSoloPendientesDeLaListaPropia()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioCompraTodo");
+        var otroUsuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "OtroUsuarioCompraTodo");
+        var ingrediente = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Tomates");
+        var pendiente = new IngredienteCompra
+        {
+            Cantidad = 2,
+            IngredienteCatalogo = ingrediente,
+            ListaCompra = usuario.ListaCompra,
+            Nevera = usuario.Nevera
+        };
+        var yaComprado = new IngredienteCompra
+        {
+            Cantidad = 1,
+            Comprado = true,
+            IngredienteCatalogo = ingrediente,
+            ListaCompra = usuario.ListaCompra,
+            Nevera = usuario.Nevera
+        };
+        var pendienteAjeno = new IngredienteCompra
+        {
+            Cantidad = 3,
+            IngredienteCatalogo = ingrediente,
+            ListaCompra = otroUsuario.ListaCompra,
+            Nevera = otroUsuario.Nevera
+        };
+        await scenario.UnitOfWork.IngredienteCompraRepository.SaveAsync(pendiente);
+        await scenario.UnitOfWork.IngredienteCompraRepository.SaveAsync(yaComprado);
+        await scenario.UnitOfWork.IngredienteCompraRepository.SaveAsync(pendienteAjeno);
+
+        var total = await new IngredienteCompraService(scenario.UnitOfWork)
+            .MarcarTodosCompradosAsync(usuario.Id);
+
+        Assert.Equal(1, total);
+        await using var fresh = scenario.CreateFreshUnitOfWork();
+        var items = await fresh.IngredienteCompraRepository.ReadAllAsync();
+        Assert.True(items.Single(item => item.Id == pendiente.Id).Comprado);
+        Assert.True(items.Single(item => item.Id == yaComprado.Id).Comprado);
+        Assert.False(items.Single(item => item.Id == pendienteAjeno.Id).Comprado);
+    }
+
      [Fact]
     public async Task RecorrerListaCompra_ItemYaExisteEnNevera_SumaCantidadYBorraDeListaCompra()
     {

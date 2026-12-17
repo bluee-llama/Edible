@@ -19,10 +19,6 @@
             </span>
         </div>
         <div class="pantry-header-actions">
-            <a asp-controller="Nevera" asp-action="RecorrerListaCompra" class="pantry-btn-secondary">
-                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-                <span>Volcar a mi nevera</span>
-            </a>
             <a asp-action="Create" class="pantry-btn-primary pantry-desktop-create">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i>
                 <span>Añadir producto</span>
@@ -80,6 +76,17 @@
                 <span class="tabular-nums" data-shop-summary>
                     @pendientes.Count @(pendientes.Count == 1 ? "pendiente" : "pendientes") · @comprados.Count @(comprados.Count == 1 ? "comprado" : "comprados")
                 </span>
+                @if (!esAdmin)
+                {
+                    <form asp-action="MarcarTodosComprados" method="post" class="m-0"
+                          data-mark-all-form hidden="@(pendientes.Count == 0)">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="pantry-btn-secondary">
+                            <i class="bi bi-check2-all" aria-hidden="true"></i>
+                            <span>Marcar todo como comprado</span>
+                        </button>
+                    </form>
+                }
                 <button type="button" class="pantry-btn-tertiary py-1" id="lista-bulk-toggle-btn">
                     <i class="bi bi-check2-square" aria-hidden="true"></i>
                     <span>Seleccionar varios</span>
@@ -242,6 +249,7 @@
             const pendingCount = document.querySelector("[data-pending-count]");
             const shopSummary = document.querySelector("[data-shop-summary]");
             const volcarBanner = document.querySelector("[data-volcar-banner]");
+            const markAllForm = document.querySelector("[data-mark-all-form]");
             const volcarCount = document.querySelector("[data-volcar-count]");
             const volcarButtonLabel = document.querySelector("[data-volcar-button-label]");
 
@@ -308,6 +316,9 @@
                         shopSummary.textContent =
                             `${plural(result.pendientes, "pendiente", "pendientes")} · ` +
                             `${plural(result.comprados, "comprado", "comprados")}`;
+                    }
+                    if (markAllForm) {
+                        markAllForm.hidden = result.pendientes === 0;
                     }
                     if (volcarBanner) {
                         volcarBanner.hidden = result.comprados === 0;

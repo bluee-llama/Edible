@@ -64,10 +64,34 @@
         <div class="recipe-comment-list">
             @foreach (var comentario in Model)
             {
+                var fotoComentadorSrc = string.IsNullOrWhiteSpace(comentario.ComentadorFotoPerfil)
+                    ? null
+                    : Url.Content(comentario.ComentadorFotoPerfil.StartsWith("~/", StringComparison.Ordinal)
+                        ? comentario.ComentadorFotoPerfil
+                        : "~/" + comentario.ComentadorFotoPerfil.TrimStart('/', '\\'));
+
                 <article class="recipe-comment">
                     <div class="recipe-comment-heading">
-                        <span class="recipe-comment-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
-                        <strong>@comentario.ComentadorLabel</strong>
+                        <span class="recipe-comment-avatar" aria-hidden="true">
+                            @if (fotoComentadorSrc is not null)
+                            {
+                                <img src="@fotoComentadorSrc" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-person-fill"></i>
+                            }
+                        </span>
+                        @if (comentario.ComentadorId is int comentadorId)
+                        {
+                            <a class="recipe-comment-author" asp-controller="Usuario" asp-action="PerfilPublico" asp-route-id="@comentadorId">
+                                <strong>@comentario.ComentadorLabel</strong>
+                            </a>
+                        }
+                        else
+                        {
+                            <strong>@comentario.ComentadorLabel</strong>
+                        }
                         <span class="recipe-comment-strawberries" aria-label="@comentario.Valoracion de 5 fresas">
                             @for (var estrella = 1; estrella <= 5; estrella++)
                             {

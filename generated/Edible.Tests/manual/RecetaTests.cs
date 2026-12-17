@@ -136,6 +136,60 @@ public class RecetaTests
     }
 
     [Fact]
+    public async Task AnadirIngredientesAListaCompra_AgrupaLineasYGuardaCantidadesEnListaDelUsuario()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var chef = await RecetaScenarioHelper.CrearChefAsync(scenario.UnitOfWork, "ChefLista");
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioLista");
+        var harina = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Harina");
+        var huevos = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Huevos");
+        var receta = new Receta
+        {
+            Nombre = "Masa",
+            Descripcion = "Receta para probar la lista",
+            Chef = chef
+        };
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 200,
+            UnidadMedida = harina.UnidadMedida,
+            IngredienteCatalogo = harina,
+            Receta = receta
+        });
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 100,
+            UnidadMedida = harina.UnidadMedida,
+            IngredienteCatalogo = harina,
+            Receta = receta
+        });
+        receta.Lineas.Add(new LineaReceta
+        {
+            CantidadNecesaria = 3,
+            UnidadMedida = huevos.UnidadMedida,
+            IngredienteCatalogo = huevos,
+            Receta = receta
+        });
+        await scenario.UnitOfWork.RecetaRepository.SaveAsync(receta);
+
+        var total = await new RecetaUseCase(scenario.UnitOfWork)
+            .AnadirIngredientesAListaCompraAsync(receta.Id, usuario.Id);
+
+        Assert.Equal(2, total);
+        await using var fresh = scenario.CreateFreshUnitOfWork();
+        var items = await fresh.IngredienteCompraRepository.ReadAllAsync();
+        Assert.Equal(2, items.Count);
+        Assert.All(items, item =>
+        {
+            Assert.Equal(usuario.ListaCompra.Id, item.ListaCompra.Id);
+            Assert.Equal(usuario.Nevera.Id, item.Nevera.Id);
+            Assert.False(item.Comprado);
+        });
+        Assert.Equal(300, items.Single(item => item.IngredienteCatalogo.Id == harina.Id).Cantidad);
+        Assert.Equal(3, items.Single(item => item.IngredienteCatalogo.Id == huevos.Id).Cantidad);
+    }
+
+    [Fact]
     public async Task DescontarIngredientesNevera_StockParcialDescuentaLoDisponibleYDevuelveFaltante()
     {
         await using var scenario = await TestFixture.CreateScenarioAsync();

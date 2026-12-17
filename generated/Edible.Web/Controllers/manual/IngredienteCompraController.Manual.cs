@@ -63,6 +63,30 @@ public partial class IngredienteCompraController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarcarTodosComprados()
+    {
+        if (IsAdministrador) return Forbid();
+        if (CurrentUserId is not int usuarioId) return Challenge();
+
+        try
+        {
+            await using var unitOfWork = _formUnitOfWorkFactory.Create();
+            var service = new IngredienteCompraService(unitOfWork);
+            var total = await service.MarcarTodosCompradosAsync(usuarioId);
+            TempData[total > 0 ? "Success" : "Warning"] = total > 0
+                ? $"Se han marcado {total} productos como comprados."
+                : "No hay productos pendientes en tu lista de la compra.";
+        }
+        catch (ModelException error)
+        {
+            TempData["Error"] = error.InnerException?.Message ?? error.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     /*PROTECTED REGION ID(IngredienteCompraController_MarcarComprado_POST_attributes) START*/
     /*PROTECTED REGION END*/
     public async Task<IActionResult> MarcarComprado(int p_oid)

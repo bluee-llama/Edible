@@ -34,6 +34,30 @@ public partial class RecetaController
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AnadirIngredientesAListaCompra(int id)
+    {
+        if (RecetaWebSupport.CurrentUserId(User) is not int usuarioId) return Challenge();
+        if (await _recetaService.ReadOIDAsync(id) is null) return NotFound();
+
+        try
+        {
+            await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
+            var useCase = new Edible.Application.UseCases.Receta.RecetaUseCase(unitOfWork);
+            var total = await useCase.AnadirIngredientesAListaCompraAsync(id, usuarioId);
+            TempData["Success"] = $"Se han añadido {total} ingredientes a tu lista de la compra.";
+        }
+        catch (ModelException error)
+        {
+            TempData["Error"] = error.InnerException is ModelException detail
+                ? detail.Message
+                : "No se han podido añadir los ingredientes a la lista de la compra.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Preparacion(int id, int paso = 1)
     {

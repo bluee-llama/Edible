@@ -222,6 +222,14 @@
                     </li>
                 }
             </ul>
+            <form asp-action="AnadirIngredientesAListaCompra" asp-route-id="@Model.Id"
+                  method="post" class="recipe-shopping-list-form">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="recipe-shopping-list-button">
+                    <i class="bi bi-cart-plus" aria-hidden="true"></i>
+                    Añadir a la lista de la compra
+                </button>
+            </form>
         }
     </section>
 
