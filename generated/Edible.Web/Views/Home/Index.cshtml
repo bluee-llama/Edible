@@ -81,7 +81,8 @@ else
                     <h2 id="sec-nevera">Recetas con tus ingredientes</h2>
                     @if (Model.NeveraId is int neveraId && Model.Cocinables.Count > 0)
                     {
-                        <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="RecetasPorNevera" asp-route-p_nevera_oid="@neveraId">Ver más</a>
+                        <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="BusquedaAvanzada"
+                           asp-route-p_soloCocinables="true" asp-route-p_soloNevera="true" asp-route-p_mostrarTodas="true">Ver más</a>
                     }
                 </div>
                 @if (Model.ErrorCocinables)
@@ -128,7 +129,8 @@ else
                         <h2 id="sec-dieta">Recomendadas (@FormatearDieta(Model.Dieta))</h2>
                         @if (Model.PorDieta.Count > 0)
                         {
-                            <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="BusquedaAvanzada" asp-route-p_dieta="@((int)Model.Dieta)">Ver más</a>
+                            <a class="edible-btn-tertiary" asp-controller="Receta" asp-action="BusquedaAvanzada"
+                               asp-route-p_dieta="@((int)Model.Dieta)" asp-route-p_mostrarTodas="true">Ver más</a>
                         }
                     </div>
                     @if (Model.PorDieta.Count == 0)

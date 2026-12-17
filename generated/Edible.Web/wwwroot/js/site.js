@@ -6,6 +6,12 @@
 
     const applyTheme = (theme) => {
         root.setAttribute("data-bs-theme", theme);
+        const favicon = document.getElementById("edibleFavicon");
+        if (favicon) {
+            favicon.href = theme === "dark"
+                ? favicon.dataset.darkHref
+                : favicon.dataset.lightHref;
+        }
         document.getElementById("edibleThemeColor")?.setAttribute(
             "content",
             theme === "dark" ? "#1a080a" : "#720026"

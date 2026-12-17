@@ -51,21 +51,29 @@
         </div>
     }
 
-    @* Barra de eliminación en bloque (Guía pág. 26) *@
+    @* Acciones en bloque para productos seleccionados *@
     <div id="lista-bulk-bar" class="pantry-bulk-bar" hidden aria-live="polite">
         <div class="pantry-bulk-summary">
-            <label class="pantry-select-all" for="lista-select-all">
-                <input type="checkbox" id="lista-select-all" class="pantry-checkbox" />
-                <span>Todo</span>
-            </label>
             <span id="lista-bulk-count" class="tabular-nums">0 seleccionados</span>
         </div>
         <div class="pantry-bulk-actions">
+            @if (!esAdmin)
+            {
+                <form asp-controller="Nevera" asp-action="VolcarSeleccionados" method="post"
+                      class="m-0" id="lista-bulk-transfer-form">
+                    @Html.AntiForgeryToken()
+                    <div id="listaBulkTransferIds"></div>
+                    <button type="submit" class="pantry-btn-primary" id="lista-bulk-transfer-btn"
+                            title="Volcar los productos seleccionados a la nevera" disabled>
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                        <span>Volcar a mi nevera</span>
+                    </button>
+                </form>
+            }
             <button type="button" class="pantry-btn-danger" id="lista-bulk-delete-btn" disabled>
                 <i class="bi bi-trash3" aria-hidden="true"></i>
                 <span>Eliminar seleccionados</span>
             </button>
-            <button type="button" class="pantry-btn-secondary" id="lista-bulk-exit-btn">Cancelar</button>
         </div>
     </div>
 
@@ -76,20 +84,10 @@
                 <span class="tabular-nums" data-shop-summary>
                     @pendientes.Count @(pendientes.Count == 1 ? "pendiente" : "pendientes") · @comprados.Count @(comprados.Count == 1 ? "comprado" : "comprados")
                 </span>
-                @if (!esAdmin)
-                {
-                    <form asp-action="MarcarTodosComprados" method="post" class="m-0"
-                          data-mark-all-form hidden="@(pendientes.Count == 0)">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="pantry-btn-secondary">
-                            <i class="bi bi-check2-all" aria-hidden="true"></i>
-                            <span>Marcar todo como comprado</span>
-                        </button>
-                    </form>
-                }
-                <button type="button" class="pantry-btn-tertiary py-1" id="lista-bulk-toggle-btn">
-                    <i class="bi bi-check2-square" aria-hidden="true"></i>
-                    <span>Seleccionar varios</span>
+                <button type="button" class="pantry-btn-tertiary py-1" id="lista-select-all-btn"
+                        aria-label="Seleccionar todos los productos" aria-pressed="false">
+                    <i class="bi bi-check2-all" aria-hidden="true"></i>
+                    <span data-select-all-label>Seleccionar todos</span>
                 </button>
             </div>
 
@@ -98,19 +96,9 @@
                 {
                     var nombre = item.IngredienteCatalogoLabel ?? $"Producto #{item.Id}";
                     <li class="pantry-shop-row @(item.Comprado ? "is-bought" : "")" data-shop-row>
-                        <input type="checkbox" class="pantry-checkbox" value="@item.Id"
-                               data-bulk-check hidden aria-label="Seleccionar @nombre para eliminar" />
-
-                        <form asp-action="@(item.Comprado ? "DesmarcarComprado" : "MarcarComprado")"
-                              method="post" class="pantry-shop-check-form" data-shop-check-form data-shop-name="@nombre">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="p_oid" value="@item.Id" />
-                            <button type="submit" class="pantry-shop-check-btn @(item.Comprado ? "is-checked" : "")"
-                                    title="@(item.Comprado ? $"Desmarcar «{nombre}»" : $"Marcar «{nombre}» como comprado")"
-                                    aria-label="@(item.Comprado ? $"Desmarcar {nombre} como comprado" : $"Marcar {nombre} como comprado")">
-                                <i class="bi bi-check-lg" aria-hidden="true"></i>
-                            </button>
-                        </form>
+                        <input type="checkbox" class="pantry-checkbox pantry-shop-select-checkbox"
+                               value="@item.Id" data-bulk-check
+                               aria-label="Seleccionar @nombre" />
 
                         <div class="pantry-item-info">
                             <a asp-action="Details" asp-route-id="@item.Id" class="pantry-item-name">@nombre</a>
@@ -245,110 +233,50 @@
     <script src="~/js/pantry-stepper.js" asp-append-version="true"></script>
     <script>
         (() => {
-            const feedback = document.querySelector("[data-qty-feedback]");
-            const pendingCount = document.querySelector("[data-pending-count]");
-            const shopSummary = document.querySelector("[data-shop-summary]");
             const volcarBanner = document.querySelector("[data-volcar-banner]");
-            const markAllForm = document.querySelector("[data-mark-all-form]");
-            const volcarCount = document.querySelector("[data-volcar-count]");
-            const volcarButtonLabel = document.querySelector("[data-volcar-button-label]");
+            const bannerInitiallyHidden = volcarBanner?.hidden ?? true;
+            const selectAllButton = document.getElementById("lista-select-all-btn");
+            const selectAllLabel = selectAllButton?.querySelector("[data-select-all-label]");
+            const bulkBar = document.getElementById("lista-bulk-bar");
+            const bulkCount = document.getElementById("lista-bulk-count");
+            const bulkTransferBtn = document.getElementById("lista-bulk-transfer-btn");
+            const bulkTransferForm = document.getElementById("lista-bulk-transfer-form");
+            const bulkTransferIds = document.getElementById("listaBulkTransferIds");
+            const bulkDeleteBtn = document.getElementById("lista-bulk-delete-btn");
+            const checks = Array.from(document.querySelectorAll("[data-bulk-check]"));
+            const bulkModalEl = document.getElementById("listaBulkDeleteModal");
+            const bulkModalTitle = document.getElementById("listaBulkDeleteModalLabel");
+            const bulkHiddenIds = document.getElementById("listaBulkHiddenIds");
 
-            const plural = (count, singular, pluralForm) =>
-                `${count} ${count === 1 ? singular : pluralForm}`;
+            const syncSelection = () => {
+                const selected = checks.filter((checkbox) => checkbox.checked);
+                const allSelected = checks.length > 0 && selected.length === checks.length;
 
-            document.addEventListener("submit", async event => {
-                const form = event.target.closest("form[data-shop-check-form]");
-                if (!form) return;
-
-                event.preventDefault();
-                const button = form.querySelector("button[type='submit']");
-                const row = form.closest("[data-shop-row]");
-                const itemName = form.dataset.shopName || "el producto";
-                if (!button || !row || button.disabled) return;
-
-                button.disabled = true;
-                row.setAttribute("aria-busy", "true");
-
-                try {
-                    const response = await fetch(form.action, {
-                        method: "POST",
-                        body: new FormData(form),
-                        headers: {
-                            "X-Requested-With": "XMLHttpRequest",
-                            "Accept": "application/json"
-                        },
-                        credentials: "same-origin"
-                    });
-
-                    let result = null;
-                    if (response.headers.get("content-type")?.includes("application/json")) {
-                        result = await response.json();
-                    }
-                    if (!response.ok) {
-                        throw new Error(result?.error || "No se pudo actualizar el estado del producto.");
-                    }
-                    if (result?.ok !== true ||
-                        !Number.isInteger(result.id) ||
-                        result.id !== Number(form.querySelector('input[name="p_oid"]')?.value) ||
-                        typeof result.comprado !== "boolean" ||
-                        !Number.isInteger(result.pendientes) ||
-                        !Number.isInteger(result.comprados) ||
-                        typeof result.nextAction !== "string" ||
-                        result.nextAction.trim() === "") {
-                        throw new Error("La respuesta del servidor no contiene el estado actualizado.");
-                    }
-
-                    const comprado = result.comprado === true;
-                    row.classList.toggle("is-bought", comprado);
-                    button.classList.toggle("is-checked", comprado);
-                    button.title = comprado
-                        ? `Desmarcar «${itemName}»`
-                        : `Marcar «${itemName}» como comprado`;
-                    button.setAttribute("aria-label", comprado
-                        ? `Desmarcar ${itemName} como comprado`
-                        : `Marcar ${itemName} como comprado`);
-                    form.action = result.nextAction;
-
-                    if (pendingCount) {
-                        pendingCount.textContent = plural(result.pendientes, "pendiente", "pendientes");
-                    }
-                    if (shopSummary) {
-                        shopSummary.textContent =
-                            `${plural(result.pendientes, "pendiente", "pendientes")} · ` +
-                            `${plural(result.comprados, "comprado", "comprados")}`;
-                    }
-                    if (markAllForm) {
-                        markAllForm.hidden = result.pendientes === 0;
-                    }
-                    if (volcarBanner) {
-                        volcarBanner.hidden = result.comprados === 0;
-                    }
-                    if (volcarCount) {
-                        volcarCount.textContent =
-                            `${plural(result.comprados, "producto listo", "productos listos")} para tu nevera`;
-                    }
-                    if (volcarButtonLabel) {
-                        volcarButtonLabel.textContent = `Volcar a mi nevera (${result.comprados})`;
-                    }
-                    if (feedback) {
-                        feedback.className = "visually-hidden";
-                        feedback.setAttribute("role", "status");
-                        feedback.textContent = comprado
-                            ? `${itemName} marcado como comprado.`
-                            : `${itemName} devuelto a pendientes.`;
-                    }
-                } catch (error) {
-                    console.error("No se pudo actualizar el estado del producto.", error);
-                    if (feedback) {
-                        feedback.className = "alert alert-danger py-2 mb-3";
-                        feedback.setAttribute("role", "alert");
-                        feedback.textContent = error.message || "No se pudo actualizar el estado del producto.";
-                    }
-                } finally {
-                    row.removeAttribute("aria-busy");
-                    button.disabled = false;
+                checks.forEach((checkbox) => {
+                    checkbox.closest("[data-shop-row]")?.classList.toggle("is-selected", checkbox.checked);
+                });
+                if (bulkBar) bulkBar.hidden = selected.length === 0;
+                if (bulkCount) {
+                    bulkCount.textContent = selected.length === 1
+                        ? "1 producto seleccionado"
+                        : `${selected.length} productos seleccionados`;
                 }
-            });
+                if (bulkDeleteBtn) bulkDeleteBtn.disabled = selected.length === 0;
+                if (bulkTransferBtn) bulkTransferBtn.disabled = selected.length === 0;
+                if (selectAllButton) {
+                    selectAllButton.setAttribute("aria-pressed", String(allSelected));
+                    selectAllButton.setAttribute(
+                        "aria-label",
+                        allSelected ? "Deseleccionar todos los productos" : "Seleccionar todos los productos"
+                    );
+                }
+                if (selectAllLabel) {
+                    selectAllLabel.textContent = allSelected ? "Deseleccionar todos" : "Seleccionar todos";
+                }
+                if (volcarBanner) {
+                    volcarBanner.hidden = selected.length > 0 || bannerInitiallyHidden;
+                }
+            };
 
             // Modal eliminación individual
             const deleteModalEl = document.getElementById("listaDeleteModal");
@@ -367,58 +295,32 @@
                 });
             }
 
-            // Modo de selección múltiple (evita solaparse con la casilla de "Comprado")
-            const toggleBtn = document.getElementById("lista-bulk-toggle-btn");
-            const exitBtn = document.getElementById("lista-bulk-exit-btn");
-            const bulkBar = document.getElementById("lista-bulk-bar");
-            const bulkCount = document.getElementById("lista-bulk-count");
-            const bulkDeleteBtn = document.getElementById("lista-bulk-delete-btn");
-            const selectAll = document.getElementById("lista-select-all");
-            const rows = Array.from(document.querySelectorAll("[data-shop-row]"));
-            const checks = Array.from(document.querySelectorAll("[data-bulk-check]"));
-            const bulkModalEl = document.getElementById("listaBulkDeleteModal");
-            const bulkModalTitle = document.getElementById("listaBulkDeleteModalLabel");
-            const bulkHiddenIds = document.getElementById("listaBulkHiddenIds");
+            checks.forEach((checkbox) => checkbox.addEventListener("change", syncSelection));
+            selectAllButton?.addEventListener("click", () => {
+                const allSelected = checks.length > 0 && checks.every((checkbox) => checkbox.checked);
+                checks.forEach((checkbox) => { checkbox.checked = !allSelected; });
+                syncSelection();
+            });
 
-            let bulkMode = false;
-
-            const syncBulk = () => {
+            bulkTransferForm?.addEventListener("submit", (event) => {
                 const selected = checks.filter((c) => c.checked);
-                checks.forEach((c) => {
-                    c.closest("[data-shop-row]")?.classList.toggle("is-selected", bulkMode && c.checked);
-                });
-                if (bulkCount) {
-                    bulkCount.textContent = selected.length === 1
-                        ? "1 producto seleccionado"
-                        : `${selected.length} productos seleccionados`;
+                if (selected.length === 0) {
+                    event.preventDefault();
+                    return;
                 }
-                if (bulkDeleteBtn) {
-                    bulkDeleteBtn.disabled = selected.length === 0;
-                }
-                if (selectAll) {
-                    selectAll.checked = checks.length > 0 && selected.length === checks.length;
-                    selectAll.indeterminate = selected.length > 0 && selected.length < checks.length;
-                }
-            };
 
-            const setBulkMode = (enabled) => {
-                bulkMode = enabled;
-                if (bulkBar) bulkBar.hidden = !enabled;
-                if (toggleBtn) toggleBtn.hidden = enabled;
-                rows.forEach((row) => row.classList.toggle("has-bulk", enabled));
-                checks.forEach((c) => {
-                    c.hidden = !enabled;
-                    if (!enabled) c.checked = false;
+                if (!bulkTransferIds) {
+                    event.preventDefault();
+                    return;
+                }
+                bulkTransferIds.innerHTML = "";
+                selected.forEach((checkbox) => {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = "ids";
+                    input.value = checkbox.value;
+                    bulkTransferIds.appendChild(input);
                 });
-                syncBulk();
-            };
-
-            toggleBtn?.addEventListener("click", () => setBulkMode(true));
-            exitBtn?.addEventListener("click", () => setBulkMode(false));
-            checks.forEach((c) => c.addEventListener("change", syncBulk));
-            selectAll?.addEventListener("change", () => {
-                checks.forEach((c) => { c.checked = selectAll.checked; });
-                syncBulk();
             });
 
             if (bulkDeleteBtn && bulkModalEl && bulkHiddenIds && window.bootstrap) {
@@ -442,6 +344,8 @@
                     bulkModal.show();
                 });
             }
+
+            syncSelection();
         })();
     </script>
 }

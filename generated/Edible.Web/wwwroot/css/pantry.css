@@ -711,10 +711,6 @@
     transition: background-color .14s ease;
 }
 
-.pantry-shop-row.has-bulk {
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-}
-
 .pantry-shop-row:last-child {
     border-bottom: 0;
 }
@@ -734,43 +730,6 @@
 .pantry-shop-row.is-bought .pantry-item-name {
     text-decoration: line-through;
     color: var(--pantry-muted);
-}
-
-.pantry-shop-check-form {
-    margin: 0;
-    display: inline-flex;
-}
-
-.pantry-shop-check-btn {
-    display: inline-grid;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    place-items: center;
-    border: 2px solid var(--pantry-primary);
-    border-radius: 7px;
-    background: transparent;
-    color: transparent;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background-color .14s ease, color .14s ease, border-color .14s ease, transform .14s ease;
-}
-
-.pantry-shop-check-btn:hover {
-    background: var(--pantry-soft-bg);
-    color: var(--pantry-primary);
-}
-
-.pantry-shop-check-btn.is-checked {
-    border-color: var(--pantry-primary);
-    background: var(--pantry-primary);
-    color: var(--pantry-primary-ink);
-}
-
-.pantry-shop-check-btn.is-checked:hover {
-    border-color: var(--pantry-primary-hover);
-    background: var(--pantry-primary-hover);
-    color: var(--pantry-primary-ink);
 }
 
 .pantry-section-divider {
@@ -1235,10 +1194,6 @@
     .pantry-shop-row {
         grid-template-columns: auto minmax(0, 1fr);
         row-gap: 10px;
-    }
-
-    .pantry-shop-row.has-bulk {
-        grid-template-columns: auto auto minmax(0, 1fr);
     }
 
     .pantry-shop-row .pantry-stepper {

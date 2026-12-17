@@ -13,7 +13,9 @@ namespace Edible.Application.UseCases.Nevera;
 
 public sealed partial class NeveraUseCase
 {
-    public async Task<global::Edible.Domain.Entities.Nevera> RecorrerListaCompraAsync(int p_usuario_oid)
+    public async Task<global::Edible.Domain.Entities.Nevera> RecorrerListaCompraAsync(
+        int p_usuario_oid,
+        IReadOnlyCollection<int>? p_ingredientesCompra_oid = null)
     {
         /*PROTECTED REGION ID(Edible.Application.UseCases_Nevera_recorrerListaCompra) ENABLED START*/
         // Resolve external infrastructure services with _utils!.GetRequiredService<TService>() when this use case receives IUnitOfWorkUtils.
@@ -35,7 +37,32 @@ public sealed partial class NeveraUseCase
             var listaCompra = todasListas.FirstOrDefault(l => l.Usuario != null && l.Usuario.Id == p_usuario_oid) ?? usuario.ListaCompra ?? throw new ModelException($"El usuario con ID {p_usuario_oid} no tiene una lista de compra asociada.");
 
             var todosIngredientesCompra = await _unitOfWork.IngredienteCompraRepository.ReadAllAsync();
-            var ingredientesComprados = todosIngredientesCompra.Where(i => i.ListaCompra != null && i.ListaCompra.Id == listaCompra.Id && i.Comprado).ToList();
+            var ingredientesDeLaLista = todosIngredientesCompra
+                .Where(i => i.ListaCompra != null && i.ListaCompra.Id == listaCompra.Id)
+                .ToList();
+            List<IngredienteCompra> ingredientesComprados;
+            if (p_ingredientesCompra_oid is null)
+            {
+                ingredientesComprados = ingredientesDeLaLista.Where(i => i.Comprado).ToList();
+            }
+            else
+            {
+                var idsSeleccionados = p_ingredientesCompra_oid.ToHashSet();
+                if (idsSeleccionados.Count == 0 ||
+                    idsSeleccionados.Count != p_ingredientesCompra_oid.Count ||
+                    idsSeleccionados.Any(id => id <= 0))
+                {
+                    throw new ModelException("Selecciona productos válidos para volcar a la nevera.");
+                }
+
+                ingredientesComprados = ingredientesDeLaLista
+                    .Where(i => idsSeleccionados.Contains(i.Id))
+                    .ToList();
+                if (ingredientesComprados.Count != idsSeleccionados.Count)
+                {
+                    throw new ModelException("Solo puedes volcar productos de tu lista.");
+                }
+            }
 
             if (ingredientesComprados.Count == 0)
             {

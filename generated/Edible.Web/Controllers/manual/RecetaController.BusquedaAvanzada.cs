@@ -15,7 +15,7 @@ public partial class RecetaController
         DietaEspecial p_dieta, float p_notaMinima, int p_tiempoMin, int p_tiempoMax,
         int p_dificultad, Alergenos p_alergenoExcluido, int p_ingrediente_oid,
         string? p_nombre, int[]? p_ingredientes, Alergenos[]? p_alergenos, bool p_soloNevera,
-        bool p_mostrarTodas)
+        bool p_mostrarTodas, bool p_soloCocinables)
     {
         var ingredientesSeleccionados = (p_ingredientes ?? Array.Empty<int>())
             .Concat(p_ingrediente_oid > 0 ? new[] { p_ingrediente_oid } : Array.Empty<int>())
@@ -39,7 +39,8 @@ public partial class RecetaController
             Nombre = p_nombre?.Trim() ?? string.Empty,
             IngredientesSeleccionados = ingredientesSeleccionados,
             AlergenosSeleccionados = alergenosSeleccionados,
-            SoloNevera = p_soloNevera,
+            SoloNevera = p_soloNevera || p_soloCocinables,
+            SoloCocinables = p_soloCocinables,
             MostrarTodas = p_mostrarTodas,
             // Solo se ejecuta la búsqueda cuando llegan parámetros en la URL (formulario enviado).
             Buscado = p_mostrarTodas || Request.Query.Count > 0
@@ -71,6 +72,9 @@ public partial class RecetaController
 
         var recetas = await _recetaService.ReadAllAsync();
         model.TiempoMaximoDisponible = recetas.Count == 0 ? 0 : recetas.Max(receta => receta.TiempoRealizacion);
+        var idsCocinables = p_soloCocinables && neveraId is int neveraParaCocinar
+            ? (await _recetaService.RecetasPorNeveraAsync(neveraParaCocinar)).Select(receta => receta.Id).ToHashSet()
+            : new HashSet<int>();
 
         if (model.Buscado)
         {
@@ -81,7 +85,9 @@ public partial class RecetaController
                 model.Resultados = recetas
                     .Where(receta => string.IsNullOrWhiteSpace(model.Nombre) ||
                         receta.Nombre.Contains(model.Nombre, StringComparison.OrdinalIgnoreCase))
-                    .Where(receta => p_dieta == DietaEspecial.ninguna || receta.DietaEspecial == p_dieta)
+                    .Where(receta => p_dieta == DietaEspecial.ninguna ||
+                        UsuarioWebSupport.DietaCompatible(receta.DietaEspecial, p_dieta))
+                    .Where(receta => !p_soloCocinables || idsCocinables.Contains(receta.Id))
                     .Where(receta => receta.ValoracionMedia >= p_notaMinima)
                     .Where(receta => receta.TiempoRealizacion >= p_tiempoMin &&
                         (p_tiempoMax <= 0 || receta.TiempoRealizacion <= p_tiempoMax))
@@ -95,13 +101,16 @@ public partial class RecetaController
                     .Where(receta => !p_soloNevera || (receta.Lineas.Count > 0 &&
                         receta.Lineas.Any(linea => linea.IngredienteCatalogo is not null &&
                             model.ExistenciasNevera.ContainsKey(linea.IngredienteCatalogo.Id))))
-                    .OrderByDescending(receta => p_soloNevera &&
+                    .OrderByDescending(receta => !p_soloCocinables && p_soloNevera &&
                         receta.Lineas.Any(linea => linea.IngredienteCatalogo is not null) &&
                         receta.Lineas.Where(linea => linea.IngredienteCatalogo is not null)
                             .All(linea => model.ExistenciasNevera.ContainsKey(linea.IngredienteCatalogo!.Id)))
-                    .ThenByDescending(receta => p_soloNevera
+                    .ThenByDescending(receta => !p_soloCocinables && p_soloNevera
                         ? receta.Lineas.Count(linea => linea.IngredienteCatalogo is not null &&
                             model.ExistenciasNevera.ContainsKey(linea.IngredienteCatalogo.Id))
+                        : 0)
+                    .ThenByDescending(receta => p_soloCocinables || p_dieta != DietaEspecial.ninguna
+                        ? receta.ValoracionMedia
                         : 0)
                     .ThenBy(receta => receta.Nombre)
                     .Select(RecetaAssembler.ToViewModel)

@@ -429,11 +429,11 @@ public partial class RecetaController : Controller
     [HttpGet]
     /*PROTECTED REGION ID(RecetaController_BusquedaAvanzada_GET_attributes) START*/
     /*PROTECTED REGION END*/
-    public async Task<IActionResult> BusquedaAvanzada(DietaEspecial p_dieta, float p_notaMinima, int p_tiempoMin, int p_tiempoMax, int p_dificultad, Alergenos p_alergenoExcluido, int p_ingrediente_oid, string? p_nombre, int[]? p_ingredientes, Alergenos[]? p_alergenos, bool p_soloNevera, bool p_mostrarTodas = false)
+    public async Task<IActionResult> BusquedaAvanzada(DietaEspecial p_dieta, float p_notaMinima, int p_tiempoMin, int p_tiempoMax, int p_dificultad, Alergenos p_alergenoExcluido, int p_ingrediente_oid, string? p_nombre, int[]? p_ingredientes, Alergenos[]? p_alergenos, bool p_soloNevera, bool p_mostrarTodas = false, bool p_soloCocinables = false)
     {
     /*PROTECTED REGION ID(RecetaController_BusquedaAvanzada_GET_body) ENABLED START*/
 
-        var model = await BuildBusquedaAvanzadaAsync(p_dieta, p_notaMinima, p_tiempoMin, p_tiempoMax, p_dificultad, p_alergenoExcluido, p_ingrediente_oid, p_nombre, p_ingredientes, p_alergenos, p_soloNevera, p_mostrarTodas);
+        var model = await BuildBusquedaAvanzadaAsync(p_dieta, p_notaMinima, p_tiempoMin, p_tiempoMax, p_dificultad, p_alergenoExcluido, p_ingrediente_oid, p_nombre, p_ingredientes, p_alergenos, p_soloNevera, p_mostrarTodas, p_soloCocinables);
         return View(model);
     /*PROTECTED REGION END*/
     }

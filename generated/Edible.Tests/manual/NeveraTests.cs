@@ -350,6 +350,64 @@ public class NeveraTests
         Assert.False(manzanaEnCompra.Comprado);
     }
 
+    [Fact]
+    public async Task RecorrerListaCompra_ConSeleccion_MueveSoloLosProductosSeleccionados()
+    {
+        await using var scenario = await TestFixture.CreateScenarioAsync();
+        var usuario = await RecetaScenarioHelper.CrearUsuarioAsync(scenario.UnitOfWork, "UsuarioCompraSeleccionada");
+        var ingredienteSeleccionado = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Leche seleccionada");
+        var ingredienteNoSeleccionado = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Pan no seleccionado");
+        var ingredientePendiente = await RecetaScenarioHelper.CrearIngredienteAsync(scenario.UnitOfWork, "Fruta pendiente");
+        var seleccionado = new IngredienteCompra
+        {
+            Cantidad = 2,
+            Comprado = true,
+            IngredienteCatalogo = ingredienteSeleccionado,
+            ListaCompra = usuario.ListaCompra,
+            Nevera = usuario.Nevera
+        };
+        var noSeleccionado = new IngredienteCompra
+        {
+            Cantidad = 3,
+            Comprado = true,
+            IngredienteCatalogo = ingredienteNoSeleccionado,
+            ListaCompra = usuario.ListaCompra,
+            Nevera = usuario.Nevera
+        };
+        var pendiente = new IngredienteCompra
+        {
+            Cantidad = 1,
+            Comprado = false,
+            IngredienteCatalogo = ingredientePendiente,
+            ListaCompra = usuario.ListaCompra,
+            Nevera = usuario.Nevera
+        };
+        await scenario.UnitOfWork.IngredienteCompraRepository.SaveAsync(seleccionado);
+        await scenario.UnitOfWork.IngredienteCompraRepository.SaveAsync(noSeleccionado);
+        await scenario.UnitOfWork.IngredienteCompraRepository.SaveAsync(pendiente);
+
+        var useCase = new NeveraUseCase(scenario.UnitOfWork);
+        await useCase.RecorrerListaCompraAsync(usuario.Id, new[] { seleccionado.Id, pendiente.Id });
+        scenario.Session.Clear();
+
+        await using var fresh = scenario.CreateFreshUnitOfWork();
+        var ingredientesEnNevera = (await fresh.IngredienteNeveraRepository.ReadAllAsync())
+            .Where(item => item.Nevera.Id == usuario.Nevera!.Id)
+            .ToList();
+        Assert.Equal(2, ingredientesEnNevera.Count);
+        Assert.Contains(ingredientesEnNevera,
+            item => item.IngredienteCatalogo.Id == ingredienteSeleccionado.Id && item.Cantidad == 2);
+        Assert.Contains(ingredientesEnNevera,
+            item => item.IngredienteCatalogo.Id == ingredientePendiente.Id && item.Cantidad == 1);
+
+        var ingredientesEnLista = (await fresh.IngredienteCompraRepository.ReadAllAsync())
+            .Where(item => item.ListaCompra.Id == usuario.ListaCompra!.Id)
+            .ToList();
+        var restante = Assert.Single(ingredientesEnLista);
+        Assert.Equal(noSeleccionado.Id, restante.Id);
+        Assert.Equal(3, restante.Cantidad);
+    }
+
      [Fact]
     public async Task RecorrerListaCompra_FallaGuardadoEnNevera_HaceRollbackYNoBorraDeLista()
     {

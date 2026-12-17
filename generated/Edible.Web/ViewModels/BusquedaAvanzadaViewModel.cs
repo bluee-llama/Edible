@@ -18,6 +18,7 @@ public sealed class BusquedaAvanzadaViewModel
     public List<int> IngredientesSeleccionados { get; set; } = new();
     public List<Alergenos> AlergenosSeleccionados { get; set; } = new();
     public bool SoloNevera { get; set; }
+    public bool SoloCocinables { get; set; }
 
     public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> IngredienteOptions { get; set; } = new();
     public Dictionary<int, int> ExistenciasNevera { get; set; } = new();

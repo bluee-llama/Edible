@@ -978,6 +978,20 @@
     gap: .3rem;
 }
 
+.edible-result-rating-difficulty {
+    display: inline-flex;
+    align-items: center;
+    gap: .7rem;
+}
+
+.edible-result-chilis {
+    display: inline-flex;
+    align-items: center;
+    gap: .05rem;
+    font-size: .9rem;
+    line-height: 1;
+}
+
 .edible-result-image {
     position: relative;
     display: grid;

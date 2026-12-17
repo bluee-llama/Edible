@@ -10,6 +10,11 @@
             document.getElementById("edibleThemeColor").setAttribute("content", "#1a080a");
         }
     </script>
+    <link rel="icon" type="image/svg+xml" id="edibleFavicon"
+          href="~/images/edible-favicon-light.svg"
+          asp-append-version="true"
+          data-light-href="@Url.Content("~/images/edible-favicon-light.svg")"
+          data-dark-href="@Url.Content("~/images/edible-favicon-dark.svg")" />
     <title>@ViewData["Title"] · Edible.Web</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

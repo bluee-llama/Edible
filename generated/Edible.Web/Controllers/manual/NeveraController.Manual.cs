@@ -104,6 +104,33 @@ public partial class NeveraController
     /*PROTECTED REGION END*/
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> VolcarSeleccionados([FromForm] int[]? ids)
+    {
+        if (IsAdministrador) return Forbid();
+        if (CurrentUserId is not int usuarioId) return Challenge();
+        if (ids is null || ids.Length == 0 || ids.Any(id => id <= 0) || ids.Distinct().Count() != ids.Length)
+        {
+            TempData["Error"] = "Selecciona productos válidos para volcar a la nevera.";
+            return RedirectToAction("Index", "IngredienteCompra");
+        }
+
+        try
+        {
+            await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
+            var useCase = new Edible.Application.UseCases.Nevera.NeveraUseCase(unitOfWork);
+            await useCase.RecorrerListaCompraAsync(usuarioId, ids);
+            TempData["Success"] = $"Se han volcado {ids.Length} productos seleccionados a tu nevera.";
+            return RedirectToAction("Index", "IngredienteNevera");
+        }
+        catch (ModelException error)
+        {
+            TempData["Error"] = error.InnerException?.Message ?? error.Message;
+            return RedirectToAction("Index", "IngredienteCompra");
+        }
+    }
+
     [HttpGet]
     public IActionResult VolcadoCompletado()
     {
